@@ -33,7 +33,14 @@ export function GamePage({ state }: { state: GameState }) {
 
   return (
     <fieldset className="panel bare-fieldset" disabled={offline}>
-      <p className="table-label">Table {state.gameId}</p>
+      <div className="game-header">
+        <p className="table-label">Table {state.gameId}</p>
+        {state.phase !== 'finished' && state.canCancel && (
+          <button type="button" className="danger-button small-button" onClick={confirmCancel}>
+            {isHost ? 'Cancel game' : 'Cancel game (host offline)'}
+          </button>
+        )}
+      </div>
       {error && <p className="error-banner">{error}</p>}
 
       <Scoreboard state={state} />
@@ -48,16 +55,10 @@ export function GamePage({ state }: { state: GameState }) {
         <Hand state={state} onPlayCard={playCard} />
       </section>
 
-      {state.phase === 'finished' ? (
+      {state.phase === 'finished' && (
         <button type="button" onClick={leaveTable}>
           Back to lobby
         </button>
-      ) : (
-        state.canCancel && (
-          <button type="button" className="danger-button" onClick={confirmCancel}>
-            {isHost ? 'Cancel game' : 'Cancel game (host is offline)'}
-          </button>
-        )
       )}
     </fieldset>
   )
