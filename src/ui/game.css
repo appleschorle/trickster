@@ -358,14 +358,14 @@ button:not(:disabled):hover {
 }
 
 .playing-card.is-joker {
-  --suit: #fdf1e1;
-  --face: linear-gradient(160deg, #a47148, #6f4518);
-  --edge: #4a2c0f;
+  --suit: #7a4a21;
+  --face: #ffffff;
+  --edge: #7a4a21;
 }
 
-.card-joker {
-  font-size: 34px;
-  line-height: 1;
+.joker-art {
+  width: 40px;
+  height: 44px;
 }
 
 .card-rank {

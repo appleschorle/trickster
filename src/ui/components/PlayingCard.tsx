@@ -1,5 +1,6 @@
 import type { Card } from '../../game/types'
 import { cardLabel, SUIT_SYMBOLS } from '../cardLabel'
+import { JokerArt } from './JokerArt'
 
 interface PlayingCardProps {
   card: Card
@@ -33,9 +34,7 @@ function CardFace({ card }: { card: Card }) {
     case 'Joker':
       return (
         <>
-          <span className="card-joker" aria-hidden="true">
-            🃏
-          </span>
+          <JokerArt />
           <span className="card-name">Joker</span>
         </>
       )
