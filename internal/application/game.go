@@ -235,6 +235,44 @@ func (g *Game) Start(playerID string) error {
 	return nil
 }
 
+func (g *Game) Cancel(requesterID string) ([]string, error) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed {
+		return nil, errNoSuchTable
+	}
+	if g.phase == PhaseLobby {
+		return nil, errors.New("the game hasn't started - leave the table instead")
+	}
+	if !g.canCancelLocked(requesterID) {
+		return nil, errors.New("only the host can cancel the game")
+	}
+
+	g.closed = true
+	if g.pending != nil {
+		g.pending.Stop()
+	}
+	if g.botTimer != nil {
+		g.botTimer.Stop()
+	}
+
+	var humans []string
+	for _, player := range g.players {
+		if !player.Bot {
+			humans = append(humans, player.ID)
+		}
+	}
+	return humans, nil
+}
+
+func (g *Game) canCancelLocked(playerID string) bool {
+	if g.phase == PhaseLobby || !g.hasPlayerLocked(playerID) {
+		return false
+	}
+	return playerID == g.hostID || !g.connected[g.hostID]
+}
+
 func (g *Game) Leave(playerID string) (empty bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -596,6 +634,7 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		HostPlayerID: g.hostID,
 		CanStart: g.phase == PhaseLobby && selfPlayerID == g.hostID &&
 			len(g.players) >= domain.MinPlayers && g.allConnectedLocked(),
+		CanCancel:         g.phase != PhaseFinished && g.canCancelLocked(selfPlayerID),
 		Phase:             g.phase,
 		Players:           players,
 		Standings:         standings,

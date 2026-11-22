@@ -76,6 +76,22 @@ func (h *Hub) Leave(gameID, playerID string) {
 	}
 }
 
+func (h *Hub) Cancel(gameID, playerID string) ([]string, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	game, ok := h.games[gameID]
+	if !ok {
+		return nil, errNoSuchTable
+	}
+	players, err := game.Cancel(playerID)
+	if err != nil {
+		return nil, err
+	}
+	delete(h.games, gameID)
+	return players, nil
+}
+
 func (h *Hub) Reconnect(gameID, playerID string) error {
 	game, ok := h.game(gameID)
 	if !ok {

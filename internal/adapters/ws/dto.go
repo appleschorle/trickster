@@ -43,6 +43,7 @@ func toStateDTO(view application.View) stateDTO {
 		SelfPlayerID:      view.SelfPlayerID,
 		HostPlayerID:      view.HostPlayerID,
 		CanStart:          view.CanStart,
+		CanCancel:         view.CanCancel,
 		Phase:             string(view.Phase),
 		Players:           players,
 		Standings:         standings,

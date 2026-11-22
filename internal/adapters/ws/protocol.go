@@ -64,6 +64,7 @@ type stateDTO struct {
 	SelfPlayerID      string                 `json:"selfPlayerId"`
 	HostPlayerID      string                 `json:"hostPlayerId"`
 	CanStart          bool                   `json:"canStart"`
+	CanCancel         bool                   `json:"canCancel"`
 	Phase             string                 `json:"phase"`
 	Players           []playerDTO            `json:"players"`
 	Standings         map[string]standingDTO `json:"standings"`
@@ -87,7 +88,8 @@ type outgoingStateMessage struct {
 }
 
 type outgoingUnseatedMessage struct {
-	Type string `json:"type"`
+	Type   string `json:"type"`
+	Reason string `json:"reason,omitempty"`
 }
 
 type outgoingErrorMessage struct {

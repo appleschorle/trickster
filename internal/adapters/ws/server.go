@@ -187,6 +187,24 @@ func (s *Server) releaseSeat(sess *session, playerID string) {
 	}
 }
 
+func (s *Server) unseat(playerID, reason string) {
+	s.mu.Lock()
+	sess, ok := s.seats[playerID]
+	var conn *connection
+	if ok {
+		conn = sess.conn
+	}
+	s.mu.Unlock()
+
+	if !ok {
+		return
+	}
+	s.releaseSeat(sess, playerID)
+	if conn != nil {
+		conn.send(outgoingUnseatedMessage{Type: "unseated", Reason: reason})
+	}
+}
+
 func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	sess, gameID, playerID, ok := s.seat(id, conn)
 	if !ok {
@@ -227,6 +245,13 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		s.hub.Leave(gameID, playerID)
 		s.releaseSeat(sess, playerID)
 		conn.send(outgoingUnseatedMessage{Type: "unseated"})
+	case "cancelGame":
+		var players []string
+		if players, err = s.hub.Cancel(gameID, playerID); err == nil {
+			for _, id := range players {
+				s.unseat(id, "cancelled")
+			}
+		}
 	case "startGame":
 		err = s.hub.Start(gameID, playerID)
 	case "addBot":

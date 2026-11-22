@@ -33,6 +33,7 @@ type View struct {
 	SelfPlayerID      string
 	HostPlayerID      string
 	CanStart          bool
+	CanCancel         bool
 	Phase             GamePhase
 	Players           []PlayerView
 	Standings         map[string]PlayerStanding
