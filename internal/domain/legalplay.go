@@ -1,7 +1,5 @@
 package domain
 
-// LegalCardsToPlay: Wizards and Jesters are always legal to play;
-// otherwise you must follow suit if you can.
 func LegalCardsToPlay(hand []Card, leadSuit *Suit) []Card {
 	if leadSuit == nil {
 		return append([]Card{}, hand...)

@@ -21,28 +21,16 @@ const (
 	sessionMaxAge = 30 * 24 * 60 * 60
 )
 
-// session is one browser, identified by an HttpOnly cookie. It outlives
-// any single connection: the seat it holds is what lets a player come back
-// after a refresh or a dropped network. Accounts can later replace how a
-// session is identified without changing how seats are tracked.
 type session struct {
 	id       string
-	conn     *connection // current connection, nil while disconnected
+	conn     *connection
 	gameID   string
-	playerID string // "" when not seated
+	playerID string
 }
 
-// Server is the inbound adapter: it hands out sessions, upgrades HTTP
-// connections to websockets, translates wire messages into Hub calls, and -
-// as the application layer's Publisher - routes each player's View to the
-// connection currently holding their seat.
-//
-// Lock order: Hub -> Game -> Server.mu. Server never calls into the Hub
-// while holding mu.
+// Lock order: Hub -> Game -> Server.mu. Never call into the Hub while holding mu.
 type Server struct {
-	hub *application.Hub
-	// The Upgrader keeps gorilla's default same-origin check: the frontend
-	// reaches us through a proxy on its own origin.
+	hub      *application.Hub
 	upgrader websocket.Upgrader
 
 	sessionLimit    *rateLimiter
@@ -50,8 +38,8 @@ type Server struct {
 	connectionLimit *connectionLimiter
 
 	mu       sync.Mutex
-	sessions map[string]*session // session id -> session (connected or seated)
-	seats    map[string]*session // player id -> session
+	sessions map[string]*session
+	seats    map[string]*session
 }
 
 func NewServer() *Server {
@@ -85,8 +73,7 @@ func (s *Server) PublishState(playerID string, view application.View) {
 	}
 }
 
-// handleSession makes sure the browser has a session cookie. It is a plain
-// HTTP request because not every browser stores cookies set on a
+// A separate HTTP request because not every browser stores cookies set on a
 // websocket handshake response.
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	if _, ok := sessionID(r); !ok {
@@ -133,8 +120,6 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	conn.close()
 }
 
-// attach makes conn the session's current connection, closing any older
-// one, and puts the player back in their seat if they still have one.
 func (s *Server) attach(id string, conn *connection) {
 	s.mu.Lock()
 	sess, ok := s.sessions[id]
@@ -161,9 +146,6 @@ func (s *Server) attach(id string, conn *connection) {
 	}
 }
 
-// detach runs when a connection ends. If it was still the session's
-// current connection, the player is marked disconnected but keeps their
-// seat.
 func (s *Server) detach(id string, conn *connection) {
 	s.mu.Lock()
 	sess, ok := s.sessions[id]
@@ -183,7 +165,6 @@ func (s *Server) detach(id string, conn *connection) {
 	}
 }
 
-// seat returns the session's seat if conn is still its current connection.
 func (s *Server) seat(id string, conn *connection) (sess *session, gameID, playerID string, ok bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -271,8 +252,6 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	}
 }
 
-// handleTable seats the session at a new table (create) or an existing
-// one (join, by the code the player typed or followed a link with).
 func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID string, raw []byte, create bool) {
 	if currentPlayerID != "" {
 		conn.writeError("already seated at a table")
@@ -296,8 +275,7 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 		gameID, enter = code, s.hub.Join
 	}
 
-	// Claim the seat before entering: entering publishes state
-	// synchronously, so the player must already be routable.
+	// Entering publishes state synchronously, so the seat must be routable first.
 	playerID := newID()
 	s.mu.Lock()
 	sess.gameID, sess.playerID = gameID, playerID

@@ -2,10 +2,6 @@ package domain
 
 import "errors"
 
-// DetermineTrickWinner: the first Wizard played wins outright; Jesters can
-// never win unless every card in the trick is a Jester, in which case the
-// lead player takes it. Otherwise the highest trump card wins, or the
-// highest card of the led suit if no trump was played.
 func DetermineTrickWinner(trick Trick, trumpSuit *Suit) (string, error) {
 	plays := trick.Plays
 	if len(plays) == 0 {

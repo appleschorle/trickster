@@ -9,33 +9,20 @@ import (
 )
 
 const (
-	// writeWait bounds every write, so a stalled client can't hold a
-	// goroutine forever.
-	writeWait = 10 * time.Second
-	// pongWait is how long we wait to hear from a client (a pong or any
-	// message) before treating the connection as dead.
-	pongWait = 60 * time.Second
-	// pingPeriod must be shorter than pongWait so a healthy client always
-	// answers in time.
-	pingPeriod = 25 * time.Second
+	writeWait  = 10 * time.Second
+	pongWait   = 60 * time.Second
+	pingPeriod = 25 * time.Second // must stay below pongWait
 
 	maxMessageSize = 4096
 	sendBuffer     = 32
 
-	// closeReplaced tells a client its session was taken over by a newer
-	// connection (another tab), so it should not reconnect on its own.
 	closeReplaced = 4000
 )
 
-// connection is one client's websocket. Outgoing messages go through a
-// buffered queue drained by writePump, so publishing state (which happens
-// while a Game's lock is held) never blocks on a slow client: if the queue
-// fills, the connection is dropped and the client reconnects.
 type connection struct {
 	socket *websocket.Conn
 	ip     string
-	// limit is only touched by the read loop's goroutine.
-	limit bucket
+	limit  bucket // read-loop goroutine only
 
 	out       chan []byte
 	done      chan struct{}
@@ -52,6 +39,8 @@ func newConnection(socket *websocket.Conn, ip string) *connection {
 	}
 }
 
+// Called while a Game's lock is held, so it must never block: a full queue
+// drops the connection instead.
 func (c *connection) send(v any) {
 	data, err := json.Marshal(v)
 	if err != nil {
@@ -69,7 +58,6 @@ func (c *connection) writeError(message string) {
 	c.send(outgoingErrorMessage{Type: "error", Message: message})
 }
 
-// closeWith sends a close frame with the given code before closing.
 func (c *connection) closeWith(code int, reason string) {
 	_ = c.socket.WriteControl(websocket.CloseMessage, websocket.FormatCloseMessage(code, reason), time.Now().Add(writeWait))
 	c.close()
@@ -105,8 +93,6 @@ func (c *connection) writePump() {
 	}
 }
 
-// readLoop hands each incoming message to handle until the connection
-// fails or goes quiet for longer than pongWait.
 func (c *connection) readLoop(handle func(raw []byte)) {
 	c.socket.SetReadLimit(maxMessageSize)
 	extend := func() { _ = c.socket.SetReadDeadline(time.Now().Add(pongWait)) }

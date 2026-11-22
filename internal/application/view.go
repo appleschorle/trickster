@@ -27,9 +27,6 @@ type PlayerStanding struct {
 	TricksWon int
 }
 
-// View is the per-player projection of a Game: the same shape as every
-// player's local GameState on the frontend, with Hand holding only the
-// cards dealt to SelfPlayerID.
 type View struct {
 	GameID            string
 	SelfPlayerID      string
@@ -41,7 +38,7 @@ type View struct {
 	MinPlayers        int
 	MaxPlayers        int
 	RoundNumber       int
-	TotalRounds       int // depends on the number of players: 60 cards / players
+	TotalRounds       int
 	TrumpCard         *domain.Card
 	TrumpSuit         *domain.Suit
 	TurnPlayerID      *string

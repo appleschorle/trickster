@@ -9,8 +9,6 @@ import (
 	"time"
 )
 
-// Abuse limits. Clients behind one NAT (a school, an office) share an IP,
-// so per-IP limits are generous enough for a few tables' worth of players.
 const (
 	sessionsPerSecond = 1.0
 	sessionsBurst     = 20
@@ -25,8 +23,6 @@ const (
 	maxConnections      = 2000
 )
 
-// bucket is a token bucket: it holds up to burst tokens, refills at
-// perSecond, and each allowed action spends one.
 type bucket struct {
 	tokens float64
 	last   time.Time
@@ -47,7 +43,6 @@ func (b *bucket) take(perSecond, burst float64) bool {
 	return true
 }
 
-// rateLimiter keeps one bucket per key (client IP).
 type rateLimiter struct {
 	perSecond float64
 	burst     float64
@@ -74,8 +69,6 @@ func (l *rateLimiter) allow(key string) bool {
 	return b.take(l.perSecond, l.burst)
 }
 
-// pruneLoop forgets buckets that have refilled completely, which are
-// indistinguishable from new ones, so the map doesn't grow forever.
 func (l *rateLimiter) pruneLoop() {
 	refill := time.Duration(l.burst / l.perSecond * float64(time.Second))
 	for range time.Tick(time.Minute) {
@@ -89,7 +82,6 @@ func (l *rateLimiter) pruneLoop() {
 	}
 }
 
-// connectionLimiter caps concurrent connections, per IP and overall.
 type connectionLimiter struct {
 	mu     sync.Mutex
 	total  int
@@ -120,11 +112,8 @@ func (c *connectionLimiter) release(key string) {
 	}
 }
 
-// clientIP is the address limits are keyed on. The server is meant to sit
-// behind a reverse proxy on the same machine, so for loopback connections
-// it trusts the last X-Forwarded-For entry - the one that proxy appended.
-// Without a proxy header (e.g. the Vite dev proxy) every client counts as
-// the loopback address.
+// Trusts X-Forwarded-For only from loopback, i.e. from the reverse proxy on
+// this machine; its last entry is the one that proxy appended.
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {

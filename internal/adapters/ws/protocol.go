@@ -1,6 +1,3 @@
-// Package ws implements the wire protocol the frontend speaks (see the
-// frontend's src/game/connection.ts): JSON envelopes with a "type"
-// discriminant, one message per connection action.
 package ws
 
 import "trickster-backend/internal/domain"
@@ -9,8 +6,6 @@ type incomingEnvelope struct {
 	Type string `json:"type"`
 }
 
-// tableMessage is createTable (GameID ignored; the server picks a code)
-// or joinTable (GameID is the code to join).
 type tableMessage struct {
 	GameID     string `json:"gameId"`
 	PlayerName string `json:"playerName"`
@@ -86,8 +81,6 @@ type outgoingStateMessage struct {
 	State stateDTO `json:"state"`
 }
 
-// outgoingUnseatedMessage tells a client its session holds no seat, so it
-// should show the lobby.
 type outgoingUnseatedMessage struct {
 	Type string `json:"type"`
 }

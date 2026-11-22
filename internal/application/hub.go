@@ -14,18 +14,11 @@ var (
 )
 
 const (
-	// lobbyGrace is how long a disconnected player keeps their lobby seat.
-	lobbyGrace = 30 * time.Second
-	// abandonedAfter is how long a table survives with nobody connected.
+	lobbyGrace     = 30 * time.Second
 	abandonedAfter = 10 * time.Minute
-	// maxTables caps memory use from table creation.
-	maxTables = 500
+	maxTables      = 500
 )
 
-// Hub is the inbound port the adapters call into: it resolves a gameId to
-// its Game and forwards each action. Tables are created explicitly by
-// their host and removed once everyone has left the lobby, or once nobody
-// has been connected for abandonedAfter.
 type Hub struct {
 	mu        sync.Mutex
 	games     map[string]*Game
@@ -36,8 +29,6 @@ func NewHub(publisher Publisher) *Hub {
 	return &Hub{games: map[string]*Game{}, publisher: publisher}
 }
 
-// Create opens a table under gameID (from NewTableCode) with the creator
-// as host.
 func (h *Hub) Create(gameID, playerID, playerName string) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
@@ -71,7 +62,6 @@ func (h *Hub) Join(gameID, playerID, playerName string) error {
 	return game.Join(playerID, playerName)
 }
 
-// Leave gives up the player's seat for good.
 func (h *Hub) Leave(gameID, playerID string) {
 	h.mu.Lock()
 	game, ok := h.games[gameID]
@@ -86,7 +76,6 @@ func (h *Hub) Leave(gameID, playerID string) {
 	}
 }
 
-// Reconnect re-attaches a player to the seat they still hold.
 func (h *Hub) Reconnect(gameID, playerID string) error {
 	game, ok := h.game(gameID)
 	if !ok {
@@ -95,8 +84,6 @@ func (h *Hub) Reconnect(gameID, playerID string) error {
 	return game.Reconnect(playerID)
 }
 
-// Disconnect records that a player's connection dropped. Their seat is
-// kept so they can Reconnect; a lobby seat is released after lobbyGrace.
 func (h *Hub) Disconnect(gameID, playerID string) {
 	game, ok := h.game(gameID)
 	if !ok {

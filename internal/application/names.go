@@ -12,9 +12,6 @@ import (
 
 const MaxPlayerNameLength = 24
 
-// Table codes look like "K7QX-92HM": 8 characters from an alphabet without
-// look-alikes (no 0/O, 1/I/L), so they are easy to read out and type.
-// 31^8 (~850 billion) codes make guessing a live table impractical.
 const (
 	tableCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 	tableCodeLength   = 8
@@ -22,7 +19,6 @@ const (
 
 var errBadTableCode = errors.New("that doesn't look like a table code")
 
-// NewTableCode returns a random table code in canonical form.
 func NewTableCode() string {
 	max := big.NewInt(int64(len(tableCodeAlphabet)))
 	code := make([]byte, tableCodeLength)
@@ -36,9 +32,6 @@ func NewTableCode() string {
 	return formatTableCode(string(code))
 }
 
-// NormalizeTableCode accepts a code as a person might type or paste it
-// (any case, with or without the dash or spaces) and returns it in
-// canonical form.
 func NormalizeTableCode(input string) (string, error) {
 	var code strings.Builder
 	for _, r := range strings.ToUpper(input) {

@@ -10,8 +10,6 @@ import (
 )
 
 const (
-	// trickCompletePause keeps a finished trick on the table so everyone
-	// can see who won it before it is cleared.
 	trickCompletePause = 2500 * time.Millisecond
 	roundScoredPause   = 2500 * time.Millisecond
 )
@@ -24,21 +22,17 @@ type Game struct {
 	hostID    string
 	closed    bool
 
-	players   []domain.Player
-	connected map[string]bool
-	// disconnectedAt identifies each player's current disconnect, so a
-	// delayed cleanup can tell whether they have since come back.
+	players        []domain.Player
+	connected      map[string]bool
 	disconnectedAt map[string]time.Time
 	hands          map[string][]domain.Card
 	standings      map[string]PlayerStanding
 
 	roundNumber int
 	dealerIndex int
-	// trumpCard is the card flipped after dealing (nil in the last round,
-	// when the deck is used up). It is never in anyone's hand.
-	trumpCard *domain.Card
-	trumpSuit *domain.Suit
-	phase     GamePhase
+	trumpCard   *domain.Card
+	trumpSuit   *domain.Suit
+	phase       GamePhase
 
 	turnOrder   []string
 	turnPointer int
@@ -46,8 +40,6 @@ type Game struct {
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
 
-	// pending is the scheduled transition out of a pause (trick-complete or
-	// round-scored).
 	pending *time.Timer
 }
 
@@ -86,8 +78,6 @@ func (g *Game) Join(playerID, playerName string) error {
 	return nil
 }
 
-// Reconnect marks a seated player as present again and re-sends everyone's
-// state, which is how a returning player gets back up to date.
 func (g *Game) Reconnect(playerID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -101,9 +91,6 @@ func (g *Game) Reconnect(playerID string) error {
 	return nil
 }
 
-// Disconnect marks a seated player as gone without giving up their seat.
-// It returns when it happened, which identifies this disconnect to
-// RemoveIfStillDisconnected, and whether the table is still in the lobby.
 func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -118,9 +105,6 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	return at, g.phase == PhaseLobby
 }
 
-// RemoveIfStillDisconnected drops a lobby player whose disconnect at time
-// `at` was never followed by a reconnect. It reports whether the table is
-// now empty.
 func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (empty bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -131,8 +115,6 @@ func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (empty b
 	return g.removeLocked(playerID)
 }
 
-// Abandoned reports whether every player has been disconnected for at
-// least idleFor.
 func (g *Game) Abandoned(idleFor time.Duration) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -152,8 +134,6 @@ func (g *Game) Abandoned(idleFor time.Duration) bool {
 	return time.Since(latest) >= idleFor
 }
 
-// Close shuts the table down: no further joins, and no pending round
-// transition fires.
 func (g *Game) Close() {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -187,10 +167,6 @@ func (g *Game) Start(playerID string) error {
 	return nil
 }
 
-// Leave is a player deliberately giving up their seat. In the lobby they
-// are removed (handing off the host role if needed); mid-game their seat is
-// kept, marked disconnected, so the round state stays consistent. It
-// reports whether the table is now empty.
 func (g *Game) Leave(playerID string) (empty bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -401,8 +377,6 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 		g.standings[winnerID] = standing
 		g.lastTrickWinnerID = &winnerID
 
-		// Leave the completed trick on the table for a moment; nobody can
-		// act until it is cleared.
 		g.phase = PhaseTrickComplete
 		g.scheduleLocked(trickCompletePause, func() { g.clearTrickLocked(winnerID) })
 	}
@@ -423,8 +397,6 @@ func (g *Game) clearTrickLocked(winnerID string) {
 	g.emitAllLocked()
 }
 
-// scheduleLocked runs next (under the game lock) after a pause, unless the
-// table has been closed in the meantime.
 func (g *Game) scheduleLocked(pause time.Duration, next func()) {
 	g.pending = time.AfterFunc(pause, func() {
 		g.mu.Lock()
@@ -511,8 +483,6 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		legalCardIDs[i] = card.ID
 	}
 
-	// The card currently taking the trick (or, during the pause, the card
-	// that took it).
 	var winningCardID *string
 	if len(g.currentTrick.Plays) > 0 {
 		if winnerID, err := domain.DetermineTrickWinner(g.currentTrick, g.trumpSuit); err == nil {
