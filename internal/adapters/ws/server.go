@@ -229,6 +229,13 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		conn.send(outgoingUnseatedMessage{Type: "unseated"})
 	case "startGame":
 		err = s.hub.Start(gameID, playerID)
+	case "addBot":
+		err = s.hub.AddBot(gameID, playerID)
+	case "removeBot":
+		var msg removeBotMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.RemoveBot(gameID, playerID, msg.PlayerID)
+		}
 	case "placeBid":
 		var msg placeBidMessage
 		if err = json.Unmarshal(raw, &msg); err == nil {

@@ -114,6 +114,22 @@ func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
 	})
 }
 
+func (h *Hub) AddBot(gameID, playerID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.AddBot(playerID)
+}
+
+func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.RemoveBot(playerID, botID)
+}
+
 func (h *Hub) Start(gameID, playerID string) error {
 	game, ok := h.game(gameID)
 	if !ok {

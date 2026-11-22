@@ -3,4 +3,5 @@ package domain
 type Player struct {
 	ID   string
 	Name string
+	Bot  bool
 }

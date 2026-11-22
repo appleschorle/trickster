@@ -12,6 +12,7 @@ import (
 const (
 	trickCompletePause = 2500 * time.Millisecond
 	roundScoredPause   = 2500 * time.Millisecond
+	botThinkTime       = 900 * time.Millisecond
 )
 
 type Game struct {
@@ -40,7 +41,8 @@ type Game struct {
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
 
-	pending *time.Timer
+	pending  *time.Timer
+	botTimer *time.Timer
 }
 
 func NewGame(id, hostID string, publisher Publisher) *Game {
@@ -71,11 +73,71 @@ func (g *Game) Join(playerID, playerName string) error {
 		return errors.New("table is full")
 	}
 
-	g.players = append(g.players, domain.Player{ID: playerID, Name: playerName})
-	g.standings[playerID] = PlayerStanding{PlayerID: playerID}
-	g.connected[playerID] = true
-	g.emitAllLocked()
+	g.seatLocked(domain.Player{ID: playerID, Name: playerName})
 	return nil
+}
+
+func (g *Game) AddBot(requesterID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+		return err
+	}
+	if len(g.players) >= domain.MaxPlayers {
+		return errors.New("table is full")
+	}
+
+	g.seatLocked(domain.Player{ID: newBotID(), Name: g.nextBotNameLocked(), Bot: true})
+	return nil
+}
+
+func (g *Game) RemoveBot(requesterID, botID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+		return err
+	}
+	for _, player := range g.players {
+		if player.ID == botID && player.Bot {
+			g.removeLocked(botID)
+			return nil
+		}
+	}
+	return errors.New("no such bot at this table")
+}
+
+func (g *Game) checkHostInLobbyLocked(requesterID string) error {
+	if g.closed {
+		return errNoSuchTable
+	}
+	if requesterID != g.hostID {
+		return errors.New("only the host can add or remove bots")
+	}
+	if g.phase != PhaseLobby {
+		return errors.New("game has already started")
+	}
+	return nil
+}
+
+func (g *Game) seatLocked(player domain.Player) {
+	g.players = append(g.players, player)
+	g.standings[player.ID] = PlayerStanding{PlayerID: player.ID}
+	g.connected[player.ID] = true
+	g.emitAllLocked()
+}
+
+func (g *Game) nextBotNameLocked() string {
+	taken := map[string]bool{}
+	for _, player := range g.players {
+		taken[player.Name] = true
+	}
+	for n := 1; ; n++ {
+		if name := fmt.Sprintf("Bot %d", n); !taken[name] {
+			return name
+		}
+	}
 }
 
 func (g *Game) Reconnect(playerID string) error {
@@ -124,6 +186,9 @@ func (g *Game) Abandoned(idleFor time.Duration) bool {
 	}
 	var latest time.Time
 	for _, player := range g.players {
+		if player.Bot {
+			continue
+		}
 		if g.connected[player.ID] {
 			return false
 		}
@@ -141,6 +206,9 @@ func (g *Game) Close() {
 	g.closed = true
 	if g.pending != nil {
 		g.pending.Stop()
+	}
+	if g.botTimer != nil {
+		g.botTimer.Stop()
 	}
 }
 
@@ -195,12 +263,19 @@ func (g *Game) removeLocked(playerID string) (empty bool) {
 	delete(g.connected, playerID)
 	delete(g.disconnectedAt, playerID)
 
-	if len(g.players) == 0 {
+	firstHuman := ""
+	for _, player := range g.players {
+		if !player.Bot {
+			firstHuman = player.ID
+			break
+		}
+	}
+	if firstHuman == "" {
 		g.closed = true
 		return true
 	}
 	if g.hostID == playerID {
-		g.hostID = g.players[0].ID
+		g.hostID = firstHuman
 	}
 	g.emitAllLocked()
 	return false
@@ -209,7 +284,10 @@ func (g *Game) removeLocked(playerID string) (empty bool) {
 func (g *Game) ChooseTrump(playerID string, suit domain.Suit) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.chooseTrumpLocked(playerID, suit)
+}
 
+func (g *Game) chooseTrumpLocked(playerID string, suit domain.Suit) error {
 	if g.phase != PhaseChoosingTrump {
 		return errors.New("trump is not being chosen right now")
 	}
@@ -228,7 +306,10 @@ func (g *Game) ChooseTrump(playerID string, suit domain.Suit) error {
 func (g *Game) PlaceBid(playerID string, bid int) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.placeBidLocked(playerID, bid)
+}
 
+func (g *Game) placeBidLocked(playerID string, bid int) error {
 	if g.phase != PhaseBidding {
 		return errors.New("bidding is not open right now")
 	}
@@ -255,7 +336,10 @@ func (g *Game) PlaceBid(playerID string, bid int) error {
 func (g *Game) PlayCard(playerID string, cardID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	return g.playCardLocked(playerID, cardID)
+}
 
+func (g *Game) playCardLocked(playerID string, cardID string) error {
 	if g.phase != PhasePlaying {
 		return errors.New("play is not open right now")
 	}
@@ -503,7 +587,7 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 
 	players := make([]PlayerView, len(g.players))
 	for i, player := range g.players {
-		players[i] = PlayerView{ID: player.ID, Name: player.Name, Connected: g.connected[player.ID]}
+		players[i] = PlayerView{ID: player.ID, Name: player.Name, Connected: g.connected[player.ID], Bot: player.Bot}
 	}
 
 	return View{
@@ -533,6 +617,57 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 
 func (g *Game) emitAllLocked() {
 	for _, player := range g.players {
-		g.publisher.PublishState(player.ID, g.buildViewLocked(player.ID))
+		if !player.Bot {
+			g.publisher.PublishState(player.ID, g.buildViewLocked(player.ID))
+		}
+	}
+	g.scheduleBotTurnLocked()
+}
+
+func (g *Game) scheduleBotTurnLocked() {
+	if g.botTimer != nil || g.closed {
+		return
+	}
+	if _, ok := g.botToActLocked(); !ok {
+		return
+	}
+	g.botTimer = time.AfterFunc(botThinkTime, func() {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		g.botTimer = nil
+		if g.closed {
+			return
+		}
+		if bot, ok := g.botToActLocked(); ok {
+			g.playBotTurnLocked(bot)
+		}
+	})
+}
+
+func (g *Game) botToActLocked() (domain.Player, bool) {
+	actorID := g.currentTurnPlayerIDLocked()
+	if actorID == nil {
+		return domain.Player{}, false
+	}
+	for _, player := range g.players {
+		if player.ID == *actorID && player.Bot {
+			return player, true
+		}
+	}
+	return domain.Player{}, false
+}
+
+func (g *Game) playBotTurnLocked(bot domain.Player) {
+	hand := g.hands[bot.ID]
+	switch g.phase {
+	case PhaseChoosingTrump:
+		_ = g.chooseTrumpLocked(bot.ID, domain.BotTrump(hand))
+	case PhaseBidding:
+		_ = g.placeBidLocked(bot.ID, domain.BotBid(hand, g.trumpSuit))
+	case PhasePlaying:
+		standing := g.standings[bot.ID]
+		wantsTricks := standing.Bid != nil && standing.TricksWon < *standing.Bid
+		card := domain.BotCard(hand, g.currentTrick, g.trumpSuit, bot.ID, wantsTricks)
+		_ = g.playCardLocked(bot.ID, card.ID)
 	}
 }

@@ -2,6 +2,7 @@ package application
 
 import (
 	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"math/big"
@@ -47,6 +48,14 @@ func NormalizeTableCode(input string) (string, error) {
 		return "", errBadTableCode
 	}
 	return formatTableCode(code.String()), nil
+}
+
+func newBotID() string {
+	buf := make([]byte, 16)
+	if _, err := rand.Read(buf); err != nil {
+		panic(fmt.Sprintf("crypto/rand failed: %v", err))
+	}
+	return "bot-" + hex.EncodeToString(buf)
 }
 
 func formatTableCode(code string) string {

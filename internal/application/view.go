@@ -18,6 +18,7 @@ type PlayerView struct {
 	ID        string
 	Name      string
 	Connected bool
+	Bot       bool
 }
 
 type PlayerStanding struct {

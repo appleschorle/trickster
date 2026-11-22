@@ -15,6 +15,10 @@ type placeBidMessage struct {
 	Bid int `json:"bid"`
 }
 
+type removeBotMessage struct {
+	PlayerID string `json:"playerId"`
+}
+
 type playCardMessage struct {
 	CardID string `json:"cardId"`
 }
@@ -45,6 +49,7 @@ type playerDTO struct {
 	ID        string `json:"id"`
 	Name      string `json:"name"`
 	Connected bool   `json:"connected"`
+	Bot       bool   `json:"bot"`
 }
 
 type standingDTO struct {
