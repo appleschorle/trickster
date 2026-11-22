@@ -29,6 +29,7 @@ export function GamePage({ state }: { state: GameState }) {
   return (
     <fieldset className="panel bare-fieldset" disabled={offline}>
       <h1>Round {state.roundNumber}</h1>
+      <p className="status-line">Table {state.gameId}</p>
       <p className="status-line">Trump: {state.trumpSuit ?? 'None'}</p>
       {error && <p className="error-banner">{error}</p>}
 

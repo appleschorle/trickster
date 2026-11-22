@@ -1,24 +1,31 @@
 import { useState } from 'react'
 import { enterTable, useGame, type TableMode } from '../../game/connection'
 
+function invitedTableCode(): string {
+  return new URLSearchParams(location.search).get('table') ?? ''
+}
+
 export function LobbyPage() {
-  const [mode, setMode] = useState<TableMode>('create')
+  const [tableCode, setTableCode] = useState(invitedTableCode)
+  const [mode, setMode] = useState<TableMode>(tableCode ? 'join' : 'create')
   const [playerName, setPlayerName] = useState('')
-  const [gameId, setGameId] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const online = useGame().status === 'connected'
 
+  const name = playerName.trim()
+  const code = tableCode.trim()
+  const ready = online && !pending && name !== '' && (mode === 'create' || code !== '')
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
-    const table = gameId.trim()
-    const name = playerName.trim()
-    if (!table || !name) return
+    if (!ready) return
 
     setPending(true)
     setError(null)
     try {
-      await enterTable(mode, table, name)
+      await enterTable(mode, name, code)
+      history.replaceState(null, '', '/')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -42,12 +49,23 @@ export function LobbyPage() {
           Your name
           <input value={playerName} maxLength={24} onChange={(event) => setPlayerName(event.target.value)} autoFocus />
         </label>
-        <label className="form-row">
-          Table name
-          <input value={gameId} maxLength={32} onChange={(event) => setGameId(event.target.value)} />
-        </label>
+        {mode === 'join' && (
+          <label className="form-row">
+            Table code
+            <input
+              className="code-input"
+              value={tableCode}
+              maxLength={12}
+              placeholder="K7QX-92HM"
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => setTableCode(event.target.value.toUpperCase())}
+            />
+          </label>
+        )}
         {error && <p className="error-banner">{error}</p>}
-        <button type="submit" disabled={!online || pending || !playerName.trim() || !gameId.trim()}>
+        <button type="submit" disabled={!ready}>
           {mode === 'create' ? 'Create table' : 'Join table'}
         </button>
       </form>

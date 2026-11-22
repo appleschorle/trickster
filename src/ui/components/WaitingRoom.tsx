@@ -1,4 +1,6 @@
+import { inviteLink } from '../../game/connection'
 import type { GameState } from '../../game/types'
+import { CopyButton } from './CopyButton'
 
 interface WaitingRoomProps {
   state: GameState
@@ -11,8 +13,17 @@ export function WaitingRoom({ state, onStart }: WaitingRoomProps) {
 
   return (
     <div className="panel">
-      <h1>Table "{state.gameId}"</h1>
-      <p className="status-line">Others can join using the table name "{state.gameId}".</p>
+      <h1>Waiting room</h1>
+
+      <div className="invite">
+        <p className="status-line">Share this code so others can join:</p>
+        <p className="table-code">{state.gameId}</p>
+        <p className="invite-link">{inviteLink(state.gameId)}</p>
+        <div className="invite-actions">
+          <CopyButton text={state.gameId} label="Copy code" />
+          <CopyButton text={inviteLink(state.gameId)} label="Copy invite link" />
+        </div>
+      </div>
 
       <h2>Players ({state.players.length})</h2>
       <ul className="player-list">

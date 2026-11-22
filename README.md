@@ -9,6 +9,13 @@ sends back. It holds no game rules: legal cards, turn order, trump, and scoring
 are all decided server-side. Which page shows (lobby, waiting room, game) is
 decided by that state too, so there is no client-side routing.
 
+## Tables and invites
+
+Creating a table gets a random code from the server (e.g. `K7QX-92HM`). The waiting
+room shows it with buttons to copy the code or an invite link (`/?table=K7QX-92HM`),
+which opens the lobby with the code filled in. Copying needs HTTPS or localhost;
+elsewhere the code and link are shown as selectable text.
+
 ## Connection and reconnects
 
 On load the app calls `POST /api/session` (which sets an HttpOnly session

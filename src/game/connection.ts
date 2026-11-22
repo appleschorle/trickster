@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { GameState, Suit } from './types'
 
 type Command =
-  | { type: 'createTable'; gameId: string; playerName: string }
+  | { type: 'createTable'; playerName: string }
   | { type: 'joinTable'; gameId: string; playerName: string }
   | { type: 'leaveTable' }
   | { type: 'startGame' }
@@ -134,16 +134,24 @@ export async function connect(): Promise<void> {
   })
 }
 
-/** Resolves once the server seats us, or rejects with its reason. */
-export function enterTable(mode: TableMode, gameId: string, playerName: string): Promise<void> {
+/**
+ * Creates a table (the server picks its code) or joins one by code.
+ * Resolves once the server seats us, or rejects with its reason.
+ */
+export function enterTable(mode: TableMode, playerName: string, tableCode = ''): Promise<void> {
   if (socket?.readyState !== WebSocket.OPEN) {
     return Promise.reject(new Error('Not connected to the game server'))
   }
   settlePending('Superseded by a newer request')
   return new Promise((resolve, reject) => {
     pending = { resolve, reject }
-    send({ type: mode === 'create' ? 'createTable' : 'joinTable', gameId, playerName })
+    send(mode === 'create' ? { type: 'createTable', playerName } : { type: 'joinTable', gameId: tableCode, playerName })
   })
+}
+
+/** The link that opens the lobby with this table's code filled in. */
+export function inviteLink(tableCode: string): string {
+  return `${location.origin}/?table=${encodeURIComponent(tableCode)}`
 }
 
 export const leaveTable = () => send({ type: 'leaveTable' })
