@@ -44,8 +44,8 @@ logic here.
 go run ./cmd/server          # listens on :8080 (override with PORT)
 ```
 
-The frontend reaches it through a same-origin `/ws` proxy (Vite in dev,
-nginx in Docker), so the server only accepts websocket upgrades whose
+The frontend reaches it through a same-origin `/ws` proxy (Vite in dev),
+so the server only accepts websocket upgrades whose
 `Origin` matches the request host.
 
 A player creates a table (becoming its host) and others join it by name.
