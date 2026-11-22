@@ -9,7 +9,12 @@ import (
 	"trickster-backend/internal/domain"
 )
 
-const roundScoredPause = 2500 * time.Millisecond
+const (
+	// trickCompletePause keeps a finished trick on the table so everyone
+	// can see who won it before it is cleared.
+	trickCompletePause = 2500 * time.Millisecond
+	roundScoredPause   = 2500 * time.Millisecond
+)
 
 type Game struct {
 	mu sync.Mutex
@@ -29,8 +34,11 @@ type Game struct {
 
 	roundNumber int
 	dealerIndex int
-	trumpSuit   *domain.Suit
-	phase       GamePhase
+	// trumpCard is the card flipped after dealing (nil in the last round,
+	// when the deck is used up). It is never in anyone's hand.
+	trumpCard *domain.Card
+	trumpSuit *domain.Suit
+	phase     GamePhase
 
 	turnOrder   []string
 	turnPointer int
@@ -38,7 +46,9 @@ type Game struct {
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
 
-	roundTimer *time.Timer
+	// pending is the scheduled transition out of a pause (trick-complete or
+	// round-scored).
+	pending *time.Timer
 }
 
 func NewGame(id, hostID string, publisher Publisher) *Game {
@@ -149,8 +159,8 @@ func (g *Game) Close() {
 	defer g.mu.Unlock()
 
 	g.closed = true
-	if g.roundTimer != nil {
-		g.roundTimer.Stop()
+	if g.pending != nil {
+		g.pending.Stop()
 	}
 }
 
@@ -317,17 +327,18 @@ func (g *Game) allConnectedLocked() bool {
 }
 
 func (g *Game) startNextRoundLocked() {
-	g.roundNumber++
-	if g.roundNumber > domain.MaxRounds(len(g.players)) {
+	if g.roundNumber >= domain.MaxRounds(len(g.players)) {
 		g.phase = PhaseFinished
 		g.emitAllLocked()
 		return
 	}
+	g.roundNumber++
 
 	g.dealerIndex = (g.dealerIndex + 1) % len(g.players)
 	deck := domain.Shuffle(domain.CreateDeck())
 	dealt := domain.DealRound(deck, g.players, g.roundNumber)
 	g.hands = dealt.Hands
+	g.trumpCard = dealt.FlippedCard
 
 	for _, player := range g.players {
 		standing := g.standings[player.ID]
@@ -392,19 +403,40 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 		standing.TricksWon++
 		g.standings[winnerID] = standing
 		g.lastTrickWinnerID = &winnerID
-		g.currentTrick = domain.EmptyTrick()
 
-		if g.handsExhaustedLocked() {
-			g.finishRoundLocked()
-			g.emitAllLocked()
-			return
-		}
-
-		g.turnOrder = g.rotateFromLocked(winnerID)
-		g.turnPointer = 0
+		// Leave the completed trick on the table for a moment; nobody can
+		// act until it is cleared.
+		g.phase = PhaseTrickComplete
+		g.scheduleLocked(trickCompletePause, func() { g.clearTrickLocked(winnerID) })
 	}
 
 	g.emitAllLocked()
+}
+
+func (g *Game) clearTrickLocked(winnerID string) {
+	g.currentTrick = domain.EmptyTrick()
+	if g.handsExhaustedLocked() {
+		g.finishRoundLocked()
+		g.emitAllLocked()
+		return
+	}
+	g.phase = PhasePlaying
+	g.turnOrder = g.rotateFromLocked(winnerID)
+	g.turnPointer = 0
+	g.emitAllLocked()
+}
+
+// scheduleLocked runs next (under the game lock) after a pause, unless the
+// table has been closed in the meantime.
+func (g *Game) scheduleLocked(pause time.Duration, next func()) {
+	g.pending = time.AfterFunc(pause, func() {
+		g.mu.Lock()
+		defer g.mu.Unlock()
+		if g.closed {
+			return
+		}
+		next()
+	})
 }
 
 func (g *Game) handsExhaustedLocked() bool {
@@ -428,14 +460,7 @@ func (g *Game) finishRoundLocked() {
 	}
 
 	g.phase = PhaseRoundScored
-	g.roundTimer = time.AfterFunc(roundScoredPause, func() {
-		g.mu.Lock()
-		defer g.mu.Unlock()
-		if g.closed {
-			return
-		}
-		g.startNextRoundLocked()
-	})
+	g.scheduleLocked(roundScoredPause, g.startNextRoundLocked)
 }
 
 func (g *Game) rotateFromLocked(playerID string) []string {
@@ -489,6 +514,26 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		legalCardIDs[i] = card.ID
 	}
 
+	// The card currently taking the trick (or, during the pause, the card
+	// that took it).
+	var winningCardID *string
+	if len(g.currentTrick.Plays) > 0 {
+		if winnerID, err := domain.DetermineTrickWinner(g.currentTrick, g.trumpSuit); err == nil {
+			for _, play := range g.currentTrick.Plays {
+				if play.PlayerID == winnerID {
+					id := play.Card.ID
+					winningCardID = &id
+					break
+				}
+			}
+		}
+	}
+
+	totalRounds := 0
+	if len(g.players) > 0 {
+		totalRounds = domain.MaxRounds(len(g.players))
+	}
+
 	players := make([]PlayerView, len(g.players))
 	for i, player := range g.players {
 		players[i] = PlayerView{ID: player.ID, Name: player.Name, Connected: g.connected[player.ID]}
@@ -503,13 +548,18 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		Phase:             g.phase,
 		Players:           players,
 		Standings:         standings,
+		MinPlayers:        domain.MinPlayers,
+		MaxPlayers:        domain.MaxPlayers,
 		RoundNumber:       g.roundNumber,
+		TotalRounds:       totalRounds,
+		TrumpCard:         g.trumpCard,
 		TrumpSuit:         g.trumpSuit,
 		TurnPlayerID:      g.currentTurnPlayerIDLocked(),
 		DealerPlayerID:    dealerPlayerID,
 		Hand:              append([]domain.Card{}, hand...),
 		LegalCardIDs:      legalCardIDs,
 		CurrentTrick:      g.currentTrick,
+		WinningCardID:     winningCardID,
 		LastTrickWinnerID: g.lastTrickWinnerID,
 	}
 }

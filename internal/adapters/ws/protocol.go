@@ -41,8 +41,9 @@ type trickPlayDTO struct {
 }
 
 type trickDTO struct {
-	LeadSuit *string        `json:"leadSuit"`
-	Plays    []trickPlayDTO `json:"plays"`
+	LeadSuit      *string        `json:"leadSuit"`
+	Plays         []trickPlayDTO `json:"plays"`
+	WinningCardID *string        `json:"winningCardId"`
 }
 
 type playerDTO struct {
@@ -66,7 +67,11 @@ type stateDTO struct {
 	Phase             string                 `json:"phase"`
 	Players           []playerDTO            `json:"players"`
 	Standings         map[string]standingDTO `json:"standings"`
+	MinPlayers        int                    `json:"minPlayers"`
+	MaxPlayers        int                    `json:"maxPlayers"`
 	RoundNumber       int                    `json:"roundNumber"`
+	TotalRounds       int                    `json:"totalRounds"`
+	TrumpCard         *cardDTO               `json:"trumpCard"`
 	TrumpSuit         *string                `json:"trumpSuit"`
 	TurnPlayerID      *string                `json:"turnPlayerId"`
 	DealerPlayerID    *string                `json:"dealerPlayerId"`

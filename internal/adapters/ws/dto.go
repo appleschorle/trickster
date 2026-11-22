@@ -23,6 +23,15 @@ func toStateDTO(view application.View) stateDTO {
 		hand[i] = toCardDTO(card)
 	}
 
+	var trumpCard *cardDTO
+	if view.TrumpCard != nil {
+		card := toCardDTO(*view.TrumpCard)
+		trumpCard = &card
+	}
+
+	currentTrick := toTrickDTO(view.CurrentTrick)
+	currentTrick.WinningCardID = view.WinningCardID
+
 	var trumpSuit *string
 	if view.TrumpSuit != nil {
 		suit := string(*view.TrumpSuit)
@@ -37,13 +46,17 @@ func toStateDTO(view application.View) stateDTO {
 		Phase:             string(view.Phase),
 		Players:           players,
 		Standings:         standings,
+		MinPlayers:        view.MinPlayers,
+		MaxPlayers:        view.MaxPlayers,
 		RoundNumber:       view.RoundNumber,
+		TotalRounds:       view.TotalRounds,
+		TrumpCard:         trumpCard,
 		TrumpSuit:         trumpSuit,
 		TurnPlayerID:      view.TurnPlayerID,
 		DealerPlayerID:    view.DealerPlayerID,
 		Hand:              hand,
 		LegalCardIds:      view.LegalCardIDs,
-		CurrentTrick:      toTrickDTO(view.CurrentTrick),
+		CurrentTrick:      currentTrick,
 		LastTrickWinnerID: view.LastTrickWinnerID,
 	}
 }

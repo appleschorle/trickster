@@ -9,6 +9,7 @@ const (
 	PhaseChoosingTrump GamePhase = "choosing-trump"
 	PhaseBidding       GamePhase = "bidding"
 	PhasePlaying       GamePhase = "playing"
+	PhaseTrickComplete GamePhase = "trick-complete"
 	PhaseRoundScored   GamePhase = "round-scored"
 	PhaseFinished      GamePhase = "finished"
 )
@@ -37,12 +38,17 @@ type View struct {
 	Phase             GamePhase
 	Players           []PlayerView
 	Standings         map[string]PlayerStanding
+	MinPlayers        int
+	MaxPlayers        int
 	RoundNumber       int
+	TotalRounds       int // depends on the number of players: 60 cards / players
+	TrumpCard         *domain.Card
 	TrumpSuit         *domain.Suit
 	TurnPlayerID      *string
 	DealerPlayerID    *string
 	Hand              []domain.Card
 	LegalCardIDs      []string
 	CurrentTrick      domain.Trick
+	WinningCardID     *string
 	LastTrickWinnerID *string
 }
