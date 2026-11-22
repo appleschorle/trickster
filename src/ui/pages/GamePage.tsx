@@ -5,7 +5,7 @@ import { Scoreboard } from '../components/Scoreboard'
 import { TrickArea } from '../components/TrickArea'
 import { TrumpChooser } from '../components/TrumpChooser'
 import { WaitingRoom } from '../components/WaitingRoom'
-import { chooseTrump, leaveTable, placeBid, playCard, startGame, useGame } from '../../game/connection'
+import { cancelGame, chooseTrump, leaveTable, placeBid, playCard, startGame, useGame } from '../../game/connection'
 import type { GameState } from '../../game/types'
 
 export function GamePage({ state }: { state: GameState }) {
@@ -24,6 +24,10 @@ export function GamePage({ state }: { state: GameState }) {
     )
   }
 
+  const isHost = state.hostPlayerId === state.selfPlayerId
+  const confirmCancel = () => {
+    if (window.confirm('Cancel the game for everyone?')) cancelGame()
+  }
   const isDealer = state.dealerPlayerId === state.selfPlayerId
   const isMyTurn = state.turnPlayerId === state.selfPlayerId
 
@@ -44,9 +48,17 @@ export function GamePage({ state }: { state: GameState }) {
         <Hand state={state} onPlayCard={playCard} />
       </section>
 
-      <button type="button" onClick={leaveTable}>
-        Leave game
-      </button>
+      {state.phase === 'finished' ? (
+        <button type="button" onClick={leaveTable}>
+          Back to lobby
+        </button>
+      ) : (
+        state.canCancel && (
+          <button type="button" className="danger-button" onClick={confirmCancel}>
+            {isHost ? 'Cancel game' : 'Cancel game (host is offline)'}
+          </button>
+        )
+      )}
     </fieldset>
   )
 }

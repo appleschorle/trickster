@@ -5,6 +5,7 @@ type Command =
   | { type: 'createTable'; playerName: string }
   | { type: 'joinTable'; gameId: string; playerName: string }
   | { type: 'leaveTable' }
+  | { type: 'cancelGame' }
   | { type: 'startGame' }
   | { type: 'addBot' }
   | { type: 'removeBot'; playerId: string }
@@ -14,7 +15,7 @@ type Command =
 
 type ServerMessage =
   | { type: 'state'; state: GameState }
-  | { type: 'unseated' }
+  | { type: 'unseated'; reason?: 'cancelled' }
   | { type: 'error'; message: string }
 
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced'
@@ -23,6 +24,7 @@ export interface GameSnapshot {
   status: ConnectionStatus
   state: GameState | null
   error: string | null
+  notice: string | null
 }
 
 export type TableMode = 'create' | 'join'
@@ -38,7 +40,7 @@ let opening = false
 let retryDelay = MIN_RETRY_MS
 let retryTimer: number | undefined
 let pending: { resolve: () => void; reject: (error: Error) => void } | null = null
-let snapshot: GameSnapshot = { status: 'connecting', state: null, error: null }
+let snapshot: GameSnapshot = { status: 'connecting', state: null, error: null, notice: null }
 const listeners = new Set<() => void>()
 
 function update(patch: Partial<GameSnapshot>): void {
@@ -72,7 +74,12 @@ function handleMessage(message: ServerMessage): void {
       settlePending()
       break
     case 'unseated':
-      update({ status: 'connected', state: null, error: null })
+      update({
+        status: 'connected',
+        state: null,
+        error: null,
+        notice: message.reason === 'cancelled' ? 'The game was cancelled.' : null,
+      })
       break
     case 'error':
       if (pending) settlePending(message.message)
@@ -129,6 +136,7 @@ export function enterTable(mode: TableMode, playerName: string, tableCode = ''):
     return Promise.reject(new Error('Not connected to the game server'))
   }
   settlePending('Superseded by a newer request')
+  update({ notice: null })
   return new Promise((resolve, reject) => {
     pending = { resolve, reject }
     send(mode === 'create' ? { type: 'createTable', playerName } : { type: 'joinTable', gameId: tableCode, playerName })
@@ -140,6 +148,7 @@ export function inviteLink(tableCode: string): string {
 }
 
 export const leaveTable = () => send({ type: 'leaveTable' })
+export const cancelGame = () => send({ type: 'cancelGame' })
 export const startGame = () => send({ type: 'startGame' })
 export const addBot = () => send({ type: 'addBot' })
 export const removeBot = (playerId: string) => send({ type: 'removeBot', playerId })

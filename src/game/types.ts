@@ -46,6 +46,7 @@ export interface GameState {
   selfPlayerId: string
   hostPlayerId: string
   canStart: boolean
+  canCancel: boolean
   phase: GamePhase
   players: Player[]
   standings: Record<string, PlayerStanding>

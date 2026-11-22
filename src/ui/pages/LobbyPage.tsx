@@ -11,7 +11,8 @@ export function LobbyPage() {
   const [playerName, setPlayerName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const online = useGame().status === 'connected'
+  const { status, notice } = useGame()
+  const online = status === 'connected'
 
   const name = playerName.trim()
   const code = tableCode.trim()
@@ -36,6 +37,7 @@ export function LobbyPage() {
   return (
     <div className="panel">
       <h1>Trickster</h1>
+      {notice && <p className="notice-banner">{notice}</p>}
       <div className="mode-toggle" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'create'} onClick={() => setMode('create')}>
           Create table

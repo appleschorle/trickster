@@ -309,3 +309,21 @@ button:not(:disabled):hover {
   padding: 4px 10px;
   font-size: 13px;
 }
+
+.notice-banner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.danger-button {
+  border-color: #ef4444;
+  background: transparent;
+  color: #ef4444;
+}
+
+.danger-button:not(:disabled):hover {
+  background: #ef4444;
+  color: var(--bg);
+}
