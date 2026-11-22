@@ -390,11 +390,8 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 	}
 	g.hands[playerID] = remaining
 
-	if g.currentTrick.LeadSuit == nil && card.Kind == domain.Standard {
-		suit := card.Suit
-		g.currentTrick.LeadSuit = &suit
-	}
 	g.currentTrick.Plays = append(g.currentTrick.Plays, domain.TrickPlay{PlayerID: playerID, Card: card})
+	g.currentTrick.LeadSuit = domain.LeadSuitOf(g.currentTrick.Plays)
 	g.turnPointer++
 
 	if len(g.currentTrick.Plays) == len(g.players) {
