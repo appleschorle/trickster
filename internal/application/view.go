@@ -13,6 +13,12 @@ const (
 	PhaseFinished      GamePhase = "finished"
 )
 
+type PlayerView struct {
+	ID        string
+	Name      string
+	Connected bool
+}
+
 type PlayerStanding struct {
 	PlayerID  string
 	Score     int
@@ -29,7 +35,7 @@ type View struct {
 	HostPlayerID      string
 	CanStart          bool
 	Phase             GamePhase
-	Players           []domain.Player
+	Players           []PlayerView
 	Standings         map[string]PlayerStanding
 	RoundNumber       int
 	TrumpSuit         *domain.Suit

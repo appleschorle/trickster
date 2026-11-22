@@ -18,7 +18,7 @@ func main() {
 	}
 
 	mux := http.NewServeMux()
-	mux.Handle("/ws", ws.NewServer())
+	ws.NewServer().Register(mux)
 
 	log.Printf("trickster backend listening on :%s", addr)
 	if err := http.ListenAndServe(":"+addr, mux); err != nil {

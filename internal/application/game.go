@@ -20,8 +20,12 @@ type Game struct {
 	closed    bool
 
 	players   []domain.Player
-	hands     map[string][]domain.Card
-	standings map[string]PlayerStanding
+	connected map[string]bool
+	// disconnectedAt identifies each player's current disconnect, so a
+	// delayed cleanup can tell whether they have since come back.
+	disconnectedAt map[string]time.Time
+	hands          map[string][]domain.Card
+	standings      map[string]PlayerStanding
 
 	roundNumber int
 	dealerIndex int
@@ -39,13 +43,15 @@ type Game struct {
 
 func NewGame(id, hostID string, publisher Publisher) *Game {
 	return &Game{
-		id:           id,
-		publisher:    publisher,
-		hostID:       hostID,
-		hands:        map[string][]domain.Card{},
-		standings:    map[string]PlayerStanding{},
-		phase:        PhaseLobby,
-		currentTrick: domain.EmptyTrick(),
+		id:             id,
+		publisher:      publisher,
+		hostID:         hostID,
+		connected:      map[string]bool{},
+		disconnectedAt: map[string]time.Time{},
+		hands:          map[string][]domain.Card{},
+		standings:      map[string]PlayerStanding{},
+		phase:          PhaseLobby,
+		currentTrick:   domain.EmptyTrick(),
 	}
 }
 
@@ -65,8 +71,87 @@ func (g *Game) Join(playerID, playerName string) error {
 
 	g.players = append(g.players, domain.Player{ID: playerID, Name: playerName})
 	g.standings[playerID] = PlayerStanding{PlayerID: playerID}
+	g.connected[playerID] = true
 	g.emitAllLocked()
 	return nil
+}
+
+// Reconnect marks a seated player as present again and re-sends everyone's
+// state, which is how a returning player gets back up to date.
+func (g *Game) Reconnect(playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed || !g.hasPlayerLocked(playerID) {
+		return errNotSeated
+	}
+	g.connected[playerID] = true
+	delete(g.disconnectedAt, playerID)
+	g.emitAllLocked()
+	return nil
+}
+
+// Disconnect marks a seated player as gone without giving up their seat.
+// It returns when it happened, which identifies this disconnect to
+// RemoveIfStillDisconnected, and whether the table is still in the lobby.
+func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed || !g.hasPlayerLocked(playerID) {
+		return time.Time{}, false
+	}
+	at = time.Now()
+	g.connected[playerID] = false
+	g.disconnectedAt[playerID] = at
+	g.emitAllLocked()
+	return at, g.phase == PhaseLobby
+}
+
+// RemoveIfStillDisconnected drops a lobby player whose disconnect at time
+// `at` was never followed by a reconnect. It reports whether the table is
+// now empty.
+func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (empty bool) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed || g.phase != PhaseLobby || g.connected[playerID] || !g.disconnectedAt[playerID].Equal(at) {
+		return false
+	}
+	return g.removeLocked(playerID)
+}
+
+// Abandoned reports whether every player has been disconnected for at
+// least idleFor.
+func (g *Game) Abandoned(idleFor time.Duration) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed {
+		return true
+	}
+	var latest time.Time
+	for _, player := range g.players {
+		if g.connected[player.ID] {
+			return false
+		}
+		if at := g.disconnectedAt[player.ID]; at.After(latest) {
+			latest = at
+		}
+	}
+	return time.Since(latest) >= idleFor
+}
+
+// Close shuts the table down: no further joins, and no pending round
+// transition fires.
+func (g *Game) Close() {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	g.closed = true
+	if g.roundTimer != nil {
+		g.roundTimer.Stop()
+	}
 }
 
 func (g *Game) Start(playerID string) error {
@@ -82,6 +167,9 @@ func (g *Game) Start(playerID string) error {
 	if len(g.players) < domain.MinPlayers {
 		return fmt.Errorf("need at least %d players to start", domain.MinPlayers)
 	}
+	if !g.allConnectedLocked() {
+		return errors.New("waiting for everyone to reconnect")
+	}
 
 	g.dealerIndex = len(g.players) - 1
 	g.roundNumber = 0
@@ -89,18 +177,27 @@ func (g *Game) Start(playerID string) error {
 	return nil
 }
 
-// Leave removes a player who disconnects while the table is still in the
-// lobby, handing the host role to the next player if needed. It reports
-// whether the table is now empty (and closed to further joins). Players
-// who drop mid-game are kept so the round state stays consistent.
+// Leave is a player deliberately giving up their seat. In the lobby they
+// are removed (handing off the host role if needed); mid-game their seat is
+// kept, marked disconnected, so the round state stays consistent. It
+// reports whether the table is now empty.
 func (g *Game) Leave(playerID string) (empty bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if g.phase != PhaseLobby {
+	if g.closed || !g.hasPlayerLocked(playerID) {
 		return false
 	}
+	if g.phase == PhaseLobby {
+		return g.removeLocked(playerID)
+	}
+	g.connected[playerID] = false
+	g.disconnectedAt[playerID] = time.Now()
+	g.emitAllLocked()
+	return false
+}
 
+func (g *Game) removeLocked(playerID string) (empty bool) {
 	remaining := g.players[:0]
 	for _, player := range g.players {
 		if player.ID != playerID {
@@ -109,6 +206,8 @@ func (g *Game) Leave(playerID string) (empty bool) {
 	}
 	g.players = remaining
 	delete(g.standings, playerID)
+	delete(g.connected, playerID)
+	delete(g.disconnectedAt, playerID)
 
 	if len(g.players) == 0 {
 		g.closed = true
@@ -191,6 +290,24 @@ func (g *Game) PlayCard(playerID string, cardID string) error {
 
 	g.applyCardPlayLocked(playerID, card)
 	return nil
+}
+
+func (g *Game) hasPlayerLocked(playerID string) bool {
+	for _, player := range g.players {
+		if player.ID == playerID {
+			return true
+		}
+	}
+	return false
+}
+
+func (g *Game) allConnectedLocked() bool {
+	for _, player := range g.players {
+		if !g.connected[player.ID] {
+			return false
+		}
+	}
+	return true
 }
 
 func (g *Game) startNextRoundLocked() {
@@ -308,6 +425,9 @@ func (g *Game) finishRoundLocked() {
 	g.roundTimer = time.AfterFunc(roundScoredPause, func() {
 		g.mu.Lock()
 		defer g.mu.Unlock()
+		if g.closed {
+			return
+		}
 		g.startNextRoundLocked()
 	})
 }
@@ -363,13 +483,19 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		legalCardIDs[i] = card.ID
 	}
 
+	players := make([]PlayerView, len(g.players))
+	for i, player := range g.players {
+		players[i] = PlayerView{ID: player.ID, Name: player.Name, Connected: g.connected[player.ID]}
+	}
+
 	return View{
-		GameID:            g.id,
-		SelfPlayerID:      selfPlayerID,
-		HostPlayerID:      g.hostID,
-		CanStart:          g.phase == PhaseLobby && selfPlayerID == g.hostID && len(g.players) >= domain.MinPlayers,
+		GameID:       g.id,
+		SelfPlayerID: selfPlayerID,
+		HostPlayerID: g.hostID,
+		CanStart: g.phase == PhaseLobby && selfPlayerID == g.hostID &&
+			len(g.players) >= domain.MinPlayers && g.allConnectedLocked(),
 		Phase:             g.phase,
-		Players:           append([]domain.Player{}, g.players...),
+		Players:           players,
 		Standings:         standings,
 		RoundNumber:       g.roundNumber,
 		TrumpSuit:         g.trumpSuit,

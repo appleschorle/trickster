@@ -15,68 +15,183 @@ import (
 	"trickster-backend/internal/domain"
 )
 
-// Server is the inbound adapter: it upgrades HTTP connections to
-// websockets, translates wire messages into Hub calls, and - as the
-// application layer's Publisher - routes each player's View back down
-// their own connection.
+const (
+	sessionCookie = "trickster_session"
+	sessionMaxAge = 30 * 24 * 60 * 60
+)
+
+// session is one browser, identified by an HttpOnly cookie. It outlives
+// any single connection: the seat it holds is what lets a player come back
+// after a refresh or a dropped network. Accounts can later replace how a
+// session is identified without changing how seats are tracked.
+type session struct {
+	id       string
+	conn     *connection // current connection, nil while disconnected
+	gameID   string
+	playerID string // "" when not seated
+}
+
+// Server is the inbound adapter: it hands out sessions, upgrades HTTP
+// connections to websockets, translates wire messages into Hub calls, and -
+// as the application layer's Publisher - routes each player's View to the
+// connection currently holding their seat.
+//
+// Lock order: Hub -> Game -> Server.mu. Server never calls into the Hub
+// while holding mu.
 type Server struct {
-	hub      *application.Hub
+	hub *application.Hub
+	// The zero Upgrader uses gorilla's same-origin check: the frontend
+	// reaches us through a proxy on its own origin.
 	upgrader websocket.Upgrader
 
-	mu    sync.Mutex
-	conns map[string]*connection // playerID -> connection
+	mu       sync.Mutex
+	sessions map[string]*session // session id -> session (connected or seated)
+	seats    map[string]*session // player id -> session
 }
 
 func NewServer() *Server {
 	s := &Server{
-		conns: map[string]*connection{},
-		// The zero Upgrader uses gorilla's same-origin check: the frontend
-		// reaches us through a /ws proxy on its own origin.
-		upgrader: websocket.Upgrader{},
+		sessions: map[string]*session{},
+		seats:    map[string]*session{},
 	}
 	s.hub = application.NewHub(s)
 	return s
 }
 
-func (s *Server) PublishState(playerID string, view application.View) {
-	s.mu.Lock()
-	conn, ok := s.conns[playerID]
-	s.mu.Unlock()
-	if !ok {
-		return
-	}
-	conn.writeJSON(outgoingStateMessage{Type: "state", State: toStateDTO(view)})
+func (s *Server) Register(mux *http.ServeMux) {
+	mux.HandleFunc("POST /api/session", s.handleSession)
+	mux.HandleFunc("GET /api/ws", s.handleWebSocket)
 }
 
-func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+func (s *Server) PublishState(playerID string, view application.View) {
+	s.mu.Lock()
+	var conn *connection
+	if sess, ok := s.seats[playerID]; ok {
+		conn = sess.conn
+	}
+	s.mu.Unlock()
+
+	if conn != nil {
+		conn.send(outgoingStateMessage{Type: "state", State: toStateDTO(view)})
+	}
+}
+
+// handleSession makes sure the browser has a session cookie. It is a plain
+// HTTP request because not every browser stores cookies set on a
+// websocket handshake response.
+func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
+	if _, ok := sessionID(r); !ok {
+		http.SetCookie(w, &http.Cookie{
+			Name:     sessionCookie,
+			Value:    newID(),
+			Path:     "/",
+			MaxAge:   sessionMaxAge,
+			HttpOnly: true,
+			Secure:   r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https",
+			SameSite: http.SameSiteStrictMode,
+		})
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
+	id, ok := sessionID(r)
+	if !ok {
+		http.Error(w, "missing session", http.StatusUnauthorized)
+		return
+	}
 	socket, err := s.upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
-	s.handleConnection(&connection{socket: socket})
+
+	conn := newConnection(socket)
+	go conn.writePump()
+	s.attach(id, conn)
+	conn.readLoop(func(raw []byte) { s.handleMessage(id, conn, raw) })
+	s.detach(id, conn)
+	conn.close()
 }
 
-func (s *Server) handleConnection(conn *connection) {
-	defer func() {
-		if conn.playerID != "" {
-			s.mu.Lock()
-			delete(s.conns, conn.playerID)
-			s.mu.Unlock()
-			s.hub.Leave(conn.gameID, conn.playerID)
-		}
-		conn.socket.Close()
-	}()
+// attach makes conn the session's current connection, closing any older
+// one, and puts the player back in their seat if they still have one.
+func (s *Server) attach(id string, conn *connection) {
+	s.mu.Lock()
+	sess, ok := s.sessions[id]
+	if !ok {
+		sess = &session{id: id}
+		s.sessions[id] = sess
+	}
+	previous := sess.conn
+	sess.conn = conn
+	gameID, playerID := sess.gameID, sess.playerID
+	s.mu.Unlock()
 
-	for {
-		_, raw, err := conn.socket.ReadMessage()
-		if err != nil {
-			return
-		}
-		s.handleMessage(conn, raw)
+	if previous != nil {
+		previous.closeWith(closeReplaced, "opened in another tab")
+	}
+
+	if playerID == "" {
+		conn.send(outgoingUnseatedMessage{Type: "unseated"})
+		return
+	}
+	if err := s.hub.Reconnect(gameID, playerID); err != nil {
+		s.releaseSeat(sess, playerID)
+		conn.send(outgoingUnseatedMessage{Type: "unseated"})
 	}
 }
 
-func (s *Server) handleMessage(conn *connection, raw []byte) {
+// detach runs when a connection ends. If it was still the session's
+// current connection, the player is marked disconnected but keeps their
+// seat.
+func (s *Server) detach(id string, conn *connection) {
+	s.mu.Lock()
+	sess, ok := s.sessions[id]
+	if !ok || sess.conn != conn {
+		s.mu.Unlock()
+		return
+	}
+	sess.conn = nil
+	gameID, playerID := sess.gameID, sess.playerID
+	if playerID == "" {
+		delete(s.sessions, id)
+	}
+	s.mu.Unlock()
+
+	if playerID != "" {
+		s.hub.Disconnect(gameID, playerID)
+	}
+}
+
+// seat returns the session's seat if conn is still its current connection.
+func (s *Server) seat(id string, conn *connection) (sess *session, gameID, playerID string, ok bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess, found := s.sessions[id]
+	if !found || sess.conn != conn {
+		return nil, "", "", false
+	}
+	return sess, sess.gameID, sess.playerID, true
+}
+
+func (s *Server) releaseSeat(sess *session, playerID string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.seats, playerID)
+	if sess.playerID == playerID {
+		sess.gameID, sess.playerID = "", ""
+	}
+	if sess.conn == nil && sess.playerID == "" {
+		delete(s.sessions, sess.id)
+	}
+}
+
+func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
+	sess, gameID, playerID, ok := s.seat(id, conn)
+	if !ok {
+		return
+	}
+
 	var envelope incomingEnvelope
 	if err := json.Unmarshal(raw, &envelope); err != nil {
 		conn.writeError("malformed message")
@@ -85,24 +200,51 @@ func (s *Server) handleMessage(conn *connection, raw []byte) {
 
 	switch envelope.Type {
 	case "createTable":
-		s.handleTable(conn, raw, s.hub.Create)
+		s.handleTable(sess, conn, playerID, raw, s.hub.Create)
+		return
 	case "joinTable":
-		s.handleTable(conn, raw, s.hub.Join)
+		s.handleTable(sess, conn, playerID, raw, s.hub.Join)
+		return
+	}
+
+	if playerID == "" {
+		conn.writeError("join a table first")
+		return
+	}
+
+	var err error
+	switch envelope.Type {
+	case "leaveTable":
+		s.hub.Leave(gameID, playerID)
+		s.releaseSeat(sess, playerID)
+		conn.send(outgoingUnseatedMessage{Type: "unseated"})
 	case "startGame":
-		s.handleStartGame(conn)
+		err = s.hub.Start(gameID, playerID)
 	case "placeBid":
-		s.handlePlaceBid(conn, raw)
+		var msg placeBidMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.PlaceBid(gameID, playerID, msg.Bid)
+		}
 	case "playCard":
-		s.handlePlayCard(conn, raw)
+		var msg playCardMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.PlayCard(gameID, playerID, msg.CardID)
+		}
 	case "chooseTrump":
-		s.handleChooseTrump(conn, raw)
+		var msg chooseTrumpMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.ChooseTrump(gameID, playerID, domain.Suit(msg.Suit))
+		}
 	default:
 		conn.writeError("unknown message type: " + envelope.Type)
 	}
+	if err != nil {
+		conn.writeError(err.Error())
+	}
 }
 
-func (s *Server) handleTable(conn *connection, raw []byte, enter func(gameID, playerID, playerName string) error) {
-	if conn.joined() {
+func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID string, raw []byte, enter func(gameID, playerID, playerName string) error) {
+	if currentPlayerID != "" {
 		conn.writeError("already seated at a table")
 		return
 	}
@@ -118,86 +260,35 @@ func (s *Server) handleTable(conn *connection, raw []byte, enter func(gameID, pl
 		return
 	}
 
-	playerID := newPlayerID()
-
-	// Register the connection before joining: Join publishes state
-	// synchronously (and the join that completes the table starts round 1),
-	// so the joining player must already be routable or they miss it.
+	// Claim the seat before entering: entering publishes state
+	// synchronously, so the player must already be routable.
+	playerID := newID()
 	s.mu.Lock()
-	s.conns[playerID] = conn
+	sess.gameID, sess.playerID = msg.GameID, playerID
+	s.seats[playerID] = sess
 	s.mu.Unlock()
 
 	if err := enter(msg.GameID, playerID, msg.PlayerName); err != nil {
-		s.mu.Lock()
-		delete(s.conns, playerID)
-		s.mu.Unlock()
-		conn.writeError(err.Error())
-		return
-	}
-
-	conn.gameID = msg.GameID
-	conn.playerID = playerID
-}
-
-func (s *Server) handleStartGame(conn *connection) {
-	if !conn.joined() {
-		conn.writeError("join a game first")
-		return
-	}
-	if err := s.hub.Start(conn.gameID, conn.playerID); err != nil {
+		s.releaseSeat(sess, playerID)
 		conn.writeError(err.Error())
 	}
 }
 
-func (s *Server) handlePlaceBid(conn *connection, raw []byte) {
-	if !conn.joined() {
-		conn.writeError("join a game first")
-		return
+func sessionID(r *http.Request) (string, bool) {
+	cookie, err := r.Cookie(sessionCookie)
+	if err != nil || len(cookie.Value) != 64 {
+		return "", false
 	}
-	var msg placeBidMessage
-	if err := json.Unmarshal(raw, &msg); err != nil {
-		conn.writeError("malformed placeBid message")
-		return
+	if _, err := hex.DecodeString(cookie.Value); err != nil {
+		return "", false
 	}
-	if err := s.hub.PlaceBid(conn.gameID, conn.playerID, msg.Bid); err != nil {
-		conn.writeError(err.Error())
-	}
+	return cookie.Value, true
 }
 
-func (s *Server) handlePlayCard(conn *connection, raw []byte) {
-	if !conn.joined() {
-		conn.writeError("join a game first")
-		return
-	}
-	var msg playCardMessage
-	if err := json.Unmarshal(raw, &msg); err != nil {
-		conn.writeError("malformed playCard message")
-		return
-	}
-	if err := s.hub.PlayCard(conn.gameID, conn.playerID, msg.CardID); err != nil {
-		conn.writeError(err.Error())
-	}
-}
-
-func (s *Server) handleChooseTrump(conn *connection, raw []byte) {
-	if !conn.joined() {
-		conn.writeError("join a game first")
-		return
-	}
-	var msg chooseTrumpMessage
-	if err := json.Unmarshal(raw, &msg); err != nil {
-		conn.writeError("malformed chooseTrump message")
-		return
-	}
-	if err := s.hub.ChooseTrump(conn.gameID, conn.playerID, domain.Suit(msg.Suit)); err != nil {
-		conn.writeError(err.Error())
-	}
-}
-
-func newPlayerID() string {
-	buf := make([]byte, 16)
+func newID() string {
+	buf := make([]byte, 32)
 	if _, err := rand.Read(buf); err != nil {
-		log.Fatalf("failed to generate player id: %v", err)
+		log.Fatalf("failed to generate id: %v", err)
 	}
 	return hex.EncodeToString(buf)
 }

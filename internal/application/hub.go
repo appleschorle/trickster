@@ -3,15 +3,27 @@ package application
 import (
 	"errors"
 	"sync"
+	"time"
 
 	"trickster-backend/internal/domain"
 )
 
-var errNoSuchTable = errors.New("no table with that name")
+var (
+	errNoSuchTable = errors.New("no table with that name")
+	errNotSeated   = errors.New("not seated at that table")
+)
+
+const (
+	// lobbyGrace is how long a disconnected player keeps their lobby seat.
+	lobbyGrace = 30 * time.Second
+	// abandonedAfter is how long a table survives with nobody connected.
+	abandonedAfter = 10 * time.Minute
+)
 
 // Hub is the inbound port the adapters call into: it resolves a gameId to
 // its Game and forwards each action. Tables are created explicitly by
-// their host and removed once everyone has left the lobby.
+// their host and removed once everyone has left the lobby, or once nobody
+// has been connected for abandonedAfter.
 type Hub struct {
 	mu        sync.Mutex
 	games     map[string]*Game
@@ -45,17 +57,60 @@ func (h *Hub) Join(gameID, playerID, playerName string) error {
 	return game.Join(playerID, playerName)
 }
 
+// Leave gives up the player's seat for good.
 func (h *Hub) Leave(gameID, playerID string) {
 	h.mu.Lock()
-	defer h.mu.Unlock()
-
 	game, ok := h.games[gameID]
+	if ok && game.Leave(playerID) {
+		game.Close()
+		delete(h.games, gameID)
+	}
+	h.mu.Unlock()
+
+	if ok {
+		h.scheduleAbandonCheck(gameID, game)
+	}
+}
+
+// Reconnect re-attaches a player to the seat they still hold.
+func (h *Hub) Reconnect(gameID, playerID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNotSeated
+	}
+	return game.Reconnect(playerID)
+}
+
+// Disconnect records that a player's connection dropped. Their seat is
+// kept so they can Reconnect; a lobby seat is released after lobbyGrace.
+func (h *Hub) Disconnect(gameID, playerID string) {
+	game, ok := h.game(gameID)
 	if !ok {
 		return
 	}
-	if game.Leave(playerID) {
-		delete(h.games, gameID)
+	at, inLobby := game.Disconnect(playerID)
+	if inLobby {
+		time.AfterFunc(lobbyGrace, func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			if h.games[gameID] == game && game.RemoveIfStillDisconnected(playerID, at) {
+				game.Close()
+				delete(h.games, gameID)
+			}
+		})
 	}
+	h.scheduleAbandonCheck(gameID, game)
+}
+
+func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
+	time.AfterFunc(abandonedAfter, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {
+			game.Close()
+			delete(h.games, gameID)
+		}
+	})
 }
 
 func (h *Hub) Start(gameID, playerID string) error {

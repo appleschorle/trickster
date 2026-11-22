@@ -5,7 +5,7 @@ import "trickster-backend/internal/application"
 func toStateDTO(view application.View) stateDTO {
 	players := make([]playerDTO, len(view.Players))
 	for i, player := range view.Players {
-		players[i] = playerDTO{ID: player.ID, Name: player.Name}
+		players[i] = playerDTO{ID: player.ID, Name: player.Name, Connected: player.Connected}
 	}
 
 	standings := make(map[string]standingDTO, len(view.Standings))

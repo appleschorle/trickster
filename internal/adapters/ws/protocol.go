@@ -44,8 +44,9 @@ type trickDTO struct {
 }
 
 type playerDTO struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	Connected bool   `json:"connected"`
 }
 
 type standingDTO struct {
@@ -76,6 +77,12 @@ type stateDTO struct {
 type outgoingStateMessage struct {
 	Type  string   `json:"type"`
 	State stateDTO `json:"state"`
+}
+
+// outgoingUnseatedMessage tells a client its session holds no seat, so it
+// should show the lobby.
+type outgoingUnseatedMessage struct {
+	Type string `json:"type"`
 }
 
 type outgoingErrorMessage struct {
