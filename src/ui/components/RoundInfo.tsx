@@ -11,7 +11,7 @@ export function RoundInfo({ state }: { state: GameState }) {
     )
   }
 
-  const chosenSuit = state.trumpCard?.kind === 'Wizard' ? state.trumpSuit : null
+  const chosenSuit = state.trumpCard?.kind === 'Ace' ? state.trumpSuit : null
 
   return (
     <section className="round-info">

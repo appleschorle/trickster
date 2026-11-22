@@ -3,7 +3,7 @@ import { SUITS, type Suit } from '../../game/types'
 export function TrumpChooser({ onChooseTrump }: { onChooseTrump: (suit: Suit) => void }) {
   return (
     <div>
-      <h2>You flipped a Wizard - choose trump</h2>
+      <h2>An Ace was flipped - choose trump</h2>
       <div className="bid-options">
         {SUITS.map((suit) => (
           <button key={suit} type="button" onClick={() => onChooseTrump(suit)}>

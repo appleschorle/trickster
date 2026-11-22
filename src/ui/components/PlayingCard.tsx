@@ -10,32 +10,41 @@ interface PlayingCardProps {
 
 function kindClass(card: Card): string {
   if (card.kind === 'Standard') return `suit-${card.suit.toLowerCase()}`
-  return card.kind === 'Wizard' ? 'is-wizard' : 'is-jester'
+  return card.kind === 'Ace' ? 'is-ace' : 'is-joker'
 }
 
 function CardFace({ card }: { card: Card }) {
-  if (card.kind === 'Standard') {
-    return (
-      <>
-        <span className="card-rank">{card.rank}</span>
-        <span className="card-suit">{SUIT_SYMBOLS[card.suit]}</span>
-      </>
-    )
+  switch (card.kind) {
+    case 'Standard':
+      return (
+        <>
+          <span className="card-rank">{card.rank}</span>
+          <span className="card-suit">{SUIT_SYMBOLS[card.suit]}</span>
+        </>
+      )
+    case 'Ace':
+      return (
+        <>
+          <span className="card-rank">A</span>
+          <span className="card-suit">★</span>
+          <span className="card-name">Ace</span>
+        </>
+      )
+    case 'Joker':
+      return (
+        <>
+          <span className="card-joker" aria-hidden="true">
+            🃏
+          </span>
+          <span className="card-name">Joker</span>
+        </>
+      )
   }
-  return (
-    <>
-      <span className="card-rank">{card.kind === 'Wizard' ? 'W' : 'J'}</span>
-      <span className="card-suit">{card.kind === 'Wizard' ? '★' : '∅'}</span>
-      <span className="card-name">{card.kind}</span>
-    </>
-  )
 }
 
 export function PlayingCard({ card, onClick, dimmed, trump }: PlayingCardProps) {
   const label = trump ? `${cardLabel(card)} (trump)` : cardLabel(card)
-  const className = ['playing-card', kindClass(card), trump && 'is-trump', dimmed && 'is-dimmed', onClick && 'is-playable']
-    .filter(Boolean)
-    .join(' ')
+  const className = ['playing-card', kindClass(card), dimmed && 'is-dimmed', onClick && 'is-playable'].filter(Boolean).join(' ')
 
   if (onClick) {
     return (

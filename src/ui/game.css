@@ -346,16 +346,21 @@ button:not(:disabled):hover {
   --face: #f3f4f6;
 }
 
-.playing-card.is-wizard {
-  --suit: #fde68a;
-  --face: linear-gradient(160deg, #4c1d95, #7c3aed);
-  --edge: #f59e0b;
+.playing-card.is-ace {
+  --suit: #5b3a00;
+  --face: linear-gradient(160deg, #fff7cc 0%, #f5c542 55%, #d4a017 100%);
+  --edge: #b8860b;
 }
 
-.playing-card.is-jester {
-  --suit: #6b7280;
-  --face: repeating-linear-gradient(45deg, #f3f4f6 0 6px, #e5e7eb 6px 12px);
-  border-style: dashed;
+.playing-card.is-joker {
+  --suit: #fdf1e1;
+  --face: linear-gradient(160deg, #a47148, #6f4518);
+  --edge: #4a2c0f;
+}
+
+.card-joker {
+  font-size: 34px;
+  line-height: 1;
 }
 
 .card-rank {
@@ -373,27 +378,6 @@ button:not(:disabled):hover {
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-
-.playing-card.is-trump {
-  box-shadow:
-    0 0 0 3px #f59e0b,
-    0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-.playing-card.is-trump::after {
-  content: 'T';
-  position: absolute;
-  top: -9px;
-  right: -9px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #f59e0b;
-  color: #1f2937;
-  font-size: 11px;
-  line-height: 18px;
-  text-align: center;
 }
 
 .playing-card.is-dimmed {
@@ -416,8 +400,50 @@ button.playing-card.is-playable:focus-visible {
   box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3);
 }
 
-button.playing-card.is-playable.is-trump:not(:disabled):hover {
-  box-shadow:
-    0 0 0 3px #f59e0b,
-    0 8px 14px rgba(0, 0, 0, 0.3);
+.round-info {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.bid-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bid-stepper button {
+  min-width: 44px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.bid-stepper .bid-submit {
+  font-size: inherit;
+}
+
+.bid-stepper input {
+  width: 64px;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.bid-stepper input::-webkit-inner-spin-button,
+.bid-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.bidding .status-line {
+  text-align: center;
 }

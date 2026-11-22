@@ -4,8 +4,8 @@ export const SUITS: readonly Suit[] = ['Hearts', 'Diamonds', 'Clubs', 'Spades']
 
 export type Card =
   | { id: string; kind: 'Standard'; suit: Suit; rank: number }
-  | { id: string; kind: 'Wizard' }
-  | { id: string; kind: 'Jester' }
+  | { id: string; kind: 'Ace' }
+  | { id: string; kind: 'Joker' }
 
 export interface Player {
   id: string
