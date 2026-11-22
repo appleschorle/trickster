@@ -21,7 +21,6 @@ export interface TrickPlay {
 export interface Trick {
   leadSuit: Suit | null
   plays: TrickPlay[]
-  /** The card currently taking the trick; after the last play, the card that took it. */
   winningCardId: string | null
 }
 
@@ -52,9 +51,7 @@ export interface GameState {
   minPlayers: number
   maxPlayers: number
   roundNumber: number
-  /** Depends on the number of players (60 cards / players). */
   totalRounds: number
-  /** The card flipped after dealing; null in the last round (deck used up). */
   trumpCard: Card | null
   trumpSuit: Suit | null
   turnPlayerId: string | null

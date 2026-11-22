@@ -2,6 +2,8 @@
 
 ## Forbid comments in source files
 
+`CLAUDE.md` sets the comment policy for Claude Code. Enforcing it for every contributor still needs a lint step:
+
 Not supported by oxlint today — it has a fixed, built-in (Rust) rule set with no plugin API for custom rules, and there's no "no comments" rule in its defaults. Two ways to actually get this:
 
 1. Add ESLint alongside/instead of oxlint and write a small custom rule that reports every comment node (`context.sourceCode.getAllComments()`), configured as an error.

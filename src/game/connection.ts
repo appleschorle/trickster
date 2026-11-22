@@ -15,12 +15,6 @@ type ServerMessage =
   | { type: 'unseated' }
   | { type: 'error'; message: string }
 
-/**
- * connecting:   no answer from the server yet
- * connected:    live; `state` is current
- * reconnecting: connection lost; retrying, `state` is the last one seen
- * replaced:     another tab took over this session; not retrying
- */
 export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'replaced'
 
 export interface GameSnapshot {
@@ -92,12 +86,6 @@ function scheduleReconnect(): void {
   retryDelay = Math.min(retryDelay * 2, MAX_RETRY_MS)
 }
 
-/**
- * Opens the connection if it isn't already open. The server recognises
- * the session cookie and, if this browser holds a seat, sends that table's
- * state straight away - which is how a refresh or a dropped network lands
- * the player back at their table.
- */
 export async function connect(): Promise<void> {
   window.clearTimeout(retryTimer)
   if (socket || opening) return
@@ -134,10 +122,6 @@ export async function connect(): Promise<void> {
   })
 }
 
-/**
- * Creates a table (the server picks its code) or joins one by code.
- * Resolves once the server seats us, or rejects with its reason.
- */
 export function enterTable(mode: TableMode, playerName: string, tableCode = ''): Promise<void> {
   if (socket?.readyState !== WebSocket.OPEN) {
     return Promise.reject(new Error('Not connected to the game server'))
@@ -149,7 +133,6 @@ export function enterTable(mode: TableMode, playerName: string, tableCode = ''):
   })
 }
 
-/** The link that opens the lobby with this table's code filled in. */
 export function inviteLink(tableCode: string): string {
   return `${location.origin}/?table=${encodeURIComponent(tableCode)}`
 }
