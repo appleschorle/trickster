@@ -49,8 +49,8 @@ button:disabled {
 }
 
 button:not(:disabled):hover {
-  background: var(--accent);
-  color: var(--bg);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  border-color: var(--accent);
 }
 
 .error-banner {
@@ -108,6 +108,11 @@ button:not(:disabled):hover {
 .mode-toggle button[aria-selected='false'] {
   background: transparent;
   border-color: var(--border);
+}
+
+.mode-toggle button[aria-selected='false']:not(:disabled):hover {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
 }
 
 .player-list {
