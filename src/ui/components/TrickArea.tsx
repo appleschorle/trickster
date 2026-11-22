@@ -20,7 +20,7 @@ export function TrickArea({ state }: { state: GameState }) {
           const winning = card.id === winningCardId
           return (
             <div key={card.id} className={`trick-play${winning ? ' is-winning' : ''}`}>
-              <PlayingCard card={card} />
+              <PlayingCard card={card} trump={card.kind === 'Standard' && card.suit === state.trumpSuit} />
               <p className="status-line">{nameFor(playerId)}</p>
               {winning && <span className="tag">{complete ? 'won' : 'winning'}</span>}
             </div>

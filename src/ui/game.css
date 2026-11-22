@@ -81,42 +81,6 @@ button:not(:disabled):hover {
   justify-content: center;
 }
 
-.playing-card {
-  width: 64px;
-  height: 92px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
-  gap: 4px;
-  padding: 0;
-}
-
-.playing-card.is-red {
-  color: #dc2626;
-}
-
-.playing-card.is-black {
-  color: var(--text-h);
-}
-
-.playing-card.is-wizard {
-  color: var(--accent);
-}
-
-.playing-card.is-jester {
-  color: var(--text);
-}
-
-.card-suit {
-  font-size: 22px;
-  line-height: 1;
-}
-
 .trick-area {
   min-height: 92px;
 }
@@ -300,8 +264,9 @@ button:not(:disabled):hover {
 }
 
 .playing-card.is-empty {
-  border-style: dashed;
+  border: 2px dashed var(--border);
   background: transparent;
+  box-shadow: none;
 }
 
 .small-button {
@@ -337,4 +302,122 @@ button:not(:disabled):hover {
 
 .game-header .small-button {
   margin-left: 0;
+}
+
+.playing-card {
+  --suit: #1f2937;
+  --face: #f3f4f6;
+  --edge: var(--suit);
+  position: relative;
+  box-sizing: border-box;
+  width: 64px;
+  height: 92px;
+  padding: 0;
+  border-radius: 8px;
+  border: 2px solid var(--edge);
+  background: var(--face);
+  color: var(--suit);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.playing-card.suit-hearts {
+  --suit: #d62839;
+  --face: #fff1f2;
+}
+
+.playing-card.suit-diamonds {
+  --suit: #1f6fe5;
+  --face: #eef4ff;
+}
+
+.playing-card.suit-clubs {
+  --suit: #15803d;
+  --face: #effaf3;
+}
+
+.playing-card.suit-spades {
+  --suit: #1f2937;
+  --face: #f3f4f6;
+}
+
+.playing-card.is-wizard {
+  --suit: #fde68a;
+  --face: linear-gradient(160deg, #4c1d95, #7c3aed);
+  --edge: #f59e0b;
+}
+
+.playing-card.is-jester {
+  --suit: #6b7280;
+  --face: repeating-linear-gradient(45deg, #f3f4f6 0 6px, #e5e7eb 6px 12px);
+  border-style: dashed;
+}
+
+.card-rank {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.card-suit {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.card-name {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.playing-card.is-trump {
+  box-shadow:
+    0 0 0 3px #f59e0b,
+    0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.playing-card.is-trump::after {
+  content: 'T';
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #1f2937;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.playing-card.is-dimmed {
+  opacity: 0.35;
+  filter: grayscale(0.7);
+}
+
+button.playing-card.is-playable {
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+button.playing-card.is-playable:not(:disabled):hover,
+button.playing-card.is-playable:focus-visible {
+  background: var(--face);
+  color: var(--suit);
+  transform: translateY(-6px);
+  box-shadow: 0 8px 14px rgba(0, 0, 0, 0.3);
+}
+
+button.playing-card.is-playable.is-trump:not(:disabled):hover {
+  box-shadow:
+    0 0 0 3px #f59e0b,
+    0 8px 14px rgba(0, 0, 0, 0.3);
 }

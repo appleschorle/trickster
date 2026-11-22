@@ -15,8 +15,16 @@ export function Hand({ state, onPlayCard }: HandProps) {
       <h2>Your hand</h2>
       <div className="card-row">
         {state.hand.map((card) => {
-          const legal = isMyTurnToPlay && legalCardIds.has(card.id)
-          return <PlayingCard key={card.id} card={card} onClick={legal ? () => onPlayCard(card.id) : undefined} />
+          const legal = legalCardIds.has(card.id)
+          return (
+            <PlayingCard
+              key={card.id}
+              card={card}
+              trump={card.kind === 'Standard' && card.suit === state.trumpSuit}
+              dimmed={isMyTurnToPlay && !legal}
+              onClick={isMyTurnToPlay && legal ? () => onPlayCard(card.id) : undefined}
+            />
+          )
         })}
       </div>
     </div>
