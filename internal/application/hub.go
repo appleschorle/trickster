@@ -18,6 +18,8 @@ const (
 	lobbyGrace = 30 * time.Second
 	// abandonedAfter is how long a table survives with nobody connected.
 	abandonedAfter = 10 * time.Minute
+	// maxTables caps memory use from table creation.
+	maxTables = 500
 )
 
 // Hub is the inbound port the adapters call into: it resolves a gameId to
@@ -35,11 +37,18 @@ func NewHub(publisher Publisher) *Hub {
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string) error {
+	if err := validateNames(gameID, playerName); err != nil {
+		return err
+	}
+
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
 	if _, exists := h.games[gameID]; exists {
 		return errors.New("a table with that name already exists")
+	}
+	if len(h.games) >= maxTables {
+		return errors.New("the server is full - try again later")
 	}
 	game := NewGame(gameID, playerID, h.publisher)
 	if err := game.Join(playerID, playerName); err != nil {
@@ -50,6 +59,9 @@ func (h *Hub) Create(gameID, playerID, playerName string) error {
 }
 
 func (h *Hub) Join(gameID, playerID, playerName string) error {
+	if err := validateNames(gameID, playerName); err != nil {
+		return err
+	}
 	game, ok := h.game(gameID)
 	if !ok {
 		return errNoSuchTable

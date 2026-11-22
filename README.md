@@ -42,7 +42,7 @@ logic here.
 ## Running
 
 ```
-go run ./cmd/server          # listens on :8080 (override with PORT)
+CGO_ENABLED=0 go run ./cmd/server   # listens on 127.0.0.1:8080 (override with ADDR)
 ```
 
 Endpoints:
@@ -74,6 +74,32 @@ Sessions and games live in memory only, so a server restart drops them.
   waits for them). `leaveTable` mid-game gives up the seat but leaves it in
   the game, marked disconnected.
 - A table with nobody connected for 10 minutes is deleted.
+
+## Deployment and abuse limits
+
+The server listens on loopback only and expects a reverse proxy on the same
+machine (e.g. Caddy or nginx) to terminate HTTPS, serve the frontend, and
+forward `/api` to it. It trusts that proxy's headers:
+
+- `X-Forwarded-For` (last entry) is used as the client IP for limits.
+- `X-Forwarded-Proto: https` marks the session cookie `Secure`.
+
+Never expose the backend port directly, or clients could forge both.
+
+Limits (in `internal/adapters/ws/limits.go` and `internal/application`):
+
+| What | Limit |
+|---|---|
+| New sessions per IP | burst 20, then 1/s |
+| New tables per IP | burst 5, then 1 per 30s |
+| Messages per connection | burst 30, then 10/s |
+| Concurrent connections | 20 per IP, 2000 total |
+| Tables | 500 total |
+| Names | table 32 chars, player 24 chars, no control characters |
+| Message size | 4 KB |
+
+Game commands are validated server-side: bids must be 0..round number,
+trump must be a real suit, and cards must be in hand and legal.
 
 A player creates a table (becoming its host) and others join it by name.
 The host starts the game once at least 3 players (Wizard's minimum table

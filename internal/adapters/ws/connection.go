@@ -33,15 +33,20 @@ const (
 // fills, the connection is dropped and the client reconnects.
 type connection struct {
 	socket *websocket.Conn
+	ip     string
+	// limit is only touched by the read loop's goroutine.
+	limit bucket
 
 	out       chan []byte
 	done      chan struct{}
 	closeOnce sync.Once
 }
 
-func newConnection(socket *websocket.Conn) *connection {
+func newConnection(socket *websocket.Conn, ip string) *connection {
 	return &connection{
 		socket: socket,
+		ip:     ip,
+		limit:  newBucket(messagesBurst),
 		out:    make(chan []byte, sendBuffer),
 		done:   make(chan struct{}),
 	}

@@ -230,6 +230,9 @@ func (g *Game) ChooseTrump(playerID string, suit domain.Suit) error {
 	if g.players[g.dealerIndex].ID != playerID {
 		return errors.New("only the dealer may choose trump")
 	}
+	if !suit.Valid() {
+		return errors.New("not a valid suit")
+	}
 
 	g.trumpSuit = &suit
 	g.startBiddingLocked()
@@ -245,6 +248,9 @@ func (g *Game) PlaceBid(playerID string, bid int) error {
 	}
 	if g.turnPointer >= len(g.turnOrder) || g.turnOrder[g.turnPointer] != playerID {
 		return errors.New("it is not your turn to bid")
+	}
+	if bid < 0 || bid > g.roundNumber {
+		return fmt.Errorf("bid must be between 0 and %d", g.roundNumber)
 	}
 
 	standing := g.standings[playerID]

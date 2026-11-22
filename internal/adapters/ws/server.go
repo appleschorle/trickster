@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/gorilla/websocket"
 
@@ -40,9 +41,13 @@ type session struct {
 // while holding mu.
 type Server struct {
 	hub *application.Hub
-	// The zero Upgrader uses gorilla's same-origin check: the frontend
+	// The Upgrader keeps gorilla's default same-origin check: the frontend
 	// reaches us through a proxy on its own origin.
 	upgrader websocket.Upgrader
+
+	sessionLimit    *rateLimiter
+	tableLimit      *rateLimiter
+	connectionLimit *connectionLimiter
 
 	mu       sync.Mutex
 	sessions map[string]*session // session id -> session (connected or seated)
@@ -51,8 +56,12 @@ type Server struct {
 
 func NewServer() *Server {
 	s := &Server{
-		sessions: map[string]*session{},
-		seats:    map[string]*session{},
+		upgrader:        websocket.Upgrader{HandshakeTimeout: 10 * time.Second},
+		sessionLimit:    newRateLimiter(sessionsPerSecond, sessionsBurst),
+		tableLimit:      newRateLimiter(tablesPerSecond, tablesBurst),
+		connectionLimit: newConnectionLimiter(),
+		sessions:        map[string]*session{},
+		seats:           map[string]*session{},
 	}
 	s.hub = application.NewHub(s)
 	return s
@@ -81,6 +90,10 @@ func (s *Server) PublishState(playerID string, view application.View) {
 // websocket handshake response.
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	if _, ok := sessionID(r); !ok {
+		if !s.sessionLimit.allow(clientIP(r)) {
+			http.Error(w, "too many requests", http.StatusTooManyRequests)
+			return
+		}
 		http.SetCookie(w, &http.Cookie{
 			Name:     sessionCookie,
 			Value:    newID(),
@@ -100,12 +113,19 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing session", http.StatusUnauthorized)
 		return
 	}
+	ip := clientIP(r)
+	if !s.connectionLimit.acquire(ip) {
+		http.Error(w, "too many connections", http.StatusTooManyRequests)
+		return
+	}
+	defer s.connectionLimit.release(ip)
+
 	socket, err := s.upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		return
 	}
 
-	conn := newConnection(socket)
+	conn := newConnection(socket, ip)
 	go conn.writePump()
 	s.attach(id, conn)
 	conn.readLoop(func(raw []byte) { s.handleMessage(id, conn, raw) })
@@ -191,6 +211,10 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	if !ok {
 		return
 	}
+	if !conn.limit.take(messagesPerSecond, messagesBurst) {
+		conn.writeError("too many messages - slow down")
+		return
+	}
 
 	var envelope incomingEnvelope
 	if err := json.Unmarshal(raw, &envelope); err != nil {
@@ -200,6 +224,10 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 
 	switch envelope.Type {
 	case "createTable":
+		if playerID == "" && !s.tableLimit.allow(conn.ip) {
+			conn.writeError("too many new tables - try again in a minute")
+			return
+		}
 		s.handleTable(sess, conn, playerID, raw, s.hub.Create)
 		return
 	case "joinTable":
@@ -255,10 +283,6 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 	}
 	msg.GameID = strings.TrimSpace(msg.GameID)
 	msg.PlayerName = strings.TrimSpace(msg.PlayerName)
-	if msg.GameID == "" || msg.PlayerName == "" {
-		conn.writeError("table name and player name are required")
-		return
-	}
 
 	// Claim the seat before entering: entering publishes state
 	// synchronously, so the player must already be routable.

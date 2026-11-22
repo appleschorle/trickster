@@ -7,21 +7,33 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 
 	"trickster-backend/internal/adapters/ws"
 )
 
 func main() {
-	addr := os.Getenv("PORT")
+	// Loopback by default: in production the server sits behind a reverse
+	// proxy on the same machine and must not be reachable directly, since
+	// it trusts that proxy's X-Forwarded-* headers.
+	addr := os.Getenv("ADDR")
 	if addr == "" {
-		addr = "8080"
+		addr = "127.0.0.1:8080"
 	}
 
 	mux := http.NewServeMux()
 	ws.NewServer().Register(mux)
 
-	log.Printf("trickster backend listening on :%s", addr)
-	if err := http.ListenAndServe(":"+addr, mux); err != nil {
+	server := &http.Server{
+		Addr:              addr,
+		Handler:           mux,
+		ReadHeaderTimeout: 5 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		MaxHeaderBytes:    16 << 10,
+	}
+
+	log.Printf("trickster backend listening on %s", addr)
+	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }
