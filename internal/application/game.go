@@ -133,11 +133,7 @@ func (g *Game) nextBotNameLocked() string {
 	for _, player := range g.players {
 		taken[player.Name] = true
 	}
-	for n := 1; ; n++ {
-		if name := fmt.Sprintf("Bot %d", n); !taken[name] {
-			return name
-		}
-	}
+	return randomBotName(taken)
 }
 
 func (g *Game) Reconnect(playerID string) error {
