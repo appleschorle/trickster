@@ -1,39 +1,32 @@
 import type { GameState } from '../../game/types'
-import { cardLabel } from '../cardLabel'
+import { SUIT_SYMBOLS } from '../cardLabel'
 import { PlayingCard } from './PlayingCard'
 
-function trumpDescription(state: GameState): string {
-  const card = state.trumpCard
-  if (!card) return 'No card flipped (last round) - no trump'
-  if (card.kind === 'Jester') return 'Jester flipped - no trump'
-  if (card.kind === 'Wizard') {
-    return state.trumpSuit ? `Wizard flipped - dealer chose ${state.trumpSuit}` : 'Wizard flipped - dealer is choosing trump'
-  }
-  return `${card.suit} (flipped ${cardLabel(card)})`
-}
-
 export function RoundInfo({ state }: { state: GameState }) {
-  const finished = state.phase === 'finished'
-  const roundsLeft = state.totalRounds - state.roundNumber
+  if (state.phase === 'finished') {
+    return (
+      <section className="round-info">
+        <h2>Game over</h2>
+      </section>
+    )
+  }
+
+  const chosenSuit = state.trumpCard?.kind === 'Wizard' ? state.trumpSuit : null
 
   return (
     <section className="round-info">
-      <div>
-        <h2>{finished ? 'Game over' : `Round ${state.roundNumber} of ${state.totalRounds}`}</h2>
-        {!finished && (
-          <p className="status-line">
-            {roundsLeft === 0 ? 'Last round' : `${roundsLeft} ${roundsLeft === 1 ? 'round' : 'rounds'} left after this one`}
-          </p>
+      <h2>
+        Round {state.roundNumber} of {state.totalRounds}
+      </h2>
+      <div className="trump" aria-label={`Trump: ${state.trumpSuit ?? 'none'}`}>
+        <span className="trump-label">Trump</span>
+        {state.trumpCard ? <PlayingCard card={state.trumpCard} /> : <div className="playing-card is-empty" />}
+        {chosenSuit && (
+          <span className="tag" title={`Dealer chose ${chosenSuit}`}>
+            {SUIT_SYMBOLS[chosenSuit]} {chosenSuit}
+          </span>
         )}
       </div>
-      {!finished && (
-        <div className="trump">
-          {state.trumpCard && <PlayingCard card={state.trumpCard} />}
-          <p className="status-line">
-            <strong>Trump:</strong> {trumpDescription(state)}
-          </p>
-        </div>
-      )}
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { inviteLink } from '../../game/connection'
+import { addBot, inviteLink, removeBot } from '../../game/connection'
 import type { GameState } from '../../game/types'
 import { CopyButton } from './CopyButton'
 
@@ -38,15 +38,24 @@ export function WaitingRoom({ state, onStart }: WaitingRoomProps) {
         {state.players.map((player) => (
           <li key={player.id}>
             {player.name}
+            {player.bot && <span className="tag">bot</span>}
             {player.id === state.hostPlayerId && <span className="tag">host</span>}
             {player.id === state.selfPlayerId && <span className="tag">you</span>}
             {!player.connected && <span className="tag is-offline">offline</span>}
+            {isHost && player.bot && (
+              <button type="button" className="small-button" onClick={() => removeBot(player.id)}>
+                Remove
+              </button>
+            )}
           </li>
         ))}
       </ul>
 
       {isHost ? (
         <>
+          <button type="button" onClick={addBot} disabled={state.players.length >= state.maxPlayers}>
+            Add bot
+          </button>
           <button type="button" onClick={onStart} disabled={!state.canStart}>
             Start game
           </button>

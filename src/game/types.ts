@@ -11,6 +11,7 @@ export interface Player {
   id: string
   name: string
   connected: boolean
+  bot: boolean
 }
 
 export interface TrickPlay {

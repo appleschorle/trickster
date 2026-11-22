@@ -6,6 +6,8 @@ type Command =
   | { type: 'joinTable'; gameId: string; playerName: string }
   | { type: 'leaveTable' }
   | { type: 'startGame' }
+  | { type: 'addBot' }
+  | { type: 'removeBot'; playerId: string }
   | { type: 'placeBid'; bid: number }
   | { type: 'playCard'; cardId: string }
   | { type: 'chooseTrump'; suit: Suit }
@@ -139,6 +141,8 @@ export function inviteLink(tableCode: string): string {
 
 export const leaveTable = () => send({ type: 'leaveTable' })
 export const startGame = () => send({ type: 'startGame' })
+export const addBot = () => send({ type: 'addBot' })
+export const removeBot = (playerId: string) => send({ type: 'removeBot', playerId })
 export const placeBid = (bid: number) => send({ type: 'placeBid', bid })
 export const playCard = (cardId: string) => send({ type: 'playCard', cardId })
 export const chooseTrump = (suit: Suit) => send({ type: 'chooseTrump', suit })

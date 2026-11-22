@@ -286,3 +286,26 @@ button:not(:disabled):hover {
   font-weight: 600;
   color: var(--accent);
 }
+
+.trump {
+  flex-direction: column;
+  gap: 4px;
+}
+
+.trump-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.playing-card.is-empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+.small-button {
+  margin-left: auto;
+  padding: 4px 10px;
+  font-size: 13px;
+}

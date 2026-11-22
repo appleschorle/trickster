@@ -1,12 +1,5 @@
 import type { Card } from '../../game/types'
-import { cardLabel } from '../cardLabel'
-
-const SUIT_SYMBOLS: Record<string, string> = {
-  Hearts: '♥',
-  Diamonds: '♦',
-  Clubs: '♣',
-  Spades: '♠',
-}
+import { cardLabel, SUIT_SYMBOLS } from '../cardLabel'
 
 const RED_SUITS = new Set(['Hearts', 'Diamonds'])
 
