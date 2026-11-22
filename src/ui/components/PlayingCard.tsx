@@ -1,9 +1,5 @@
 import type { Card } from '../../game/types'
-
-function cardLabel(card: Card): string {
-  if (card.kind === 'Standard') return `${card.rank} of ${card.suit}`
-  return card.kind
-}
+import { cardLabel } from '../cardLabel'
 
 const SUIT_SYMBOLS: Record<string, string> = {
   Hearts: '♥',

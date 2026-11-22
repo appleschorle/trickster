@@ -1,5 +1,6 @@
 import { BiddingPanel } from '../components/BiddingPanel'
 import { Hand } from '../components/Hand'
+import { RoundInfo } from '../components/RoundInfo'
 import { Scoreboard } from '../components/Scoreboard'
 import { TrickArea } from '../components/TrickArea'
 import { TrumpChooser } from '../components/TrumpChooser'
@@ -28,19 +29,20 @@ export function GamePage({ state }: { state: GameState }) {
 
   return (
     <fieldset className="panel bare-fieldset" disabled={offline}>
-      <h1>Round {state.roundNumber}</h1>
-      <p className="status-line">Table {state.gameId}</p>
-      <p className="status-line">Trump: {state.trumpSuit ?? 'None'}</p>
+      <p className="table-label">Table {state.gameId}</p>
       {error && <p className="error-banner">{error}</p>}
 
-      {state.phase === 'choosing-trump' && isDealer && <TrumpChooser onChooseTrump={chooseTrump} />}
-      {state.phase === 'bidding' && isMyTurn && <BiddingPanel roundNumber={state.roundNumber} onSubmitBid={placeBid} />}
-      {state.phase === 'round-scored' && <p className="status-line">Round complete - next round starting soon...</p>}
-      {state.phase === 'finished' && <p className="status-line">Game over!</p>}
-
-      <TrickArea state={state} />
       <Scoreboard state={state} />
-      <Hand state={state} onPlayCard={playCard} />
+      <RoundInfo state={state} />
+      {state.phase === 'round-scored' && <p className="status-line">Round complete - next round starting soon...</p>}
+
+      {state.phase !== 'finished' && <TrickArea state={state} />}
+
+      <section>
+        {state.phase === 'choosing-trump' && isDealer && <TrumpChooser onChooseTrump={chooseTrump} />}
+        {state.phase === 'bidding' && isMyTurn && <BiddingPanel roundNumber={state.roundNumber} onSubmitBid={placeBid} />}
+        <Hand state={state} onPlayCard={playCard} />
+      </section>
 
       <button type="button" onClick={leaveTable}>
         Leave game

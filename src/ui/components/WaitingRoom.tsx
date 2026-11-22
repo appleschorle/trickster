@@ -25,7 +25,15 @@ export function WaitingRoom({ state, onStart }: WaitingRoomProps) {
         </div>
       </div>
 
-      <h2>Players ({state.players.length})</h2>
+      <h2>
+        Players ({state.players.length} of {state.maxPlayers})
+      </h2>
+      <p className="status-line">
+        {state.players.length >= state.minPlayers
+          ? `With ${state.players.length} players the game lasts ${state.totalRounds} rounds.`
+          : `At least ${state.minPlayers} players are needed to start.`}
+        {state.players.length >= state.maxPlayers && ' The table is full.'}
+      </p>
       <ul className="player-list">
         {state.players.map((player) => (
           <li key={player.id}>

@@ -21,9 +21,18 @@ export interface TrickPlay {
 export interface Trick {
   leadSuit: Suit | null
   plays: TrickPlay[]
+  /** The card currently taking the trick; after the last play, the card that took it. */
+  winningCardId: string | null
 }
 
-export type GamePhase = 'lobby' | 'choosing-trump' | 'bidding' | 'playing' | 'round-scored' | 'finished'
+export type GamePhase =
+  | 'lobby'
+  | 'choosing-trump'
+  | 'bidding'
+  | 'playing'
+  | 'trick-complete'
+  | 'round-scored'
+  | 'finished'
 
 export interface PlayerStanding {
   playerId: string
@@ -40,7 +49,13 @@ export interface GameState {
   phase: GamePhase
   players: Player[]
   standings: Record<string, PlayerStanding>
+  minPlayers: number
+  maxPlayers: number
   roundNumber: number
+  /** Depends on the number of players (60 cards / players). */
+  totalRounds: number
+  /** The card flipped after dealing; null in the last round (deck used up). */
+  trumpCard: Card | null
   trumpSuit: Suit | null
   turnPlayerId: string | null
   dealerPlayerId: string | null
