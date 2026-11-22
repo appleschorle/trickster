@@ -1,0 +1,170 @@
+.app-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 16px 48px;
+  gap: 24px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.panel {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.form-row input {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-h);
+}
+
+button {
+  font: inherit;
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+button:not(:disabled):hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.error-banner {
+  color: #ef4444;
+}
+
+.scoreboard {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.scoreboard th,
+.scoreboard td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.scoreboard tr.is-turn td:first-child {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.card-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.playing-card {
+  width: 64px;
+  height: 92px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  gap: 4px;
+  padding: 0;
+}
+
+.playing-card.is-red {
+  color: #dc2626;
+}
+
+.playing-card.is-black {
+  color: var(--text-h);
+}
+
+.playing-card.is-wizard {
+  color: var(--accent);
+}
+
+.playing-card.is-jester {
+  color: var(--text);
+}
+
+.card-suit {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.trick-area {
+  min-height: 92px;
+}
+
+.bid-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.status-line {
+  font-size: 15px;
+}
+
+.mode-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.mode-toggle button {
+  flex: 1;
+}
+
+.mode-toggle button[aria-selected='false'] {
+  background: transparent;
+  border-color: var(--border);
+}
+
+.player-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.player-list li {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
