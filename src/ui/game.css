@@ -364,8 +364,8 @@ button:not(:disabled):hover {
 }
 
 .joker-art {
-  width: 40px;
-  height: 44px;
+  width: 26px;
+  height: 28px;
 }
 
 .card-rank {
@@ -378,11 +378,8 @@ button:not(:disabled):hover {
   line-height: 1;
 }
 
-.card-name {
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.card-rank.is-word {
+  font-size: 15px;
 }
 
 .playing-card.is-dimmed {

@@ -26,16 +26,15 @@ function CardFace({ card }: { card: Card }) {
     case 'Ace':
       return (
         <>
-          <span className="card-rank">A</span>
+          <span className="card-rank is-word">Ace</span>
           <span className="card-suit">★</span>
-          <span className="card-name">Ace</span>
         </>
       )
     case 'Joker':
       return (
         <>
+          <span className="card-rank is-word">Joker</span>
           <JokerArt />
-          <span className="card-name">Joker</span>
         </>
       )
   }
