@@ -21,6 +21,7 @@ export function WaitingRoom({ state, onStart }: WaitingRoomProps) {
             {player.name}
             {player.id === state.hostPlayerId && <span className="tag">host</span>}
             {player.id === state.selfPlayerId && <span className="tag">you</span>}
+            {!player.connected && <span className="tag is-offline">offline</span>}
           </li>
         ))}
       </ul>
@@ -30,7 +31,13 @@ export function WaitingRoom({ state, onStart }: WaitingRoomProps) {
           <button type="button" onClick={onStart} disabled={!state.canStart}>
             Start game
           </button>
-          {!state.canStart && <p className="status-line">Waiting for more players to join…</p>}
+          {!state.canStart && (
+            <p className="status-line">
+              {state.players.every((player) => player.connected)
+                ? 'Waiting for more players to join…'
+                : 'Waiting for everyone to reconnect…'}
+            </p>
+          )}
         </>
       ) : (
         <p className="status-line">Waiting for {hostName} to start the game…</p>

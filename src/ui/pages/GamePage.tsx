@@ -1,34 +1,25 @@
-import { Link } from 'react-router-dom'
 import { BiddingPanel } from '../components/BiddingPanel'
 import { Hand } from '../components/Hand'
 import { Scoreboard } from '../components/Scoreboard'
 import { TrickArea } from '../components/TrickArea'
 import { TrumpChooser } from '../components/TrumpChooser'
 import { WaitingRoom } from '../components/WaitingRoom'
-import { chooseTrump, leave, placeBid, playCard, startGame, useGame } from '../../game/connection'
+import { chooseTrump, leaveTable, placeBid, playCard, startGame, useGame } from '../../game/connection'
+import type { GameState } from '../../game/types'
 
-export function GamePage() {
-  const { state, error } = useGame()
-
-  if (!state) {
-    return (
-      <div className="panel">
-        {error && <p className="error-banner">{error}</p>}
-        <p>Not connected to a game.</p>
-        <Link to="/">Back to lobby</Link>
-      </div>
-    )
-  }
+export function GamePage({ state }: { state: GameState }) {
+  const { status, error } = useGame()
+  const offline = status !== 'connected'
 
   if (state.phase === 'lobby') {
     return (
-      <div className="panel">
+      <fieldset className="panel bare-fieldset" disabled={offline}>
         {error && <p className="error-banner">{error}</p>}
         <WaitingRoom state={state} onStart={startGame} />
-        <button type="button" onClick={leave}>
+        <button type="button" onClick={leaveTable}>
           Leave table
         </button>
-      </div>
+      </fieldset>
     )
   }
 
@@ -36,7 +27,7 @@ export function GamePage() {
   const isMyTurn = state.turnPlayerId === state.selfPlayerId
 
   return (
-    <div className="panel">
+    <fieldset className="panel bare-fieldset" disabled={offline}>
       <h1>Round {state.roundNumber}</h1>
       <p className="status-line">Trump: {state.trumpSuit ?? 'None'}</p>
       {error && <p className="error-banner">{error}</p>}
@@ -50,9 +41,9 @@ export function GamePage() {
       <Scoreboard state={state} />
       <Hand state={state} onPlayCard={playCard} />
 
-      <button type="button" onClick={leave}>
+      <button type="button" onClick={leaveTable}>
         Leave game
       </button>
-    </div>
+    </fieldset>
   )
 }

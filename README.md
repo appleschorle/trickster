@@ -3,9 +3,21 @@
 Frontend for a Wizard-style trick-taking card game. Vite + React + TypeScript.
 
 The backend is the single source of truth. The frontend sends player commands
-(`join`, `placeBid`, `playCard`, `chooseTrump`) over a WebSocket and renders
-whatever game state the backend sends back. It holds no game rules: legal
-cards, turn order, trump, and scoring are all decided server-side.
+(`createTable`, `joinTable`, `leaveTable`, `startGame`, `placeBid`, `playCard`,
+`chooseTrump`) over a WebSocket and renders whatever game state the backend
+sends back. It holds no game rules: legal cards, turn order, trump, and scoring
+are all decided server-side. Which page shows (lobby, waiting room, game) is
+decided by that state too, so there is no client-side routing.
+
+## Connection and reconnects
+
+On load the app calls `POST /api/session` (which sets an HttpOnly session
+cookie) and opens `/api/ws`. If this browser already holds a seat, the backend
+immediately sends that table's state, so a refresh or a dropped network puts
+the player straight back at their table. A lost connection is retried with
+backoff (0.5s up to 10s) while the last state stays on screen with controls
+disabled. Opening the game in a second tab takes the session over; the first
+tab stops retrying and offers to take it back.
 
 ## Layout
 
@@ -17,9 +29,9 @@ src/
   ui/               React pages and components that render the current state.
 ```
 
-The frontend always connects to `/ws` on its own host. In dev, Vite proxies `/ws` to the
-backend on `localhost:8080`. Wherever the built app is hosted, that host must likewise
-forward `/ws` (as a WebSocket upgrade) to the backend. Because the browser only ever talks
+The frontend only talks to `/api/*` on its own host. In dev, Vite proxies `/api` (including
+the WebSocket upgrade) to the backend on `localhost:8080`. Wherever the built app is hosted,
+that host must likewise forward `/api` to the backend. Because the browser only ever talks
 to one origin, there is no cross-origin setup to manage.
 
 ## Commands

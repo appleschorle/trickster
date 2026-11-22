@@ -10,6 +10,7 @@ export type Card =
 export interface Player {
   id: string
   name: string
+  connected: boolean
 }
 
 export interface TrickPlay {

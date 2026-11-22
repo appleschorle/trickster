@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { enterTable, type TableMode } from '../../game/connection'
+import { enterTable, useGame, type TableMode } from '../../game/connection'
 
 export function LobbyPage() {
   const [mode, setMode] = useState<TableMode>('create')
@@ -8,7 +7,7 @@ export function LobbyPage() {
   const [gameId, setGameId] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-  const navigate = useNavigate()
+  const online = useGame().status === 'connected'
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault()
@@ -20,7 +19,6 @@ export function LobbyPage() {
     setError(null)
     try {
       await enterTable(mode, table, name)
-      navigate(`/game/${encodeURIComponent(table)}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -49,7 +47,7 @@ export function LobbyPage() {
           <input value={gameId} onChange={(event) => setGameId(event.target.value)} />
         </label>
         {error && <p className="error-banner">{error}</p>}
-        <button type="submit" disabled={pending || !playerName.trim() || !gameId.trim()}>
+        <button type="submit" disabled={!online || pending || !playerName.trim() || !gameId.trim()}>
           {mode === 'create' ? 'Create table' : 'Join table'}
         </button>
       </form>

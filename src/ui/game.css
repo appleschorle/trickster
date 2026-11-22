@@ -168,3 +168,31 @@ button:not(:disabled):hover {
   border: 1px solid var(--accent-border);
   color: var(--accent);
 }
+
+.tag.is-offline {
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.bare-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.connection-banner {
+  width: 100%;
+  max-width: 640px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--text-h);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+}

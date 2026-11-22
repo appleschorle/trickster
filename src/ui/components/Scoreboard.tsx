@@ -19,6 +19,7 @@ export function Scoreboard({ state }: { state: GameState }) {
               <td>
                 {player.name}
                 {player.id === state.dealerPlayerId ? ' (dealer)' : ''}
+                {!player.connected && <span className="tag is-offline">offline</span>}
               </td>
               <td>{standing.bid ?? '-'}</td>
               <td>{standing.tricksWon}</td>
