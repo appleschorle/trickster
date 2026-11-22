@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       // Keep the Host header (no changeOrigin) so it matches the browser's
       // Origin and passes the backend's same-origin check.
-      '/api': { target: 'http://localhost:8080', ws: true },
+      '/api': { target: 'http://127.0.0.1:8080', ws: true },
     },
   },
 })

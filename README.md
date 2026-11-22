@@ -30,7 +30,7 @@ src/
 ```
 
 The frontend only talks to `/api/*` on its own host. In dev, Vite proxies `/api` (including
-the WebSocket upgrade) to the backend on `localhost:8080`. Wherever the built app is hosted,
+the WebSocket upgrade) to the backend on `127.0.0.1:8080`. Wherever the built app is hosted,
 that host must likewise forward `/api` to the backend. Because the browser only ever talks
 to one origin, there is no cross-origin setup to manage.
 

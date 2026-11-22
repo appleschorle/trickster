@@ -40,11 +40,11 @@ export function LobbyPage() {
       <form className="panel" onSubmit={handleSubmit}>
         <label className="form-row">
           Your name
-          <input value={playerName} onChange={(event) => setPlayerName(event.target.value)} autoFocus />
+          <input value={playerName} maxLength={24} onChange={(event) => setPlayerName(event.target.value)} autoFocus />
         </label>
         <label className="form-row">
           Table name
-          <input value={gameId} onChange={(event) => setGameId(event.target.value)} />
+          <input value={gameId} maxLength={32} onChange={(event) => setGameId(event.target.value)} />
         </label>
         {error && <p className="error-banner">{error}</p>}
         <button type="submit" disabled={!online || pending || !playerName.trim() || !gameId.trim()}>
