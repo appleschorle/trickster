@@ -6,12 +6,12 @@ import (
 )
 
 const (
-	CardsPerSuit   = 13
-	WizardsPerDeck = 4
-	JestersPerDeck = 4
+	CardsPerSuit  = 13
+	AcesPerDeck   = 4
+	JokersPerDeck = 4
 )
 
-var DeckSize = len(Suits)*CardsPerSuit + WizardsPerDeck + JestersPerDeck
+var DeckSize = len(Suits)*CardsPerSuit + AcesPerDeck + JokersPerDeck
 
 func CreateDeck() []Card {
 	cards := make([]Card, 0, DeckSize)
@@ -22,12 +22,12 @@ func CreateDeck() []Card {
 		}
 	}
 
-	for i := 0; i < WizardsPerDeck; i++ {
-		cards = append(cards, Card{ID: fmt.Sprintf("Wizard-%d", i), Kind: Wizard})
+	for i := 0; i < AcesPerDeck; i++ {
+		cards = append(cards, Card{ID: fmt.Sprintf("Ace-%d", i), Kind: Ace})
 	}
 
-	for i := 0; i < JestersPerDeck; i++ {
-		cards = append(cards, Card{ID: fmt.Sprintf("Jester-%d", i), Kind: Jester})
+	for i := 0; i < JokersPerDeck; i++ {
+		cards = append(cards, Card{ID: fmt.Sprintf("Joker-%d", i), Kind: Joker})
 	}
 
 	return cards

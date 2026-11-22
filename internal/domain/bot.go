@@ -6,7 +6,7 @@ func BotBid(hand []Card, trump *Suit) int {
 	expected := 0.0
 	for _, card := range hand {
 		switch {
-		case card.Kind == Wizard:
+		case card.Kind == Ace:
 			expected += 1
 		case card.Kind != Standard:
 		case trump != nil && card.Suit == *trump && card.Rank >= 10:
@@ -73,9 +73,9 @@ func BotCard(hand []Card, trick Trick, trump *Suit, playerID string, wantsTricks
 
 func strength(card Card, trump *Suit) int {
 	switch card.Kind {
-	case Jester:
+	case Joker:
 		return 0
-	case Wizard:
+	case Ace:
 		return 100
 	}
 	if trump != nil && card.Suit == *trump {

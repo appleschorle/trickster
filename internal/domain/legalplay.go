@@ -10,7 +10,7 @@ func LegalCardsToPlay(hand []Card, leadSuit *Suit) []Card {
 		switch {
 		case card.Kind == Standard && card.Suit == *leadSuit:
 			followingSuit = append(followingSuit, card)
-		case card.Kind == Wizard || card.Kind == Jester:
+		case card.Kind == Ace || card.Kind == Joker:
 			alwaysLegal = append(alwaysLegal, card)
 		}
 	}

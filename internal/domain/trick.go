@@ -17,7 +17,7 @@ func EmptyTrick() Trick {
 func LeadSuitOf(plays []TrickPlay) *Suit {
 	for _, play := range plays {
 		switch play.Card.Kind {
-		case Wizard:
+		case Ace:
 			return nil
 		case Standard:
 			suit := play.Card.Suit

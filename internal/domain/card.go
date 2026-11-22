@@ -24,8 +24,8 @@ type CardKind string
 
 const (
 	Standard CardKind = "Standard"
-	Wizard   CardKind = "Wizard"
-	Jester   CardKind = "Jester"
+	Ace      CardKind = "Ace"
+	Joker    CardKind = "Joker"
 )
 
 type Card struct {

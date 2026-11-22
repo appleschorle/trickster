@@ -31,9 +31,9 @@ func TestBotCardWinsCheaplyOrDucks(t *testing.T) {
 }
 
 func TestBotBidCountsStrongCards(t *testing.T) {
-	hand := []Card{{ID: "Wizard-0", Kind: Wizard}, card(Spades, 12), card(Clubs, 3), card(Diamonds, 13)}
+	hand := []Card{{ID: "Ace-0", Kind: Ace}, card(Spades, 12), card(Clubs, 3), card(Diamonds, 13)}
 	if got := BotBid(hand, ptr(Spades)); got != 3 {
-		t.Fatalf("bid %d, want 3 (wizard, high trump, ace)", got)
+		t.Fatalf("bid %d, want 3 (ace, high trump, ace)", got)
 	}
 	if got := BotBid([]Card{card(Clubs, 2)}, ptr(Spades)); got != 0 {
 		t.Fatalf("bid %d on a weak hand, want 0", got)
@@ -41,7 +41,7 @@ func TestBotBidCountsStrongCards(t *testing.T) {
 }
 
 func TestBotTrumpPicksLongestSuit(t *testing.T) {
-	hand := []Card{card(Clubs, 2), card(Clubs, 3), card(Spades, 13), {ID: "Wizard-0", Kind: Wizard}}
+	hand := []Card{card(Clubs, 2), card(Clubs, 3), card(Spades, 13), {ID: "Ace-0", Kind: Ace}}
 	if got := BotTrump(hand); got != Clubs {
 		t.Fatalf("chose %s, want Clubs", got)
 	}

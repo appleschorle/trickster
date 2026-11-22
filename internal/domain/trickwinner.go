@@ -9,19 +9,19 @@ func DetermineTrickWinner(trick Trick, trumpSuit *Suit) (string, error) {
 	}
 
 	for _, play := range plays {
-		if play.Card.Kind == Wizard {
+		if play.Card.Kind == Ace {
 			return play.PlayerID, nil
 		}
 	}
 
-	allJesters := true
+	allJokers := true
 	for _, play := range plays {
-		if play.Card.Kind != Jester {
-			allJesters = false
+		if play.Card.Kind != Joker {
+			allJokers = false
 			break
 		}
 	}
-	if allJesters {
+	if allJokers {
 		return plays[0].PlayerID, nil
 	}
 

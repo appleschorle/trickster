@@ -3,8 +3,8 @@ package domain
 import "testing"
 
 func TestLeadSuitOf(t *testing.T) {
-	wizard := Card{ID: "Wizard-0", Kind: Wizard}
-	jester := Card{ID: "Jester-0", Kind: Jester}
+	ace := Card{ID: "Ace-0", Kind: Ace}
+	joker := Card{ID: "Joker-0", Kind: Joker}
 	hearts := Card{ID: "Hearts-5", Kind: Standard, Suit: Hearts, Rank: 5}
 	clubs := Card{ID: "Clubs-9", Kind: Standard, Suit: Clubs, Rank: 9}
 
@@ -15,11 +15,11 @@ func TestLeadSuitOf(t *testing.T) {
 	}{
 		{"empty trick", nil, nil},
 		{"standard card leads", []Card{hearts, clubs}, ptr(Hearts)},
-		{"wizard leads", []Card{wizard, hearts}, nil},
-		{"jester leads, then standard", []Card{jester, clubs, hearts}, ptr(Clubs)},
-		{"jester leads, then wizard", []Card{jester, wizard, hearts}, nil},
-		{"only jesters so far", []Card{jester, jester}, nil},
-		{"standard leads, wizard follows", []Card{hearts, wizard}, ptr(Hearts)},
+		{"ace leads", []Card{ace, hearts}, nil},
+		{"joker leads, then standard", []Card{joker, clubs, hearts}, ptr(Clubs)},
+		{"joker leads, then ace", []Card{joker, ace, hearts}, nil},
+		{"only jokers so far", []Card{joker, joker}, nil},
+		{"standard leads, ace follows", []Card{hearts, ace}, ptr(Hearts)},
 	}
 
 	for _, tt := range tests {

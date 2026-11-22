@@ -17,10 +17,10 @@ func ResolveTrumpFromFlip(flipped *Card) TrumpResolution {
 	if flipped == nil {
 		return TrumpResolution{Type: TrumpNone}
 	}
-	if flipped.Kind == Jester {
+	if flipped.Kind == Joker {
 		return TrumpResolution{Type: TrumpNone}
 	}
-	if flipped.Kind == Wizard {
+	if flipped.Kind == Ace {
 		return TrumpResolution{Type: TrumpDealerChoice}
 	}
 	return TrumpResolution{Type: TrumpFixed, Suit: flipped.Suit}
