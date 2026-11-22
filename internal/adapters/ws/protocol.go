@@ -9,6 +9,8 @@ type incomingEnvelope struct {
 	Type string `json:"type"`
 }
 
+// tableMessage is createTable (GameID ignored; the server picks a code)
+// or joinTable (GameID is the code to join).
 type tableMessage struct {
 	GameID     string `json:"gameId"`
 	PlayerName string `json:"playerName"`

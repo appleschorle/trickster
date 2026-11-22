@@ -228,10 +228,10 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 			conn.writeError("too many new tables - try again in a minute")
 			return
 		}
-		s.handleTable(sess, conn, playerID, raw, s.hub.Create)
+		s.handleTable(sess, conn, playerID, raw, true)
 		return
 	case "joinTable":
-		s.handleTable(sess, conn, playerID, raw, s.hub.Join)
+		s.handleTable(sess, conn, playerID, raw, false)
 		return
 	}
 
@@ -271,7 +271,9 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	}
 }
 
-func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID string, raw []byte, enter func(gameID, playerID, playerName string) error) {
+// handleTable seats the session at a new table (create) or an existing
+// one (join, by the code the player typed or followed a link with).
+func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID string, raw []byte, create bool) {
 	if currentPlayerID != "" {
 		conn.writeError("already seated at a table")
 		return
@@ -281,18 +283,28 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 		conn.writeError("malformed table message")
 		return
 	}
-	msg.GameID = strings.TrimSpace(msg.GameID)
-	msg.PlayerName = strings.TrimSpace(msg.PlayerName)
+	playerName := strings.TrimSpace(msg.PlayerName)
+
+	gameID := application.NewTableCode()
+	enter := s.hub.Create
+	if !create {
+		code, err := application.NormalizeTableCode(msg.GameID)
+		if err != nil {
+			conn.writeError(err.Error())
+			return
+		}
+		gameID, enter = code, s.hub.Join
+	}
 
 	// Claim the seat before entering: entering publishes state
 	// synchronously, so the player must already be routable.
 	playerID := newID()
 	s.mu.Lock()
-	sess.gameID, sess.playerID = msg.GameID, playerID
+	sess.gameID, sess.playerID = gameID, playerID
 	s.seats[playerID] = sess
 	s.mu.Unlock()
 
-	if err := enter(msg.GameID, playerID, msg.PlayerName); err != nil {
+	if err := enter(gameID, playerID, playerName); err != nil {
 		s.releaseSeat(sess, playerID)
 		conn.writeError(err.Error())
 	}

@@ -95,13 +95,15 @@ Limits (in `internal/adapters/ws/limits.go` and `internal/application`):
 | Messages per connection | burst 30, then 10/s |
 | Concurrent connections | 20 per IP, 2000 total |
 | Tables | 500 total |
-| Names | table 32 chars, player 24 chars, no control characters |
+| Player names | 24 chars, no control characters |
 | Message size | 4 KB |
 
 Game commands are validated server-side: bids must be 0..round number,
 trump must be a real suit, and cards must be in hand and legal.
 
-A player creates a table (becoming its host) and others join it by name.
+A player creates a table (becoming its host) and gets a random code such as
+`K7QX-92HM` (8 characters, no look-alikes like 0/O or 1/I/L; case, spaces
+and the dash are ignored when joining). Others join with that code.
 The host starts the game once at least 3 players (Wizard's minimum table
 size) are seated; joins to a started game are rejected.
 

@@ -9,7 +9,7 @@ import (
 )
 
 var (
-	errNoSuchTable = errors.New("no table with that name")
+	errNoSuchTable = errors.New("no table with that code")
 	errNotSeated   = errors.New("not seated at that table")
 )
 
@@ -36,8 +36,10 @@ func NewHub(publisher Publisher) *Hub {
 	return &Hub{games: map[string]*Game{}, publisher: publisher}
 }
 
+// Create opens a table under gameID (from NewTableCode) with the creator
+// as host.
 func (h *Hub) Create(gameID, playerID, playerName string) error {
-	if err := validateNames(gameID, playerName); err != nil {
+	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
 
@@ -45,7 +47,7 @@ func (h *Hub) Create(gameID, playerID, playerName string) error {
 	defer h.mu.Unlock()
 
 	if _, exists := h.games[gameID]; exists {
-		return errors.New("a table with that name already exists")
+		return errors.New("table code collision - please try again")
 	}
 	if len(h.games) >= maxTables {
 		return errors.New("the server is full - try again later")
@@ -59,7 +61,7 @@ func (h *Hub) Create(gameID, playerID, playerName string) error {
 }
 
 func (h *Hub) Join(gameID, playerID, playerName string) error {
-	if err := validateNames(gameID, playerName); err != nil {
+	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
 	game, ok := h.game(gameID)
