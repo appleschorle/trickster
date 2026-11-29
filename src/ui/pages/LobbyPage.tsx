@@ -1,5 +1,17 @@
 import { useState } from 'react'
 import { enterTable, useGame, type TableMode } from '../../game/connection'
+import type { Card } from '../../game/types'
+import { CardFace } from '../components/PlayingCard'
+import { ThemeToggle } from '../components/TopBar'
+
+const FAN: { card: Card; tilt: number }[] = [
+  { card: { id: 'fan-c', kind: 'Standard', suit: 'Clubs', rank: 7 }, tilt: -8 },
+  { card: { id: 'fan-d', kind: 'Standard', suit: 'Diamonds', rank: 7 }, tilt: -4 },
+  { card: { id: 'fan-h', kind: 'Standard', suit: 'Hearts', rank: 7 }, tilt: 0 },
+  { card: { id: 'fan-s', kind: 'Standard', suit: 'Spades', rank: 7 }, tilt: 0 },
+  { card: { id: 'fan-a', kind: 'Ace' }, tilt: 4 },
+  { card: { id: 'fan-j', kind: 'Joker' }, tilt: 8 },
+]
 
 function invitedTableCode(): string {
   return new URLSearchParams(location.search).get('table') ?? ''
@@ -7,55 +19,91 @@ function invitedTableCode(): string {
 
 export function LobbyPage() {
   const [tableCode, setTableCode] = useState(invitedTableCode)
-  const [mode, setMode] = useState<TableMode>(tableCode ? 'join' : 'create')
   const [playerName, setPlayerName] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<{ mode: TableMode; message: string } | null>(null)
+  const [pending, setPending] = useState<TableMode | null>(null)
   const { status, notice } = useGame()
   const online = status === 'connected'
 
   const name = playerName.trim()
   const code = tableCode.trim()
-  const ready = online && !pending && name !== '' && (mode === 'create' || code !== '')
+  const canCreate = online && !pending && name !== ''
+  const canJoin = canCreate && code !== ''
 
-  async function handleSubmit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent, mode: TableMode) {
     event.preventDefault()
-    if (!ready) return
+    if (mode === 'create' ? !canCreate : !canJoin) return
 
-    setPending(true)
+    setPending(mode)
     setError(null)
     try {
       await enterTable(mode, name, code)
       history.replaceState(null, '', '/')
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
+      setError({ mode, message: err instanceof Error ? err.message : String(err) })
     } finally {
-      setPending(false)
+      setPending(null)
     }
   }
 
+  const nameField = (autoFocus: boolean) => (
+    <label className="field">
+      Your name
+      <input
+        className="text-input"
+        value={playerName}
+        maxLength={24}
+        onChange={(event) => setPlayerName(event.target.value)}
+        autoFocus={autoFocus}
+      />
+    </label>
+  )
+
   return (
-    <div className="panel">
-      <h1>Trickster</h1>
-      {notice && <p className="notice-banner">{notice}</p>}
-      <div className="mode-toggle" role="tablist">
-        <button type="button" role="tab" aria-selected={mode === 'create'} onClick={() => setMode('create')}>
-          Create table
-        </button>
-        <button type="button" role="tab" aria-selected={mode === 'join'} onClick={() => setMode('join')}>
-          Join table
-        </button>
+    <div className="home">
+      <div className="home-theme">
+        <ThemeToggle />
       </div>
-      <form className="panel" onSubmit={handleSubmit}>
-        <label className="form-row">
-          Your name
-          <input value={playerName} maxLength={24} onChange={(event) => setPlayerName(event.target.value)} autoFocus />
-        </label>
-        {mode === 'join' && (
-          <label className="form-row">
-            Table code
+      <div className="home-hero">
+        <div className="card-fan" aria-hidden="true">
+          {FAN.map(({ card, tilt }) => (
+            <span key={card.id} style={{ transform: `rotate(${tilt}deg)` }}>
+              <CardFace card={card} size="sm" corners={false} />
+            </span>
+          ))}
+        </div>
+        <h1 className="home-title">TRICKSTER</h1>
+        <p className="home-tagline">Bid how many tricks you'll take — then take exactly that many.</p>
+      </div>
+
+      {notice && <p className="notice-banner">{notice}</p>}
+      {!online && <p className="muted">Connecting to the game server…</p>}
+
+      <div className="home-cards">
+        <form className="surface home-card" onSubmit={(event) => void submit(event, 'create')}>
+          <h2>Create a game</h2>
+          {nameField(!tableCode)}
+          <div className="info-row">
+            <span className="muted">Players</span>
+            <span className="strong">3 to 6 · add bots in the lobby</span>
+          </div>
+          <div className="info-row">
+            <span className="muted">Rounds</span>
+            <span className="strong">60 ÷ players</span>
+          </div>
+          {error?.mode === 'create' && <p className="error-text">{error.message}</p>}
+          <button type="submit" className="primary-button push-down" disabled={!canCreate}>
+            {pending === 'create' ? 'Creating…' : 'Create game'}
+          </button>
+        </form>
+
+        <form className="surface home-card" onSubmit={(event) => void submit(event, 'join')}>
+          <h2>Join a game</h2>
+          {nameField(!!tableCode)}
+          <label className="field">
+            Game code
             <input
-              className="code-input"
+              className="text-input code-input"
               value={tableCode}
               maxLength={12}
               placeholder="K7QX-92HM"
@@ -65,12 +113,13 @@ export function LobbyPage() {
               onChange={(event) => setTableCode(event.target.value.toUpperCase())}
             />
           </label>
-        )}
-        {error && <p className="error-banner">{error}</p>}
-        <button type="submit" disabled={!ready}>
-          {mode === 'create' ? 'Create table' : 'Join table'}
-        </button>
-      </form>
+          <span className="muted small">Ask the host for the game code or open their invite link.</span>
+          {error?.mode === 'join' && <p className="error-text">{error.message}</p>}
+          <button type="submit" className="outline-button push-down" disabled={!canJoin}>
+            {pending === 'join' ? 'Joining…' : 'Join game'}
+          </button>
+        </form>
+      </div>
     </div>
   )
 }

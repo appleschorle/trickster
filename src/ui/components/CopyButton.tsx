@@ -21,8 +21,8 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   }
 
   return (
-    <button type="button" onClick={() => void copy()}>
-      {state === 'copied' ? 'Copied!' : state === 'failed' ? 'Copy failed - select it instead' : label}
+    <button type="button" className="ghost-button" onClick={() => void copy()}>
+      {state === 'copied' ? 'Copied!' : state === 'failed' ? 'Copy failed' : label}
     </button>
   )
 }

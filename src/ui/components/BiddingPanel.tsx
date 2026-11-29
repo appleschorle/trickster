@@ -1,38 +1,36 @@
 import { useState } from 'react'
 
-interface BiddingPanelProps {
-  roundNumber: number
-  onSubmitBid: (bid: number) => void
-}
-
-export function BiddingPanel({ roundNumber, onSubmitBid }: BiddingPanelProps) {
+export function BiddingPanel({ roundNumber, onSubmitBid }: { roundNumber: number; onSubmitBid: (bid: number) => void }) {
   const [bid, setBid] = useState(0)
   const clamp = (value: number) => Math.min(roundNumber, Math.max(0, Math.trunc(value) || 0))
 
   return (
-    <div className="bidding">
-      <h2>How many tricks will you win?</h2>
+    <div className="action-panel">
+      <div className="action-text">
+        <span className="card-title">How many tricks will you win?</span>
+        <span className="muted small">Between 0 and {roundNumber}</span>
+      </div>
       <div className="bid-stepper">
-        <button type="button" aria-label="Bid one less" onClick={() => setBid(clamp(bid - 1))} disabled={bid <= 0}>
+        <button type="button" className="ghost-button step" aria-label="Bid one less" onClick={() => setBid(clamp(bid - 1))} disabled={bid <= 0}>
           −
         </button>
         <input
           type="number"
           inputMode="numeric"
+          className="text-input bid-input"
           aria-label={`Your bid, 0 to ${roundNumber}`}
           min={0}
           max={roundNumber}
           value={bid}
           onChange={(event) => setBid(clamp(Number(event.target.value)))}
         />
-        <button type="button" aria-label="Bid one more" onClick={() => setBid(clamp(bid + 1))} disabled={bid >= roundNumber}>
+        <button type="button" className="ghost-button step" aria-label="Bid one more" onClick={() => setBid(clamp(bid + 1))} disabled={bid >= roundNumber}>
           +
         </button>
-        <button type="button" className="bid-submit" onClick={() => onSubmitBid(bid)}>
+        <button type="button" className="primary-button" onClick={() => onSubmitBid(bid)}>
           Bid {bid}
         </button>
       </div>
-      <p className="status-line">Between 0 and {roundNumber}</p>
     </div>
   )
 }

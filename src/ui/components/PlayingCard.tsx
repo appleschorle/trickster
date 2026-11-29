@@ -1,59 +1,45 @@
 import type { Card } from '../../game/types'
-import { cardLabel, SUIT_SYMBOLS } from '../cardLabel'
-import { JokerArt } from './JokerArt'
+import { cardLabel } from '../cardLabel'
+import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from '../cardPaths'
 
-interface PlayingCardProps {
-  card: Card
-  onClick?: () => void
-  dimmed?: boolean
-  trump?: boolean
-}
+export type CardSize = 'xs' | 'sm' | 'md' | 'lg'
 
 function kindClass(card: Card): string {
   if (card.kind === 'Standard') return `suit-${card.suit.toLowerCase()}`
   return card.kind === 'Ace' ? 'is-ace' : 'is-joker'
 }
 
-function CardFace({ card }: { card: Card }) {
-  switch (card.kind) {
-    case 'Standard':
-      return (
-        <>
-          <span className="card-rank">{card.rank}</span>
-          <span className="card-suit">{SUIT_SYMBOLS[card.suit]}</span>
-        </>
-      )
-    case 'Ace':
-      return (
-        <>
-          <span className="card-rank is-word">Ace</span>
-          <span className="card-suit">★</span>
-        </>
-      )
-    case 'Joker':
-      return (
-        <>
-          <span className="card-rank is-word">Joker</span>
-          <JokerArt />
-        </>
-      )
-  }
+function corner(card: Card): string {
+  if (card.kind === 'Standard') return String(card.rank)
+  return card.kind === 'Ace' ? 'A' : 'J'
 }
 
-export function PlayingCard({ card, onClick, dimmed, trump }: PlayingCardProps) {
-  const label = trump ? `${cardLabel(card)} (trump)` : cardLabel(card)
-  const className = ['playing-card', kindClass(card), dimmed && 'is-dimmed', onClick && 'is-playable'].filter(Boolean).join(' ')
+function symbol(card: Card): string {
+  if (card.kind === 'Standard') return SUIT_PATHS[card.suit]
+  return card.kind === 'Ace' ? STAR_PATH : JOKER_PATH
+}
 
-  if (onClick) {
-    return (
-      <button type="button" className={className} onClick={onClick} aria-label={label} title={label}>
-        <CardFace card={card} />
-      </button>
-    )
-  }
+export function CardFace({ card, size = 'md', corners = true }: { card: Card; size?: CardSize; corners?: boolean }) {
   return (
-    <div className={className} role="img" aria-label={label} title={label}>
-      <CardFace card={card} />
-    </div>
+    <span className={`playing-card size-${size} ${kindClass(card)}`}>
+      {corners && (
+        <>
+          <span className="card-corner is-top">{corner(card)}</span>
+          <span className="card-corner is-bottom">{corner(card)}</span>
+        </>
+      )}
+      <svg className="card-symbol" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={symbol(card)} />
+      </svg>
+    </span>
+  )
+}
+
+export function PlayingCard({ card, size, label }: { card: Card; size?: CardSize; label?: string }) {
+  const text = label ?? cardLabel(card)
+  return (
+    <span role="img" aria-label={text} title={text} className="card-holder">
+      <CardFace card={card} size={size} />
+    </span>
   )
 }

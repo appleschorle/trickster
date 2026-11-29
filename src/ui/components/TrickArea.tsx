@@ -1,31 +1,128 @@
 import type { GameState } from '../../game/types'
+import { cardLabel, suitPlural } from '../cardLabel'
+import { nameFor, roundStats } from '../roundStats'
+import { AllSuitsIcon, CrownIcon, SuitIcon } from './Icons'
 import { PlayingCard } from './PlayingCard'
 
-export function TrickArea({ state }: { state: GameState }) {
-  const nameFor = (playerId: string) => state.players.find((player) => player.id === playerId)?.name ?? playerId
-  const { plays, winningCardId } = state.currentTrick
-  const complete = state.phase === 'trick-complete'
-  const winner = plays.find((play) => play.card.id === winningCardId)
+function TrumpBadge({ state }: { state: GameState }) {
+  const { trumpCard, trumpSuit } = state
+  const description = trumpSuit ? suitPlural(trumpSuit) : 'No trump'
+  const detail =
+    trumpCard?.kind === 'Ace' && trumpSuit
+      ? `Dealer chose ${suitPlural(trumpSuit)}`
+      : trumpCard?.kind === 'Joker'
+        ? 'Joker flipped'
+        : trumpCard
+          ? cardLabel(trumpCard)
+          : state.phase === 'choosing-trump'
+            ? 'Dealer is choosing'
+            : 'Last round'
 
   return (
-    <section className="trick-area">
-      <h2>Current trick</h2>
-      {complete && winner && (
-        <p className="trick-result" role="status">
-          {winner.playerId === state.selfPlayerId ? 'You win' : `${nameFor(winner.playerId)} wins`} the trick!
-        </p>
+    <div className="trump-badge" aria-label={`Trump: ${description}`}>
+      {trumpCard ? (
+        <PlayingCard card={trumpCard} size="sm" label={`Trump card: ${cardLabel(trumpCard)}`} />
+      ) : (
+        <span className="card-slot size-sm" aria-hidden="true" />
       )}
-      <div className="card-row">
-        {plays.map(({ playerId, card }) => {
-          const winning = card.id === winningCardId
-          return (
-            <div key={card.id} className={`trick-play${winning ? ' is-winning' : ''}`}>
-              <PlayingCard card={card} trump={card.kind === 'Standard' && card.suit === state.trumpSuit} />
-              <p className="status-line">{nameFor(playerId)}</p>
-              {winning && <span className="tag">{complete ? 'won' : 'winning'}</span>}
+      <span className="trump-text">
+        <span className="eyebrow">Trump</span>
+        <span className="trump-name">
+          {trumpSuit && trumpCard?.kind !== 'Standard' && <SuitIcon suit={trumpSuit} size={14} />}
+          {trumpCard?.kind === 'Standard' ? cardLabel(trumpCard) : description}
+        </span>
+        {trumpCard?.kind !== 'Standard' && <span className="trump-detail">{detail}</span>}
+      </span>
+    </div>
+  )
+}
+
+function Status({ state }: { state: GameState }) {
+  const { plays, winningCardId } = state.currentTrick
+  const winner = plays.find((play) => play.card.id === winningCardId)
+  const turn = state.turnPlayerId ? nameFor(state, state.turnPlayerId) : null
+
+  let text: React.ReactNode = null
+  if (state.phase === 'round-scored') text = 'Round complete — next round starting soon…'
+  else if (state.phase === 'choosing-trump') text = `${state.dealerPlayerId ? nameFor(state, state.dealerPlayerId) : 'The dealer'} ${state.dealerPlayerId === state.selfPlayerId ? 'choose' : 'chooses'} trump`
+  else if (state.phase === 'bidding') text = turn === 'You' ? 'Your bid' : turn ? `${turn} is bidding` : 'Bidding'
+  else if (winner) {
+    const who = nameFor(state, winner.playerId)
+    const verb = state.phase === 'trick-complete' ? (who === 'You' ? 'win' : 'wins') + ' the trick' : who === 'You' ? 'are winning' : 'is winning'
+    text = (
+      <>
+        <b>
+          {who} {verb}
+        </b>{' '}
+        with {cardLabel(winner.card)}
+      </>
+    )
+  } else if (turn) text = turn === 'You' ? 'Your lead' : `${turn} leads`
+
+  if (!text) return null
+  const highlight = !!winner && state.phase !== 'round-scored'
+  return (
+    <div className={`trick-status${highlight ? ' is-winning' : ''}`} role="status">
+      {highlight && <CrownIcon />}
+      <span>{text}</span>
+    </div>
+  )
+}
+
+export function TrickArea({ state }: { state: GameState }) {
+  const { plays, winningCardId, leadSuit } = state.currentTrick
+  const { trickNumber } = roundStats(state)
+  const selfPlayed = plays.some((play) => play.playerId === state.selfPlayerId)
+  const showSelfSlot = (state.phase === 'playing' || state.phase === 'bidding') && !selfPlayed
+
+  return (
+    <section className="surface table-area">
+      <div className="table-head">
+        <span className="eyebrow">
+          {state.phase === 'bidding' || state.phase === 'choosing-trump'
+            ? 'Before the first trick'
+            : `Trick ${trickNumber} of ${state.roundNumber}`}
+        </span>
+        <TrumpBadge state={state} />
+      </div>
+
+      <div className="table-center">
+        <Status state={state} />
+        <div className="trick-row">
+          {plays.map(({ playerId, card }, index) => {
+            const winning = card.id === winningCardId
+            const who = nameFor(state, playerId)
+            return (
+              <div key={card.id} className={`trick-play${winning ? ' is-winning' : ''}`}>
+                <div className="trick-marker">
+                  {index === 0 && (
+                    <span className="led-marker" role="img" aria-label="Led this trick" title="Led this trick">
+                      {leadSuit ? <SuitIcon suit={leadSuit} size={16} /> : <AllSuitsIcon />}
+                    </span>
+                  )}
+                  {winning && (
+                    <span className="win-marker" role="img" aria-label="Winning this trick" title="Winning this trick">
+                      <CrownIcon size={17} filled />
+                    </span>
+                  )}
+                </div>
+                <PlayingCard card={card} size="lg" label={`${who}: ${cardLabel(card)}`} />
+                <span className="trick-name">{who}</span>
+              </div>
+            )
+          })}
+          {showSelfSlot && (
+            <div className="trick-play">
+              <div className="trick-marker" />
+              <span className="card-slot size-lg">
+                Your
+                <br />
+                card
+              </span>
+              <span className="trick-name">You</span>
             </div>
-          )
-        })}
+          )}
+        </div>
       </div>
     </section>
   )

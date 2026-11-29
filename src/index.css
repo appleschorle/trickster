@@ -1,53 +1,102 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --bg: #f4f2ee;
+  --surface: #ffffff;
+  --text: #1c1b19;
+  --muted: #5f5b53;
+  --border: #e2dfd8;
+  --border-strong: #d6d2c9;
+  --divider: #eeebe5;
+  --subtle: #f4f2ee;
+  --avatar: #e8e4dc;
+  --placeholder: #c9c4b9;
+  --primary-bg: #1c1b19;
+  --primary-fg: #ffffff;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --card-face: #ffffff;
+  --card-edge: #e2dfd8;
+  --gold: #d4a72c;
+  --gold-edge: #b88f1e;
+  --gold-ink: #3b2a05;
+  --joker: #7a4e2d;
+  --joker-edge: #5e3b20;
+  --clubs: #15803d;
+  --diamonds: #1d4ed8;
+  --hearts: #dc2626;
+  --spades: #111827;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
+  --win-bg: #fdf3d7;
+  --win-border: #ebcb6b;
+  --win-ink: #6b4e06;
+  --trump-bg: #eff4ff;
+  --trump-border: #c7d5f5;
+  --trump-ink: #1e3a8a;
+  --led-bg: #fdecec;
+  --led-border: #f5c2c2;
+  --danger: #dc2626;
+  --danger-bg: #fdecec;
+  --danger-ink: #991b1b;
+  --ok-bg: #e7f4ec;
+  --ok-ink: #14532d;
+  --ok-dot: #15803d;
+  --ok-border: #a7d7b8;
+  --idle-dot: #a8a296;
+
+  --sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --display: 'Space Grotesk', var(--sans);
+
+  color-scheme: light;
+  font: 15px/1.4 var(--sans);
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
+:root[data-theme='dark'] {
+  --bg: #141416;
+  --surface: #1e1e22;
+  --text: #eceae4;
+  --muted: #a8a49b;
+  --border: #2e2e34;
+  --border-strong: #3a3a42;
+  --divider: #2a2a30;
+  --subtle: #2a2a30;
+  --avatar: #2e2e34;
+  --placeholder: #4a4a52;
+  --primary-bg: #eceae4;
+  --primary-fg: #141416;
 
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+  --card-face: #f5f3ee;
+  --card-edge: #2e2e34;
+
+  --win-bg: #3a2f12;
+  --win-border: #7a6222;
+  --win-ink: #f0d27a;
+  --trump-bg: #1b2540;
+  --trump-border: #34477a;
+  --trump-ink: #a9c1ff;
+  --led-bg: #3a1a1a;
+  --led-border: #6b2a2a;
+  --danger: #f87171;
+  --danger-bg: #3a1a1a;
+  --danger-ink: #fca5a5;
+  --ok-bg: #17301f;
+  --ok-ink: #8fd9a8;
+  --ok-border: #2f6b44;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
 }
 
 #root {
@@ -55,53 +104,24 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
+h2,
+h3,
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 600;
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button,
+input {
+  font: inherit;
+  color: inherit;
 }
