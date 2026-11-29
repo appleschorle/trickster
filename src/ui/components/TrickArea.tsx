@@ -6,17 +6,21 @@ import { PlayingCard } from './PlayingCard'
 
 function TrumpBadge({ state }: { state: GameState }) {
   const { trumpCard, trumpSuit } = state
-  const description = trumpSuit ? suitPlural(trumpSuit) : 'No trump'
+  const description = trumpSuit
+    ? suitPlural(trumpSuit)
+    : trumpCard?.kind === 'Ace'
+      ? "Dealer's choice"
+      : 'No trump'
   const detail =
-    trumpCard?.kind === 'Ace' && trumpSuit
-      ? `Dealer chose ${suitPlural(trumpSuit)}`
+    trumpCard?.kind === 'Ace'
+      ? trumpSuit
+        ? `Dealer chose ${suitPlural(trumpSuit)}`
+        : 'Golden Ace flipped'
       : trumpCard?.kind === 'Joker'
         ? 'Joker flipped'
         : trumpCard
           ? cardLabel(trumpCard)
-          : state.phase === 'choosing-trump'
-            ? 'Dealer is choosing'
-            : 'Last round'
+          : 'Last round'
 
   return (
     <div className="trump-badge" aria-label={`Trump: ${description}`}>

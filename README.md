@@ -3,8 +3,8 @@
 Frontend for a Wizard-style trick-taking card game. Vite + React + TypeScript.
 
 The backend is the single source of truth. The frontend sends player commands
-(`createTable`, `joinTable`, `leaveTable`, `startGame`, `placeBid`, `playCard`,
-`chooseTrump`) over a WebSocket and renders whatever game state the backend
+(`createTable`, `joinTable`, `leaveTable`, `setReady`, `startGame`, `placeBid`,
+`playCard`, `chooseTrump`) over a WebSocket and renders whatever game state the backend
 sends back. It holds no game rules: legal cards, turn order, trump, and scoring
 are all decided server-side. Which page shows (lobby, waiting room, game) is
 decided by that state too, so there is no client-side routing.

@@ -12,6 +12,7 @@ export interface Player {
   name: string
   connected: boolean
   bot: boolean
+  ready: boolean
 }
 
 export interface TrickPlay {
@@ -62,4 +63,5 @@ export interface GameState {
   legalCardIds: string[]
   currentTrick: Trick
   lastTrickWinnerId: string | null
+  unseen: { aces: number; jokers: number }
 }

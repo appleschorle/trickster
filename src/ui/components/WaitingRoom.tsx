@@ -1,4 +1,4 @@
-import { addBot, inviteLink, leaveTable, removeBot, startGame } from '../../game/connection'
+import { addBot, inviteLink, leaveTable, removeBot, setReady, startGame } from '../../game/connection'
 import type { GameState, Player } from '../../game/types'
 import { CopyButton } from './CopyButton'
 import { BackIcon, ClockIcon } from './Icons'
@@ -7,8 +7,13 @@ import { Brand, TopBar } from './TopBar'
 const DECK_SIZE = 60
 
 function status(player: Player): { label: string; tone: 'ok' | 'idle' } {
-  if (player.bot) return { label: 'Bot', tone: 'ok' }
-  return player.connected ? { label: 'Connected', tone: 'ok' } : { label: 'Offline', tone: 'idle' }
+  if (!player.connected && !player.bot) return { label: 'Offline', tone: 'idle' }
+  return player.ready ? { label: 'Ready', tone: 'ok' } : { label: 'Not ready', tone: 'idle' }
+}
+
+function listNames(players: Player[]): string {
+  const names = players.map((player) => player.name)
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
 }
 
 export function WaitingRoom({ state, error }: { state: GameState; error: string | null }) {
@@ -18,14 +23,20 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
   const full = count >= state.maxPlayers
   const enough = count >= state.minPlayers
   const offline = state.players.filter((player) => !player.connected && !player.bot)
+  const notReady = state.players.filter((player) => !player.ready)
+  const readyCount = count - notReady.length
+  const self = state.players.find((player) => player.id === state.selfPlayerId)
+  const selfReady = self?.ready ?? false
 
-  const waitingText = !isHost
-    ? `Waiting for ${hostName} to start the game…`
-    : !enough
-      ? `At least ${state.minPlayers} players are needed — invite friends or add bots.`
-      : offline.length > 0
-        ? `Waiting for ${offline.map((player) => player.name).join(', ')} to reconnect…`
-        : 'Everyone is here. Start when you like.'
+  const waitingText = !enough
+    ? `At least ${state.minPlayers} players are needed${isHost ? ' — invite friends or add bots' : ''}.`
+    : offline.length > 0
+      ? `Waiting for ${listNames(offline)} to reconnect…`
+      : notReady.length > 0
+        ? `Waiting for ${listNames(notReady)} to get ready…`
+        : isHost
+          ? 'Everyone is ready. Start when you like.'
+          : `Everyone is ready. Waiting for ${hostName} to start the game…`
 
   return (
     <div className="screen">
@@ -45,7 +56,7 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
           <div className="section-head">
             <h1 className="section-title">Players</h1>
             <span className="muted">
-              {count} of {state.maxPlayers} joined
+              {count} of {state.maxPlayers} joined · {readyCount} ready
             </span>
           </div>
           {error && <p className="error-text">{error}</p>}
@@ -120,8 +131,17 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
                 Start game
               </button>
             </>
-          ) : null}
-          <span className="muted small center">Only the host can start the game.</span>
+          ) : (
+            <button
+              type="button"
+              className={selfReady ? 'ready-button is-ready' : 'outline-button'}
+              aria-pressed={selfReady}
+              onClick={() => setReady(!selfReady)}
+            >
+              {selfReady ? 'Ready — tap to undo' : "I'm ready"}
+            </button>
+          )}
+          <span className="muted small center">Only the host can start once everyone is ready.</span>
         </aside>
       </div>
     </div>

@@ -2,10 +2,11 @@ import { useSyncExternalStore } from 'react'
 import type { GameState, Suit } from './types'
 
 type Command =
-  | { type: 'createTable'; playerName: string }
+  | { type: 'createTable'; playerName: string; seats: number }
   | { type: 'joinTable'; gameId: string; playerName: string }
   | { type: 'leaveTable' }
   | { type: 'cancelGame' }
+  | { type: 'setReady'; ready: boolean }
   | { type: 'startGame' }
   | { type: 'addBot' }
   | { type: 'removeBot'; playerId: string }
@@ -131,7 +132,11 @@ export async function connect(): Promise<void> {
   })
 }
 
-export function enterTable(mode: TableMode, playerName: string, tableCode = ''): Promise<void> {
+export type TableRequest =
+  | { mode: 'create'; playerName: string; seats: number }
+  | { mode: 'join'; playerName: string; tableCode: string }
+
+export function enterTable(request: TableRequest): Promise<void> {
   if (socket?.readyState !== WebSocket.OPEN) {
     return Promise.reject(new Error('Not connected to the game server'))
   }
@@ -139,7 +144,11 @@ export function enterTable(mode: TableMode, playerName: string, tableCode = ''):
   update({ notice: null })
   return new Promise((resolve, reject) => {
     pending = { resolve, reject }
-    send(mode === 'create' ? { type: 'createTable', playerName } : { type: 'joinTable', gameId: tableCode, playerName })
+    send(
+      request.mode === 'create'
+        ? { type: 'createTable', playerName: request.playerName, seats: request.seats }
+        : { type: 'joinTable', gameId: request.tableCode, playerName: request.playerName },
+    )
   })
 }
 
@@ -149,6 +158,7 @@ export function inviteLink(tableCode: string): string {
 
 export const leaveTable = () => send({ type: 'leaveTable' })
 export const cancelGame = () => send({ type: 'cancelGame' })
+export const setReady = (ready: boolean) => send({ type: 'setReady', ready })
 export const startGame = () => send({ type: 'startGame' })
 export const addBot = () => send({ type: 'addBot' })
 export const removeBot = (playerId: string) => send({ type: 'removeBot', playerId })

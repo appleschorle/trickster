@@ -1234,6 +1234,81 @@ button:disabled {
   justify-content: center;
 }
 
+.seat-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.seat-picker button {
+  flex: 1;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.seat-picker button:hover {
+  background: var(--subtle);
+}
+
+.seat-picker button.is-picked {
+  border-color: var(--primary-bg);
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+}
+
+.ready-button {
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.unseen {
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.unseen-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.unseen-count {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.unseen-count .strong {
+  margin-left: 6px;
+}
+
+.unseen-chip {
+  width: 12px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.unseen-chip.is-ace {
+  background: var(--gold);
+}
+
+.unseen-chip.is-joker {
+  background: var(--joker);
+}
+
 @media (max-width: 760px) {
   .top-bar {
     padding: 12px 16px;

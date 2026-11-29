@@ -4,6 +4,9 @@ import type { Card } from '../../game/types'
 import { CardFace } from '../components/PlayingCard'
 import { ThemeToggle } from '../components/TopBar'
 
+const SEAT_OPTIONS = [3, 4, 5, 6]
+const DECK_SIZE = 60
+
 const FAN: { card: Card; tilt: number }[] = [
   { card: { id: 'fan-c', kind: 'Standard', suit: 'Clubs', rank: 7 }, tilt: -8 },
   { card: { id: 'fan-d', kind: 'Standard', suit: 'Diamonds', rank: 7 }, tilt: -4 },
@@ -20,6 +23,7 @@ function invitedTableCode(): string {
 export function LobbyPage() {
   const [tableCode, setTableCode] = useState(invitedTableCode)
   const [playerName, setPlayerName] = useState('')
+  const [seats, setSeats] = useState(4)
   const [error, setError] = useState<{ mode: TableMode; message: string } | null>(null)
   const [pending, setPending] = useState<TableMode | null>(null)
   const { status, notice } = useGame()
@@ -37,7 +41,9 @@ export function LobbyPage() {
     setPending(mode)
     setError(null)
     try {
-      await enterTable(mode, name, code)
+      await enterTable(
+        mode === 'create' ? { mode, playerName: name, seats } : { mode, playerName: name, tableCode: code },
+      )
       history.replaceState(null, '', '/')
     } catch (err) {
       setError({ mode, message: err instanceof Error ? err.message : String(err) })
@@ -83,13 +89,25 @@ export function LobbyPage() {
         <form className="surface home-card" onSubmit={(event) => void submit(event, 'create')}>
           <h2>Create a game</h2>
           {nameField(!tableCode)}
-          <div className="info-row">
-            <span className="muted">Players</span>
-            <span className="strong">3 to 6 · add bots in the lobby</span>
+          <div className="field" role="group" aria-labelledby="seats-label">
+            <span id="seats-label">Players</span>
+            <div className="seat-picker">
+              {SEAT_OPTIONS.map((count) => (
+                <button
+                  key={count}
+                  type="button"
+                  className={count === seats ? 'is-picked' : undefined}
+                  aria-pressed={count === seats}
+                  onClick={() => setSeats(count)}
+                >
+                  {count}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="info-row">
             <span className="muted">Rounds</span>
-            <span className="strong">60 ÷ players</span>
+            <span className="strong">{DECK_SIZE / seats} rounds</span>
           </div>
           {error?.mode === 'create' && <p className="error-text">{error.message}</p>}
           <button type="submit" className="primary-button push-down" disabled={!canCreate}>
