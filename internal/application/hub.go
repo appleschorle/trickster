@@ -2,6 +2,7 @@ package application
 
 import (
 	"errors"
+	"fmt"
 	"sync"
 	"time"
 
@@ -29,9 +30,15 @@ func NewHub(publisher Publisher) *Hub {
 	return &Hub{games: map[string]*Game{}, publisher: publisher}
 }
 
-func (h *Hub) Create(gameID, playerID, playerName string) error {
+func (h *Hub) Create(gameID, playerID, playerName string, seats int) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
+	}
+	if seats == 0 {
+		seats = domain.MaxPlayers
+	}
+	if seats < domain.MinPlayers || seats > domain.MaxPlayers {
+		return fmt.Errorf("a table seats %d to %d players", domain.MinPlayers, domain.MaxPlayers)
 	}
 
 	h.mu.Lock()
@@ -43,7 +50,7 @@ func (h *Hub) Create(gameID, playerID, playerName string) error {
 	if len(h.games) >= maxTables {
 		return errors.New("the server is full - try again later")
 	}
-	game := NewGame(gameID, playerID, h.publisher)
+	game := NewGame(gameID, playerID, seats, h.publisher)
 	if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
@@ -144,6 +151,14 @@ func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
 		return errNoSuchTable
 	}
 	return game.RemoveBot(playerID, botID)
+}
+
+func (h *Hub) SetReady(gameID, playerID string, ready bool) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.SetReady(playerID, ready)
 }
 
 func (h *Hub) Start(gameID, playerID string) error {

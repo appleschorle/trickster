@@ -24,8 +24,8 @@ internal/
                              player's View out, implemented by an adapter.
 
   adapters/ws/    Inbound adapter: session cookies, the websocket handler
-                  (createTable/joinTable/leaveTable/startGame/placeBid/
-                  playCard/chooseTrump in; state/unseated/error out), and
+                  (createTable/joinTable/leaveTable/setReady/startGame/
+                  placeBid/playCard/chooseTrump in; state/unseated/error out), and
                   Publisher, routing each View to the connection that
                   currently holds that player's seat.
 

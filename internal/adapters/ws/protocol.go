@@ -9,6 +9,11 @@ type incomingEnvelope struct {
 type tableMessage struct {
 	GameID     string `json:"gameId"`
 	PlayerName string `json:"playerName"`
+	Seats      int    `json:"seats"`
+}
+
+type setReadyMessage struct {
+	Ready bool `json:"ready"`
 }
 
 type placeBidMessage struct {
@@ -50,6 +55,12 @@ type playerDTO struct {
 	Name      string `json:"name"`
 	Connected bool   `json:"connected"`
 	Bot       bool   `json:"bot"`
+	Ready     bool   `json:"ready"`
+}
+
+type unseenDTO struct {
+	Aces   int `json:"aces"`
+	Jokers int `json:"jokers"`
 }
 
 type standingDTO struct {
@@ -80,6 +91,7 @@ type stateDTO struct {
 	LegalCardIds      []string               `json:"legalCardIds"`
 	CurrentTrick      trickDTO               `json:"currentTrick"`
 	LastTrickWinnerID *string                `json:"lastTrickWinnerId"`
+	Unseen            unseenDTO              `json:"unseen"`
 }
 
 type outgoingStateMessage struct {

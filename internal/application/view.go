@@ -19,6 +19,7 @@ type PlayerView struct {
 	Name      string
 	Connected bool
 	Bot       bool
+	Ready     bool
 }
 
 type PlayerStanding struct {
@@ -50,4 +51,5 @@ type View struct {
 	CurrentTrick      domain.Trick
 	WinningCardID     *string
 	LastTrickWinnerID *string
+	Unseen            domain.UnseenSpecials
 }

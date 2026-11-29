@@ -21,10 +21,12 @@ type Game struct {
 	id        string
 	publisher Publisher
 	hostID    string
+	seats     int
 	closed    bool
 
 	players        []domain.Player
 	connected      map[string]bool
+	ready          map[string]bool
 	disconnectedAt map[string]time.Time
 	hands          map[string][]domain.Card
 	standings      map[string]PlayerStanding
@@ -40,17 +42,20 @@ type Game struct {
 
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
+	playedThisRound   []domain.Card
 
 	pending  *time.Timer
 	botTimer *time.Timer
 }
 
-func NewGame(id, hostID string, publisher Publisher) *Game {
+func NewGame(id, hostID string, seats int, publisher Publisher) *Game {
 	return &Game{
 		id:             id,
 		publisher:      publisher,
 		hostID:         hostID,
+		seats:          seats,
 		connected:      map[string]bool{},
+		ready:          map[string]bool{},
 		disconnectedAt: map[string]time.Time{},
 		hands:          map[string][]domain.Card{},
 		standings:      map[string]PlayerStanding{},
@@ -69,7 +74,7 @@ func (g *Game) Join(playerID, playerName string) error {
 	if g.phase != PhaseLobby {
 		return errors.New("game has already started")
 	}
-	if len(g.players) >= domain.MaxPlayers {
+	if len(g.players) >= g.seats {
 		return errors.New("table is full")
 	}
 
@@ -84,7 +89,7 @@ func (g *Game) AddBot(requesterID string) error {
 	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
 		return err
 	}
-	if len(g.players) >= domain.MaxPlayers {
+	if len(g.players) >= g.seats {
 		return errors.New("table is full")
 	}
 
@@ -106,6 +111,37 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 		}
 	}
 	return errors.New("no such bot at this table")
+}
+
+func (g *Game) SetReady(playerID string, ready bool) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if g.closed || !g.hasPlayerLocked(playerID) {
+		return errNotSeated
+	}
+	if g.phase != PhaseLobby {
+		return errors.New("game has already started")
+	}
+	if playerID == g.hostID {
+		return errors.New("the host is ready by starting the game")
+	}
+	g.ready[playerID] = ready
+	g.emitAllLocked()
+	return nil
+}
+
+func (g *Game) isReadyLocked(player domain.Player) bool {
+	return player.Bot || player.ID == g.hostID || g.ready[player.ID]
+}
+
+func (g *Game) allReadyLocked() bool {
+	for _, player := range g.players {
+		if !g.isReadyLocked(player) {
+			return false
+		}
+	}
+	return true
 }
 
 func (g *Game) checkHostInLobbyLocked(requesterID string) error {
@@ -224,6 +260,9 @@ func (g *Game) Start(playerID string) error {
 	if !g.allConnectedLocked() {
 		return errors.New("waiting for everyone to reconnect")
 	}
+	if !g.allReadyLocked() {
+		return errors.New("waiting for everyone to get ready")
+	}
 
 	g.dealerIndex = len(g.players) - 1
 	g.roundNumber = 0
@@ -295,6 +334,7 @@ func (g *Game) removeLocked(playerID string) (empty bool) {
 	g.players = remaining
 	delete(g.standings, playerID)
 	delete(g.connected, playerID)
+	delete(g.ready, playerID)
 	delete(g.disconnectedAt, playerID)
 
 	firstHuman := ""
@@ -443,6 +483,7 @@ func (g *Game) startNextRoundLocked() {
 
 	g.lastTrickWinnerID = nil
 	g.currentTrick = domain.EmptyTrick()
+	g.playedThisRound = nil
 	firstToAct := g.players[(g.dealerIndex+1)%len(g.players)].ID
 	g.turnOrder = g.rotateFromLocked(firstToAct)
 	g.turnPointer = 0
@@ -485,6 +526,7 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 	g.hands[playerID] = remaining
 
 	g.currentTrick.Plays = append(g.currentTrick.Plays, domain.TrickPlay{PlayerID: playerID, Card: card})
+	g.playedThisRound = append(g.playedThisRound, card)
 	g.currentTrick.LeadSuit = domain.LeadSuitOf(g.currentTrick.Plays)
 	g.turnPointer++
 
@@ -621,7 +663,22 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 
 	players := make([]PlayerView, len(g.players))
 	for i, player := range g.players {
-		players[i] = PlayerView{ID: player.ID, Name: player.Name, Connected: g.connected[player.ID], Bot: player.Bot}
+		players[i] = PlayerView{
+			ID:        player.ID,
+			Name:      player.Name,
+			Connected: g.connected[player.ID],
+			Bot:       player.Bot,
+			Ready:     g.isReadyLocked(player),
+		}
+	}
+
+	var unseen domain.UnseenSpecials
+	if g.phase != PhaseLobby && g.phase != PhaseFinished {
+		seen := append(append([]domain.Card{}, hand...), g.playedThisRound...)
+		if g.trumpCard != nil {
+			seen = append(seen, *g.trumpCard)
+		}
+		unseen = domain.CountUnseenSpecials(seen)
 	}
 
 	return View{
@@ -629,13 +686,13 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		SelfPlayerID: selfPlayerID,
 		HostPlayerID: g.hostID,
 		CanStart: g.phase == PhaseLobby && selfPlayerID == g.hostID &&
-			len(g.players) >= domain.MinPlayers && g.allConnectedLocked(),
+			len(g.players) >= domain.MinPlayers && g.allConnectedLocked() && g.allReadyLocked(),
 		CanCancel:         g.phase != PhaseFinished && g.canCancelLocked(selfPlayerID),
 		Phase:             g.phase,
 		Players:           players,
 		Standings:         standings,
 		MinPlayers:        domain.MinPlayers,
-		MaxPlayers:        domain.MaxPlayers,
+		MaxPlayers:        g.seats,
 		RoundNumber:       g.roundNumber,
 		TotalRounds:       totalRounds,
 		TrumpCard:         g.trumpCard,
@@ -647,6 +704,7 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		CurrentTrick:      g.currentTrick,
 		WinningCardID:     winningCardID,
 		LastTrickWinnerID: g.lastTrickWinnerID,
+		Unseen:            unseen,
 	}
 }
 

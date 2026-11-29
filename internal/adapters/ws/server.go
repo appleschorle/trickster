@@ -254,6 +254,11 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		}
 	case "startGame":
 		err = s.hub.Start(gameID, playerID)
+	case "setReady":
+		var msg setReadyMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.SetReady(gameID, playerID, msg.Ready)
+		}
 	case "addBot":
 		err = s.hub.AddBot(gameID, playerID)
 	case "removeBot":
@@ -297,7 +302,9 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 	playerName := strings.TrimSpace(msg.PlayerName)
 
 	gameID := application.NewTableCode()
-	enter := s.hub.Create
+	enter := func(gameID, playerID, playerName string) error {
+		return s.hub.Create(gameID, playerID, playerName, msg.Seats)
+	}
 	if !create {
 		code, err := application.NormalizeTableCode(msg.GameID)
 		if err != nil {
