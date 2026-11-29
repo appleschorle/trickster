@@ -20,7 +20,7 @@ function invitedTableCode(): string {
   return new URLSearchParams(location.search).get('table') ?? ''
 }
 
-export function LobbyPage() {
+export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
   const [tableCode, setTableCode] = useState(invitedTableCode)
   const [playerName, setPlayerName] = useState('')
   const [seats, setSeats] = useState(4)
@@ -68,6 +68,9 @@ export function LobbyPage() {
   return (
     <div className="home">
       <div className="home-theme">
+        <button type="button" className="ghost-button" onClick={onShowRules}>
+          Rules
+        </button>
         <ThemeToggle />
       </div>
       <div className="home-hero">

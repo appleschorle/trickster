@@ -13,11 +13,14 @@ export function App() {
     void connect()
   }, [])
 
+  const openRules = () => {
+    setShowRules(true)
+    window.scrollTo(0, 0)
+  }
   let page
-  if (showRules) page = <RulesPage onBack={() => setShowRules(false)} backLabel={state ? 'Back to game' : 'Back'} />
-  else if (status === 'connecting' && !state) page = <p className="muted center-screen">Connecting to the game server…</p>
-  else if (state) page = <GamePage state={state} onShowRules={() => setShowRules(true)} />
-  else page = <LobbyPage />
+  if (status === 'connecting' && !state) page = <p className="muted center-screen">Connecting to the game server…</p>
+  else if (state) page = <GamePage state={state} onShowRules={openRules} />
+  else page = <LobbyPage onShowRules={openRules} />
 
   return (
     <div className="app-shell">
@@ -30,7 +33,10 @@ export function App() {
           </button>
         </p>
       )}
-      {page}
+      {showRules && <RulesPage onBack={() => setShowRules(false)} backLabel={state ? 'Back to game' : 'Back'} />}
+      <div className="page-slot" hidden={showRules}>
+        {page}
+      </div>
     </div>
   )
 }

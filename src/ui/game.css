@@ -5,6 +5,16 @@
   width: 100%;
 }
 
+.page-slot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-slot[hidden] {
+  display: none;
+}
+
 .bare-fieldset {
   border: 0;
   margin: 0;
@@ -474,6 +484,8 @@ button:disabled {
   position: absolute;
   top: 24px;
   right: 28px;
+  display: flex;
+  gap: 8px;
 }
 
 .home-hero {
