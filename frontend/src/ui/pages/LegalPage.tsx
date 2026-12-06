@@ -92,7 +92,7 @@ export function PrivacyPage(props: LegalPageProps) {
         To see how much the game is used, the server records when connections open and close and when tables and games
         are created, started and finished, with the table size, the number of bots and how long a game took. Sessions
         and tables appear only as short random IDs that change whenever the server restarts. No IP addresses, names,
-        cards or bids are recorded. These records are deleted after 12 weeks.
+        cards or bids are recorded. These records are deleted after 14 days.
       </p>
       <p>Legal basis: Art. 6(1)(f) GDPR (our legitimate interest in understanding and planning the service).</p>
 
