@@ -1,26 +1,28 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import './game.css'
 import { connect, useGame } from '../game/connection'
+import { SiteFooter } from './components/SiteFooter'
+import { useOverlay } from './overlay'
 import { GamePage } from './pages/GamePage'
+import { ImprintPage, PrivacyPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { RulesPage } from './pages/RulesPage'
 
 export function App() {
   const { status, state } = useGame()
-  const [showRules, setShowRules] = useState(false)
+  const { overlay, open, close } = useOverlay()
 
   useEffect(() => {
     void connect()
   }, [])
 
-  const openRules = () => {
-    setShowRules(true)
-    window.scrollTo(0, 0)
-  }
+  const openRules = () => open('rules')
   let page
   if (status === 'connecting' && !state) page = <p className="muted center-screen">Connecting to the game server…</p>
   else if (state) page = <GamePage state={state} onShowRules={openRules} />
   else page = <LobbyPage onShowRules={openRules} />
+
+  const backLabel = state ? 'Back to game' : 'Back'
 
   return (
     <div className="app-shell">
@@ -33,10 +35,13 @@ export function App() {
           </button>
         </p>
       )}
-      {showRules && <RulesPage onBack={() => setShowRules(false)} backLabel={state ? 'Back to game' : 'Back'} />}
-      <div className="page-slot" hidden={showRules}>
+      {overlay === 'rules' && <RulesPage onBack={close} backLabel={backLabel} />}
+      {overlay === 'privacy' && <PrivacyPage onBack={close} backLabel={backLabel} />}
+      {overlay === 'imprint' && <ImprintPage onBack={close} backLabel={backLabel} />}
+      <div className="page-slot" hidden={overlay !== null}>
         {page}
       </div>
+      <SiteFooter onOpen={open} />
     </div>
   )
 }
