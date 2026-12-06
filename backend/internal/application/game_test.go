@@ -33,7 +33,7 @@ func newTestHub(t *testing.T) (*Hub, *recordingPublisher) {
 func TestCreateRejectsBadTableSize(t *testing.T) {
 	hub, _ := newTestHub(t)
 	for _, seats := range []int{domain.MinPlayers - 1, domain.MaxPlayers + 1} {
-		if err := hub.Create("T", "host", "Host", seats); err == nil {
+		if err := hub.Create("T", "host", "Host", seats, false); err == nil {
 			t.Errorf("seats %d: expected an error", seats)
 		}
 	}
@@ -41,7 +41,7 @@ func TestCreateRejectsBadTableSize(t *testing.T) {
 
 func TestTableSizeLimitsJoinsAndBots(t *testing.T) {
 	hub, publisher := newTestHub(t)
-	if err := hub.Create("T", "host", "Host", 3); err != nil {
+	if err := hub.Create("T", "host", "Host", 3, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := publisher.last("host").MaxPlayers; got != 3 {
@@ -63,7 +63,7 @@ func TestTableSizeLimitsJoinsAndBots(t *testing.T) {
 
 func TestCreateDefaultsToLargestTable(t *testing.T) {
 	hub, publisher := newTestHub(t)
-	if err := hub.Create("T", "host", "Host", 0); err != nil {
+	if err := hub.Create("T", "host", "Host", 0, false); err != nil {
 		t.Fatal(err)
 	}
 	if got := publisher.last("host").MaxPlayers; got != domain.MaxPlayers {
@@ -73,7 +73,7 @@ func TestCreateDefaultsToLargestTable(t *testing.T) {
 
 func TestStartWaitsForEveryoneReady(t *testing.T) {
 	hub, publisher := newTestHub(t)
-	if err := hub.Create("T", "host", "Host", 4); err != nil {
+	if err := hub.Create("T", "host", "Host", 4, false); err != nil {
 		t.Fatal(err)
 	}
 	if err := hub.Join("T", "p2", "Two"); err != nil {
@@ -125,7 +125,7 @@ func TestStartWaitsForEveryoneReady(t *testing.T) {
 
 func TestUnseenCountsOwnHandAndTrump(t *testing.T) {
 	hub, publisher := newTestHub(t)
-	if err := hub.Create("T", "host", "Host", 3); err != nil {
+	if err := hub.Create("T", "host", "Host", 3, false); err != nil {
 		t.Fatal(err)
 	}
 	if err := hub.AddBot("T", "host"); err != nil {
@@ -150,4 +150,40 @@ func TestUnseenCountsOwnHandAndTrump(t *testing.T) {
 		t.Fatalf("Unseen = %+v, want %+v", view.Unseen, want)
 	}
 	hub.Cancel("T", "host")
+}
+
+func biddingGame(noMatchingBids bool) *Game {
+	g := NewGame("T", "a", 3, noMatchingBids, &recordingPublisher{views: map[string]View{}})
+	g.phase = PhaseBidding
+	g.roundNumber = 3
+	g.turnOrder = []string{"a", "b", "c"}
+	one, zero := 1, 0
+	g.standings = map[string]PlayerStanding{"a": {PlayerID: "a", Bid: &one}, "b": {PlayerID: "b", Bid: &zero}, "c": {PlayerID: "c"}}
+	g.turnPointer = 2
+	return g
+}
+
+func TestLastBidCannotMatchTricksWhenEnabled(t *testing.T) {
+	g := biddingGame(true)
+	if err := g.placeBidLocked("c", 2); err == nil {
+		t.Fatal("expected bid making the total equal the trick count to be rejected")
+	}
+	if err := g.placeBidLocked("c", 3); err != nil {
+		t.Fatalf("expected other bids to be allowed: %v", err)
+	}
+}
+
+func TestLastBidMayMatchTricksWhenDisabled(t *testing.T) {
+	g := biddingGame(false)
+	if err := g.placeBidLocked("c", 2); err != nil {
+		t.Fatalf("expected matching bid to be allowed: %v", err)
+	}
+}
+
+func TestOnlyLastBidderIsRestricted(t *testing.T) {
+	g := biddingGame(true)
+	g.turnPointer = 1
+	if _, ok := g.forbiddenBidLocked(); ok {
+		t.Fatal("expected no restriction before the last bidder")
+	}
 }

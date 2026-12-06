@@ -24,6 +24,7 @@ export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
   const [tableCode, setTableCode] = useState(invitedTableCode)
   const [playerName, setPlayerName] = useState('')
   const [seats, setSeats] = useState(4)
+  const [noMatchingBids, setNoMatchingBids] = useState(false)
   const [error, setError] = useState<{ mode: TableMode; message: string } | null>(null)
   const [pending, setPending] = useState<TableMode | null>(null)
   const { status, notice } = useGame()
@@ -42,7 +43,9 @@ export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
     setError(null)
     try {
       await enterTable(
-        mode === 'create' ? { mode, playerName: name, seats } : { mode, playerName: name, tableCode: code },
+        mode === 'create'
+          ? { mode, playerName: name, seats, noMatchingBids }
+          : { mode, playerName: name, tableCode: code },
       )
       history.replaceState(null, '', '/')
     } catch (err) {
@@ -108,6 +111,19 @@ export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
               ))}
             </div>
           </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={noMatchingBids}
+            className="option-switch"
+            onClick={() => setNoMatchingBids(!noMatchingBids)}
+          >
+            <span className="stack">
+              <span className="strong">Bids can't match tricks</span>
+              <span className="muted small">The last bidder can't make the total equal the number of tricks</span>
+            </span>
+            <span className="switch-track" aria-hidden="true" />
+          </button>
           <div className="info-row">
             <span className="muted">Rounds</span>
             <span className="strong">{DECK_SIZE / seats} rounds</span>

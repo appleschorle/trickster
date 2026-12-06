@@ -12,7 +12,10 @@ const STEPS: [string, string][] = [
     'Trump',
     'The next card from the deck sets the trump suit. A Golden Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.',
   ],
-  ['Bid', "Look at your hand and say how many tricks you'll win this round — exactly."],
+  [
+    'Bid',
+    "Look at your hand and say how many tricks you'll win this round — exactly. With the \"Bids can't match tricks\" table option, the last bidder may not make the total of all bids equal the number of tricks, so someone always misses.",
+  ],
   [
     'Play tricks',
     'The first card played sets the suit. Everyone must follow that suit if they can. A Golden Ace or Joker can always be played.',

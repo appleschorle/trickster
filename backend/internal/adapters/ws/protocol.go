@@ -7,9 +7,10 @@ type incomingEnvelope struct {
 }
 
 type tableMessage struct {
-	GameID     string `json:"gameId"`
-	PlayerName string `json:"playerName"`
-	Seats      int    `json:"seats"`
+	GameID         string `json:"gameId"`
+	PlayerName     string `json:"playerName"`
+	Seats          int    `json:"seats"`
+	NoMatchingBids bool   `json:"noMatchingBids"`
 }
 
 type setReadyMessage struct {
@@ -92,6 +93,8 @@ type stateDTO struct {
 	CurrentTrick      trickDTO               `json:"currentTrick"`
 	LastTrickWinnerID *string                `json:"lastTrickWinnerId"`
 	Unseen            unseenDTO              `json:"unseen"`
+	NoMatchingBids    bool                   `json:"noMatchingBids"`
+	ForbiddenBid      *int                   `json:"forbiddenBid"`
 }
 
 type outgoingStateMessage struct {

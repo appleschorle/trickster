@@ -30,7 +30,7 @@ func NewHub(publisher Publisher) *Hub {
 	return &Hub{games: map[string]*Game{}, publisher: publisher}
 }
 
-func (h *Hub) Create(gameID, playerID, playerName string, seats int) error {
+func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
@@ -50,7 +50,7 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int) error {
 	if len(h.games) >= maxTables {
 		return errors.New("the server is full - try again later")
 	}
-	game := NewGame(gameID, playerID, seats, h.publisher)
+	game := NewGame(gameID, playerID, seats, noMatchingBids, h.publisher)
 	if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}

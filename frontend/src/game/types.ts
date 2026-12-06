@@ -64,4 +64,6 @@ export interface GameState {
   currentTrick: Trick
   lastTrickWinnerId: string | null
   unseen: { aces: number; jokers: number }
+  noMatchingBids: boolean
+  forbiddenBid: number | null
 }

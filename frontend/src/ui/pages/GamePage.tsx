@@ -95,7 +95,12 @@ export function GamePage({ state, onShowRules }: { state: GameState; onShowRules
                 <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />
                 {state.phase === 'choosing-trump' && isDealer && <TrumpChooser onChooseTrump={chooseTrump} />}
                 {state.phase === 'bidding' && isMyTurn && (
-                  <BiddingPanel key={state.roundNumber} roundNumber={state.roundNumber} onSubmitBid={placeBid} />
+                  <BiddingPanel
+                    key={state.roundNumber}
+                    roundNumber={state.roundNumber}
+                    forbiddenBid={state.forbiddenBid}
+                    onSubmitBid={placeBid}
+                  />
                 )}
               </section>
             )}

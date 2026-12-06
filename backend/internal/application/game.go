@@ -24,6 +24,8 @@ type Game struct {
 	seats     int
 	closed    bool
 
+	noMatchingBids bool
+
 	players        []domain.Player
 	connected      map[string]bool
 	ready          map[string]bool
@@ -48,12 +50,13 @@ type Game struct {
 	botTimer *time.Timer
 }
 
-func NewGame(id, hostID string, seats int, publisher Publisher) *Game {
+func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher) *Game {
 	return &Game{
 		id:             id,
 		publisher:      publisher,
 		hostID:         hostID,
 		seats:          seats,
+		noMatchingBids: noMatchingBids,
 		connected:      map[string]bool{},
 		ready:          map[string]bool{},
 		disconnectedAt: map[string]time.Time{},
@@ -393,6 +396,9 @@ func (g *Game) placeBidLocked(playerID string, bid int) error {
 	if bid < 0 || bid > g.roundNumber {
 		return fmt.Errorf("bid must be between 0 and %d", g.roundNumber)
 	}
+	if forbidden, ok := g.forbiddenBidLocked(); ok && bid == forbidden {
+		return fmt.Errorf("the last bid cannot make the total %d - bid anything but %d", g.roundNumber, forbidden)
+	}
 
 	standing := g.standings[playerID]
 	standing.Bid = &bid
@@ -405,6 +411,19 @@ func (g *Game) placeBidLocked(playerID string, bid int) error {
 		g.emitAllLocked()
 	}
 	return nil
+}
+
+func (g *Game) forbiddenBidLocked() (int, bool) {
+	if !g.noMatchingBids || g.phase != PhaseBidding || g.turnPointer != len(g.turnOrder)-1 {
+		return 0, false
+	}
+	others := 0
+	for _, id := range g.turnOrder[:g.turnPointer] {
+		if bid := g.standings[id].Bid; bid != nil {
+			others += *bid
+		}
+	}
+	return domain.ForbiddenLastBid(g.roundNumber, others)
 }
 
 func (g *Game) PlayCard(playerID string, cardID string) error {
@@ -636,6 +655,11 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		standings[id] = standing
 	}
 
+	var forbiddenBid *int
+	if forbidden, ok := g.forbiddenBidLocked(); ok {
+		forbiddenBid = &forbidden
+	}
+
 	hand := g.hands[selfPlayerID]
 	legalCards := domain.LegalCardsToPlay(hand, g.currentTrick.LeadSuit)
 	legalCardIDs := make([]string, len(legalCards))
@@ -705,6 +729,8 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		WinningCardID:     winningCardID,
 		LastTrickWinnerID: g.lastTrickWinnerID,
 		Unseen:            unseen,
+		NoMatchingBids:    g.noMatchingBids,
+		ForbiddenBid:      forbiddenBid,
 	}
 }
 
@@ -756,7 +782,11 @@ func (g *Game) playBotTurnLocked(bot domain.Player) {
 	case PhaseChoosingTrump:
 		_ = g.chooseTrumpLocked(bot.ID, domain.BotTrump(hand))
 	case PhaseBidding:
-		_ = g.placeBidLocked(bot.ID, domain.BotBid(hand, g.trumpSuit))
+		bid := domain.BotBid(hand, g.trumpSuit)
+		if forbidden, ok := g.forbiddenBidLocked(); ok {
+			bid = domain.AvoidBid(bid, forbidden, g.roundNumber)
+		}
+		_ = g.placeBidLocked(bot.ID, bid)
 	case PhasePlaying:
 		standing := g.standings[bot.ID]
 		wantsTricks := standing.Bid != nil && standing.TricksWon < *standing.Bid

@@ -52,4 +52,6 @@ type View struct {
 	WinningCardID     *string
 	LastTrickWinnerID *string
 	Unseen            domain.UnseenSpecials
+	NoMatchingBids    bool
+	ForbiddenBid      *int
 }

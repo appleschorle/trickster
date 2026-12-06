@@ -303,7 +303,7 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 
 	gameID := application.NewTableCode()
 	enter := func(gameID, playerID, playerName string) error {
-		return s.hub.Create(gameID, playerID, playerName, msg.Seats)
+		return s.hub.Create(gameID, playerID, playerName, msg.Seats, msg.NoMatchingBids)
 	}
 	if !create {
 		code, err := application.NormalizeTableCode(msg.GameID)

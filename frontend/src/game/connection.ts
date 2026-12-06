@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { GameState, Suit } from './types'
 
 type Command =
-  | { type: 'createTable'; playerName: string; seats: number }
+  | { type: 'createTable'; playerName: string; seats: number; noMatchingBids: boolean }
   | { type: 'joinTable'; gameId: string; playerName: string }
   | { type: 'leaveTable' }
   | { type: 'cancelGame' }
@@ -133,7 +133,7 @@ export async function connect(): Promise<void> {
 }
 
 export type TableRequest =
-  | { mode: 'create'; playerName: string; seats: number }
+  | { mode: 'create'; playerName: string; seats: number; noMatchingBids: boolean }
   | { mode: 'join'; playerName: string; tableCode: string }
 
 export function enterTable(request: TableRequest): Promise<void> {
@@ -146,7 +146,12 @@ export function enterTable(request: TableRequest): Promise<void> {
     pending = { resolve, reject }
     send(
       request.mode === 'create'
-        ? { type: 'createTable', playerName: request.playerName, seats: request.seats }
+        ? {
+            type: 'createTable',
+            playerName: request.playerName,
+            seats: request.seats,
+            noMatchingBids: request.noMatchingBids,
+          }
         : { type: 'joinTable', gameId: request.tableCode, playerName: request.playerName },
     )
   })

@@ -57,6 +57,7 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
             <h1 className="section-title">Players</h1>
             <span className="muted">
               {count} of {state.maxPlayers} joined · {readyCount} ready
+              {state.noMatchingBids && " · Bids can't match tricks"}
             </span>
           </div>
           {error && <p className="error-text">{error}</p>}

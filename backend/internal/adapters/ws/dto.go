@@ -60,5 +60,7 @@ func toStateDTO(view application.View) stateDTO {
 		CurrentTrick:      currentTrick,
 		LastTrickWinnerID: view.LastTrickWinnerID,
 		Unseen:            unseenDTO{Aces: view.Unseen.Aces, Jokers: view.Unseen.Jokers},
+		NoMatchingBids:    view.NoMatchingBids,
+		ForbiddenBid:      view.ForbiddenBid,
 	}
 }
