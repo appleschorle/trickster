@@ -23,6 +23,7 @@
   --diamonds: #1d4ed8;
   --hearts: #dc2626;
   --spades: #111827;
+  --spades-icon: var(--spades);
 
   --win-bg: #fdf3d7;
   --win-border: #ebcb6b;
@@ -85,6 +86,7 @@
   --ok-bg: #17301f;
   --ok-ink: #8fd9a8;
   --ok-border: #2f6b44;
+  --spades-icon: #e5e7eb;
 
   color-scheme: dark;
 }

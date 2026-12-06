@@ -6,7 +6,7 @@ const CROWN_PATH = 'M3 18h18l-2-10-5 4-2-7-2 7-5-4z'
 export function SuitIcon({ suit, size = 20 }: { suit: Suit; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={SUIT_PATHS[suit]} fill={`var(--${suit.toLowerCase()})`} />
+      <path d={SUIT_PATHS[suit]} fill={`var(--${suit.toLowerCase()}-icon, var(--${suit.toLowerCase()}))`} />
     </svg>
   )
 }
