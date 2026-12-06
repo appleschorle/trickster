@@ -77,14 +77,16 @@ Sessions and games live in memory only, so a server restart drops them.
 
 ## Deployment and abuse limits
 
-The server listens on loopback only and expects a reverse proxy on the same
-machine (e.g. Caddy or nginx) to terminate HTTPS, serve the frontend, and
-forward `/api` to it. It trusts that proxy's headers:
+The server listens on loopback only and serves both `/api` and the embedded
+frontend (`internal/adapters/web`, built by `../build.sh`). In production
+`cloudflared` forwards traffic to it (see `../DEPLOYMENT.md`). It trusts these
+headers, but only on connections from loopback:
 
-- `X-Forwarded-For` (last entry) is used as the client IP for limits.
+- `CF-Connecting-IP` is used as the client IP for limits; without it, the
+  last `X-Forwarded-For` entry (the Vite dev proxy).
 - `X-Forwarded-Proto: https` marks the session cookie `Secure`.
 
-Never expose the backend port directly, or clients could forge both.
+Never expose the server port directly, or clients could forge both.
 
 Limits (in `internal/adapters/ws/limits.go` and `internal/application`):
 

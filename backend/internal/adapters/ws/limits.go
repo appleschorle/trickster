@@ -112,8 +112,9 @@ func (c *connectionLimiter) release(key string) {
 	}
 }
 
-// Trusts X-Forwarded-For only from loopback, i.e. from the reverse proxy on
-// this machine; its last entry is the one that proxy appended.
+// Trusts forwarding headers only from loopback: cloudflared in production
+// (CF-Connecting-IP is set by Cloudflare's edge) or the Vite dev proxy
+// (X-Forwarded-For, whose last entry is the one that proxy appended).
 func clientIP(r *http.Request) string {
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
@@ -123,6 +124,9 @@ func clientIP(r *http.Request) string {
 		return host
 	}
 
+	if cf := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); net.ParseIP(cf) != nil {
+		return cf
+	}
 	forwarded := strings.Join(r.Header.Values("X-Forwarded-For"), ",")
 	if forwarded == "" {
 		return host

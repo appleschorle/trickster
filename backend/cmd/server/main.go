@@ -13,7 +13,7 @@ import (
 )
 
 func main() {
-	// Loopback only: the server trusts the reverse proxy's X-Forwarded-* headers.
+	// Loopback only: the server trusts forwarding headers from loopback (cloudflared).
 	addr := os.Getenv("ADDR")
 	if addr == "" {
 		addr = "127.0.0.1:8080"
