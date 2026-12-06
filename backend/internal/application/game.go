@@ -202,14 +202,27 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	return at, g.phase == PhaseLobby
 }
 
-func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (empty bool) {
+func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	if g.closed || g.phase != PhaseLobby || g.connected[playerID] || !g.disconnectedAt[playerID].Equal(at) {
-		return false
+		return false, false
 	}
-	return g.removeLocked(playerID)
+	return true, g.removeLocked(playerID)
+}
+
+func (g *Game) HumanIDs() []string {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	var ids []string
+	for _, player := range g.players {
+		if !player.Bot {
+			ids = append(ids, player.ID)
+		}
+	}
+	return ids
 }
 
 func (g *Game) Abandoned(idleFor time.Duration) bool {

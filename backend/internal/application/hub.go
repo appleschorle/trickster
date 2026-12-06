@@ -25,11 +25,12 @@ type Hub struct {
 	mu        sync.Mutex
 	games     map[string]*Game
 	publisher Publisher
+	seats     SeatReleaser
 	usage     *slog.Logger
 }
 
-func NewHub(publisher Publisher) *Hub {
-	return &Hub{games: map[string]*Game{}, publisher: publisher, usage: discardLogger()}
+func NewHub(publisher Publisher, seats SeatReleaser) *Hub {
+	return &Hub{games: map[string]*Game{}, publisher: publisher, seats: seats, usage: discardLogger()}
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
@@ -121,11 +122,19 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 	if inLobby {
 		time.AfterFunc(lobbyGrace, func() {
 			h.mu.Lock()
-			defer h.mu.Unlock()
-			if h.games[gameID] == game && game.RemoveIfStillDisconnected(playerID, at) {
-				game.Close()
-				logTableClosed(game, "lobby_timeout")
-				delete(h.games, gameID)
+			removed := false
+			if h.games[gameID] == game {
+				var empty bool
+				removed, empty = game.RemoveIfStillDisconnected(playerID, at)
+				if empty {
+					game.Close()
+					logTableClosed(game, "lobby_timeout")
+					delete(h.games, gameID)
+				}
+			}
+			h.mu.Unlock()
+			if removed {
+				h.seats.ReleaseSeats([]string{playerID})
 			}
 		})
 	}
@@ -135,11 +144,16 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
 	time.AfterFunc(abandonedAfter, func() {
 		h.mu.Lock()
-		defer h.mu.Unlock()
+		var released []string
 		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {
+			released = game.HumanIDs()
 			game.Close()
 			logTableClosed(game, "abandoned")
 			delete(h.games, gameID)
+		}
+		h.mu.Unlock()
+		if len(released) > 0 {
+			h.seats.ReleaseSeats(released)
 		}
 	})
 }

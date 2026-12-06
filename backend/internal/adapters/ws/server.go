@@ -54,7 +54,7 @@ func NewServer(usage *slog.Logger) *Server {
 		sessions:        map[string]*session{},
 		seats:           map[string]*session{},
 	}
-	s.hub = application.NewHub(s)
+	s.hub = application.NewHub(s, s)
 	s.hub.SetUsageLogger(usage)
 	return s
 }
@@ -196,6 +196,12 @@ func (s *Server) releaseSeat(sess *session, playerID string) {
 	}
 	if sess.conn == nil && sess.playerID == "" {
 		delete(s.sessions, sess.id)
+	}
+}
+
+func (s *Server) ReleaseSeats(playerIDs []string) {
+	for _, playerID := range playerIDs {
+		s.unseat(playerID, "")
 	}
 }
 

@@ -18,6 +18,8 @@ func (p *recordingPublisher) PublishState(playerID string, view View) {
 	p.views[playerID] = view
 }
 
+func (p *recordingPublisher) ReleaseSeats([]string) {}
+
 func (p *recordingPublisher) last(playerID string) View {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -27,7 +29,7 @@ func (p *recordingPublisher) last(playerID string) View {
 func newTestHub(t *testing.T) (*Hub, *recordingPublisher) {
 	t.Helper()
 	publisher := &recordingPublisher{views: map[string]View{}}
-	return NewHub(publisher), publisher
+	return NewHub(publisher, publisher), publisher
 }
 
 func TestCreateRejectsBadTableSize(t *testing.T) {
