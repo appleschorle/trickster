@@ -53,9 +53,13 @@ export function Scoreboard({ state }: { state: GameState }) {
           {players.map((player) => {
             const standing = state.standings[player.id]
             const isSelf = player.id === state.selfPlayerId
+            const isTurn = !finished && player.id === state.turnPlayerId
             const tag = tagFor(state, player.id, !player.connected && !player.bot)
+            const classes = [isSelf && 'is-self', isTurn && (isSelf ? 'is-turn' : 'is-other-turn')]
+              .filter(Boolean)
+              .join(' ')
             return (
-              <tr key={player.id} className={isSelf ? 'is-self' : undefined}>
+              <tr key={player.id} className={classes || undefined} aria-current={isTurn ? 'true' : undefined}>
                 <th scope="row">
                   {nameFor(state, player.id)}
                   {tag && <span className="row-tag">{tag}</span>}
