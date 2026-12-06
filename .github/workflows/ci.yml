@@ -99,6 +99,7 @@ jobs:
       - name: Build single binary
         env:
           GOARCH: ${{ vars.DEPLOY_GOARCH || 'amd64' }}
+          VERSION: ${{ github.ref_name }}
         run: ./build.sh
       - name: Configure SSH
         env:

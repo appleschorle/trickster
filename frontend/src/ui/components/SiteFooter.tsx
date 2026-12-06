@@ -1,6 +1,8 @@
 import { SOURCE_URL, SOURCE_URL_SET } from '../legal'
 import type { Overlay } from '../overlay'
 
+const VERSION = import.meta.env.VITE_VERSION || 'dev'
+
 export function SiteFooter({ onOpen }: { onOpen: (overlay: Overlay) => void }) {
   const link = (overlay: Overlay, label: string) => (
     <a
@@ -27,6 +29,10 @@ export function SiteFooter({ onOpen }: { onOpen: (overlay: Overlay) => void }) {
           </a>
         </>
       )}
+      <span aria-hidden="true">·</span>
+      <span className="app-version" title="Version running on this server">
+        {VERSION}
+      </span>
     </footer>
   )
 }
