@@ -1,7 +1,9 @@
 package main
 
 import (
+	"io"
 	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -16,8 +18,14 @@ func main() {
 		addr = "127.0.0.1:8080"
 	}
 
+	usageOut, err := usageWriter(os.Getenv("TRICKSTER_USAGE_LOG"))
+	if err != nil {
+		log.Fatalf("usage log: %v", err)
+	}
+	usage := slog.New(slog.NewJSONHandler(usageOut, nil)).With("log", "usage")
+
 	mux := http.NewServeMux()
-	ws.NewServer().Register(mux)
+	ws.NewServer(usage).Register(mux)
 
 	server := &http.Server{
 		Addr:              addr,
@@ -31,4 +39,14 @@ func main() {
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func usageWriter(path string) (io.Writer, error) {
+	switch path {
+	case "":
+		return os.Stderr, nil
+	case "off":
+		return io.Discard, nil
+	}
+	return os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o640)
 }

@@ -3,6 +3,7 @@ package application
 import (
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -24,10 +25,11 @@ type Hub struct {
 	mu        sync.Mutex
 	games     map[string]*Game
 	publisher Publisher
+	usage     *slog.Logger
 }
 
 func NewHub(publisher Publisher) *Hub {
-	return &Hub{games: map[string]*Game{}, publisher: publisher}
+	return &Hub{games: map[string]*Game{}, publisher: publisher, usage: discardLogger()}
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
@@ -50,11 +52,12 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 	if len(h.games) >= maxTables {
 		return errors.New("the server is full - try again later")
 	}
-	game := NewGame(gameID, playerID, seats, noMatchingBids, h.publisher)
+	game := NewGame(gameID, playerID, seats, noMatchingBids, newUsageTracker(h.publisher, h.usage, gameID))
 	if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
 	h.games[gameID] = game
+	h.usage.Info("table_created", "table", AnonymousID(gameID), "seats", seats, "no_matching_bids", noMatchingBids)
 	return nil
 }
 
@@ -74,6 +77,7 @@ func (h *Hub) Leave(gameID, playerID string) {
 	game, ok := h.games[gameID]
 	if ok && game.Leave(playerID) {
 		game.Close()
+		logTableClosed(game, "empty")
 		delete(h.games, gameID)
 	}
 	h.mu.Unlock()
@@ -96,6 +100,7 @@ func (h *Hub) Cancel(gameID, playerID string) ([]string, error) {
 		return nil, err
 	}
 	delete(h.games, gameID)
+	logTableClosed(game, "cancelled")
 	return players, nil
 }
 
@@ -119,6 +124,7 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 			defer h.mu.Unlock()
 			if h.games[gameID] == game && game.RemoveIfStillDisconnected(playerID, at) {
 				game.Close()
+				logTableClosed(game, "lobby_timeout")
 				delete(h.games, gameID)
 			}
 		})
@@ -132,6 +138,7 @@ func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
 		defer h.mu.Unlock()
 		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {
 			game.Close()
+			logTableClosed(game, "abandoned")
 			delete(h.games, gameID)
 		}
 	})

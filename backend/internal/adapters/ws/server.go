@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 	"sync"
@@ -31,6 +32,7 @@ type session struct {
 // Lock order: Hub -> Game -> Server.mu. Never call into the Hub while holding mu.
 type Server struct {
 	hub      *application.Hub
+	usage    *slog.Logger
 	upgrader websocket.Upgrader
 
 	sessionLimit    *rateLimiter
@@ -42,8 +44,9 @@ type Server struct {
 	seats    map[string]*session
 }
 
-func NewServer() *Server {
+func NewServer(usage *slog.Logger) *Server {
 	s := &Server{
+		usage:           usage,
 		upgrader:        websocket.Upgrader{HandshakeTimeout: 10 * time.Second},
 		sessionLimit:    newRateLimiter(sessionsPerSecond, sessionsBurst),
 		tableLimit:      newRateLimiter(tablesPerSecond, tablesBurst),
@@ -52,6 +55,7 @@ func NewServer() *Server {
 		seats:           map[string]*session{},
 	}
 	s.hub = application.NewHub(s)
+	s.hub.SetUsageLogger(usage)
 	return s
 }
 
@@ -81,9 +85,11 @@ func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return
 		}
+		id := newID()
+		s.usage.Info("session_created", "session", application.AnonymousID(id))
 		http.SetCookie(w, &http.Cookie{
 			Name:     sessionCookie,
-			Value:    newID(),
+			Value:    id,
 			Path:     "/",
 			MaxAge:   sessionMaxAge,
 			HttpOnly: true,
@@ -111,6 +117,12 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		return
 	}
+
+	anonymous, opened := application.AnonymousID(id), time.Now()
+	s.usage.Info("connection_opened", "session", anonymous)
+	defer func() {
+		s.usage.Info("connection_closed", "session", anonymous, "duration_s", int(time.Since(opened).Seconds()))
+	}()
 
 	conn := newConnection(socket, ip)
 	go conn.writePump()
