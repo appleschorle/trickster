@@ -1,0 +1,153 @@
+package application
+
+import (
+	"sync"
+	"testing"
+
+	"trickster-backend/internal/domain"
+)
+
+type recordingPublisher struct {
+	mu    sync.Mutex
+	views map[string]View
+}
+
+func (p *recordingPublisher) PublishState(playerID string, view View) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.views[playerID] = view
+}
+
+func (p *recordingPublisher) last(playerID string) View {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.views[playerID]
+}
+
+func newTestHub(t *testing.T) (*Hub, *recordingPublisher) {
+	t.Helper()
+	publisher := &recordingPublisher{views: map[string]View{}}
+	return NewHub(publisher), publisher
+}
+
+func TestCreateRejectsBadTableSize(t *testing.T) {
+	hub, _ := newTestHub(t)
+	for _, seats := range []int{domain.MinPlayers - 1, domain.MaxPlayers + 1} {
+		if err := hub.Create("T", "host", "Host", seats); err == nil {
+			t.Errorf("seats %d: expected an error", seats)
+		}
+	}
+}
+
+func TestTableSizeLimitsJoinsAndBots(t *testing.T) {
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 3); err != nil {
+		t.Fatal(err)
+	}
+	if got := publisher.last("host").MaxPlayers; got != 3 {
+		t.Fatalf("MaxPlayers = %d, want 3", got)
+	}
+	if err := hub.Join("T", "p2", "Two"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Join("T", "p4", "Four"); err == nil {
+		t.Fatal("expected a full table to reject a join")
+	}
+	if err := hub.AddBot("T", "host"); err == nil {
+		t.Fatal("expected a full table to reject a bot")
+	}
+}
+
+func TestCreateDefaultsToLargestTable(t *testing.T) {
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 0); err != nil {
+		t.Fatal(err)
+	}
+	if got := publisher.last("host").MaxPlayers; got != domain.MaxPlayers {
+		t.Fatalf("MaxPlayers = %d, want %d", got, domain.MaxPlayers)
+	}
+}
+
+func TestStartWaitsForEveryoneReady(t *testing.T) {
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 4); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Join("T", "p2", "Two"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+
+	view := publisher.last("host")
+	if view.CanStart {
+		t.Fatal("CanStart should be false while a player is not ready")
+	}
+	for _, player := range view.Players {
+		wantReady := player.ID != "p2"
+		if player.Ready != wantReady {
+			t.Errorf("player %s ready = %v, want %v", player.Name, player.Ready, wantReady)
+		}
+	}
+	if err := hub.Start("T", "host"); err == nil {
+		t.Fatal("expected Start to fail before everyone is ready")
+	}
+
+	if err := hub.SetReady("T", "host", true); err == nil {
+		t.Fatal("expected the host to be unable to toggle ready")
+	}
+	if err := hub.SetReady("T", "p2", true); err != nil {
+		t.Fatal(err)
+	}
+	if !publisher.last("host").CanStart {
+		t.Fatal("CanStart should be true once everyone is ready")
+	}
+	if err := hub.SetReady("T", "p2", false); err != nil {
+		t.Fatal(err)
+	}
+	if publisher.last("host").CanStart {
+		t.Fatal("CanStart should be false after a player un-readies")
+	}
+	if err := hub.SetReady("T", "p2", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Start("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.SetReady("T", "p2", false); err == nil {
+		t.Fatal("expected ready changes to be rejected after the game starts")
+	}
+}
+
+func TestUnseenCountsOwnHandAndTrump(t *testing.T) {
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	if lobby := publisher.last("host").Unseen; lobby != (domain.UnseenSpecials{}) {
+		t.Fatalf("lobby Unseen = %+v, want zero", lobby)
+	}
+	if err := hub.Start("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+
+	view := publisher.last("host")
+	seen := append([]domain.Card{}, view.Hand...)
+	if view.TrumpCard != nil {
+		seen = append(seen, *view.TrumpCard)
+	}
+	if want := domain.CountUnseenSpecials(seen); view.Unseen != want {
+		t.Fatalf("Unseen = %+v, want %+v", view.Unseen, want)
+	}
+	hub.Cancel("T", "host")
+}

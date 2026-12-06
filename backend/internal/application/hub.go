@@ -1,0 +1,201 @@
+package application
+
+import (
+	"errors"
+	"fmt"
+	"sync"
+	"time"
+
+	"trickster-backend/internal/domain"
+)
+
+var (
+	errNoSuchTable = errors.New("no table with that code")
+	errNotSeated   = errors.New("not seated at that table")
+)
+
+const (
+	lobbyGrace     = 30 * time.Second
+	abandonedAfter = 10 * time.Minute
+	maxTables      = 500
+)
+
+type Hub struct {
+	mu        sync.Mutex
+	games     map[string]*Game
+	publisher Publisher
+}
+
+func NewHub(publisher Publisher) *Hub {
+	return &Hub{games: map[string]*Game{}, publisher: publisher}
+}
+
+func (h *Hub) Create(gameID, playerID, playerName string, seats int) error {
+	if err := validatePlayerName(playerName); err != nil {
+		return err
+	}
+	if seats == 0 {
+		seats = domain.MaxPlayers
+	}
+	if seats < domain.MinPlayers || seats > domain.MaxPlayers {
+		return fmt.Errorf("a table seats %d to %d players", domain.MinPlayers, domain.MaxPlayers)
+	}
+
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	if _, exists := h.games[gameID]; exists {
+		return errors.New("table code collision - please try again")
+	}
+	if len(h.games) >= maxTables {
+		return errors.New("the server is full - try again later")
+	}
+	game := NewGame(gameID, playerID, seats, h.publisher)
+	if err := game.Join(playerID, playerName); err != nil {
+		return err
+	}
+	h.games[gameID] = game
+	return nil
+}
+
+func (h *Hub) Join(gameID, playerID, playerName string) error {
+	if err := validatePlayerName(playerName); err != nil {
+		return err
+	}
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.Join(playerID, playerName)
+}
+
+func (h *Hub) Leave(gameID, playerID string) {
+	h.mu.Lock()
+	game, ok := h.games[gameID]
+	if ok && game.Leave(playerID) {
+		game.Close()
+		delete(h.games, gameID)
+	}
+	h.mu.Unlock()
+
+	if ok {
+		h.scheduleAbandonCheck(gameID, game)
+	}
+}
+
+func (h *Hub) Cancel(gameID, playerID string) ([]string, error) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	game, ok := h.games[gameID]
+	if !ok {
+		return nil, errNoSuchTable
+	}
+	players, err := game.Cancel(playerID)
+	if err != nil {
+		return nil, err
+	}
+	delete(h.games, gameID)
+	return players, nil
+}
+
+func (h *Hub) Reconnect(gameID, playerID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNotSeated
+	}
+	return game.Reconnect(playerID)
+}
+
+func (h *Hub) Disconnect(gameID, playerID string) {
+	game, ok := h.game(gameID)
+	if !ok {
+		return
+	}
+	at, inLobby := game.Disconnect(playerID)
+	if inLobby {
+		time.AfterFunc(lobbyGrace, func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			if h.games[gameID] == game && game.RemoveIfStillDisconnected(playerID, at) {
+				game.Close()
+				delete(h.games, gameID)
+			}
+		})
+	}
+	h.scheduleAbandonCheck(gameID, game)
+}
+
+func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
+	time.AfterFunc(abandonedAfter, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {
+			game.Close()
+			delete(h.games, gameID)
+		}
+	})
+}
+
+func (h *Hub) AddBot(gameID, playerID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.AddBot(playerID)
+}
+
+func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.RemoveBot(playerID, botID)
+}
+
+func (h *Hub) SetReady(gameID, playerID string, ready bool) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.SetReady(playerID, ready)
+}
+
+func (h *Hub) Start(gameID, playerID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.Start(playerID)
+}
+
+func (h *Hub) ChooseTrump(gameID, playerID string, suit domain.Suit) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.ChooseTrump(playerID, suit)
+}
+
+func (h *Hub) PlaceBid(gameID, playerID string, bid int) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.PlaceBid(playerID, bid)
+}
+
+func (h *Hub) PlayCard(gameID, playerID, cardID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.PlayCard(playerID, cardID)
+}
+
+func (h *Hub) game(gameID string) (*Game, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	game, ok := h.games[gameID]
+	return game, ok
+}

@@ -1,0 +1,12 @@
+package domain
+
+func CalculateRoundScore(bid, tricksWon int) int {
+	if bid == tricksWon {
+		return 20 + 10*bid
+	}
+	diff := bid - tricksWon
+	if diff < 0 {
+		diff = -diff
+	}
+	return -10 * diff
+}
