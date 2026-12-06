@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"trickster-backend/internal/adapters/web"
 	"trickster-backend/internal/adapters/ws"
 )
 
@@ -26,16 +27,17 @@ func main() {
 
 	mux := http.NewServeMux()
 	ws.NewServer(usage).Register(mux)
+	mux.Handle("/", web.Handler())
 
 	server := &http.Server{
 		Addr:              addr,
-		Handler:           mux,
+		Handler:           web.WithSecurityHeaders(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       60 * time.Second,
 		MaxHeaderBytes:    16 << 10,
 	}
 
-	log.Printf("trickster backend listening on %s", addr)
+	log.Printf("trickster listening on %s", addr)
 	if err := server.ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}

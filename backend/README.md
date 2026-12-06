@@ -1,7 +1,7 @@
 # Trickster Backend
 
 Authoritative game server for the Wizard-style trick-taking game in
-`trickster-frontend`. Go, hexagonal/ports-and-adapters architecture, one
+`../frontend`. Go, hexagonal/ports-and-adapters architecture, one
 external dependency (`gorilla/websocket`).
 
 ## Architecture
@@ -10,7 +10,7 @@ external dependency (`gorilla/websocket`).
 internal/
   domain/        Pure game rules - cards, dealing, trump, trick resolution,
                   scoring. No I/O, no framework imports. A direct port of
-                  trickster-frontend's src/domain layer.
+                  the frontend's src/domain layer.
 
   application/    Use-case layer.
                     Game   - the state machine for one table: enforces turn

@@ -1,3 +1,6 @@
 /server
+/trickster-server
 *.log
 .DS_Store
+/internal/adapters/web/dist/*
+!/internal/adapters/web/dist/.gitkeep
