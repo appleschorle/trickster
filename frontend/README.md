@@ -1,0 +1,50 @@
+# Trickster
+
+Frontend for a Wizard-style trick-taking card game. Vite + React + TypeScript.
+
+The backend is the single source of truth. The frontend sends player commands
+(`createTable`, `joinTable`, `leaveTable`, `setReady`, `startGame`, `placeBid`,
+`playCard`, `chooseTrump`) over a WebSocket and renders whatever game state the backend
+sends back. It holds no game rules: legal cards, turn order, trump, and scoring
+are all decided server-side. Which page shows (lobby, waiting room, game) is
+decided by that state too, so there is no client-side routing.
+
+## Tables and invites
+
+Creating a table gets a random code from the server (e.g. `K7QX-92HM`). The waiting
+room shows it with buttons to copy the code or an invite link (`/?table=K7QX-92HM`),
+which opens the lobby with the code filled in. Copying needs HTTPS or localhost;
+elsewhere the code and link are shown as selectable text.
+
+## Connection and reconnects
+
+On load the app calls `POST /api/session` (which sets an HttpOnly session
+cookie) and opens `/api/ws`. If this browser already holds a seat, the backend
+immediately sends that table's state, so a refresh or a dropped network puts
+the player straight back at their table. A lost connection is retried with
+backoff (0.5s up to 10s) while the last state stays on screen with controls
+disabled. Opening the game in a second tab takes the session over; the first
+tab stops retrying and offers to take it back.
+
+## Layout
+
+```
+src/
+  game/
+    types.ts        Wire types for the game state the backend sends.
+    connection.ts   WebSocket connection, command senders, and the useGame() hook.
+  ui/               React pages and components that render the current state.
+```
+
+The frontend only talks to `/api/*` on its own host. In dev, Vite proxies `/api` (including
+the WebSocket upgrade) to the backend on `127.0.0.1:8080`. Wherever the built app is hosted,
+that host must likewise forward `/api` to the backend. Because the browser only ever talks
+to one origin, there is no cross-origin setup to manage.
+
+## Commands
+
+```
+npm run dev       # start the dev server (needs the backend running)
+npm run build     # typecheck + production build
+npm run lint
+```
