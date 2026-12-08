@@ -38,6 +38,7 @@ func (h *Hub) SetUsageLogger(logger *slog.Logger) {
 type usageTracker struct {
 	next  Publisher
 	log   *slog.Logger
+	clock Clock
 	table string
 
 	mu        sync.Mutex
@@ -47,8 +48,8 @@ type usageTracker struct {
 	startedAt time.Time
 }
 
-func newUsageTracker(next Publisher, log *slog.Logger, gameID string) *usageTracker {
-	return &usageTracker{next: next, log: log, table: AnonymousID(gameID), phase: PhaseLobby}
+func newUsageTracker(next Publisher, log *slog.Logger, gameID string, clock Clock) *usageTracker {
+	return &usageTracker{next: next, log: log, clock: clock, table: AnonymousID(gameID), phase: PhaseLobby}
 }
 
 func (t *usageTracker) PublishState(playerID string, view View) {
@@ -73,12 +74,12 @@ func (t *usageTracker) observe(view View) {
 				t.humans++
 			}
 		}
-		t.startedAt = time.Now()
+		t.startedAt = t.clock.Now()
 		t.log.Info("game_started", "table", t.table, "humans", t.humans, "bots", t.bots, "rounds", view.TotalRounds)
 	}
 	if view.Phase == PhaseFinished {
 		t.log.Info("game_finished", "table", t.table, "humans", t.humans, "bots", t.bots,
-			"rounds", view.RoundNumber, "duration_s", int(time.Since(t.startedAt).Seconds()))
+			"rounds", view.RoundNumber, "duration_s", int(t.clock.Now().Sub(t.startedAt).Seconds()))
 	}
 }
 
