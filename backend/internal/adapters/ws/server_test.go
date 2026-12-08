@@ -4,10 +4,12 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+
+	"trickster-backend/internal/adapters/clock"
 )
 
 func TestReleaseSeatsForgetsDisconnectedSessions(t *testing.T) {
-	s := NewServer(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s := NewServer(slog.New(slog.NewTextHandler(io.Discard, nil)), clock.Real{})
 	gone := &session{id: "gone", gameID: "T", playerID: "p1"}
 	s.sessions["gone"] = gone
 	s.seats["p1"] = gone

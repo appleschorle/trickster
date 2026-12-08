@@ -44,7 +44,7 @@ type Server struct {
 	seats    map[string]*session
 }
 
-func NewServer(usage *slog.Logger) *Server {
+func NewServer(usage *slog.Logger, clock application.Clock) *Server {
 	s := &Server{
 		usage:           usage,
 		upgrader:        websocket.Upgrader{HandshakeTimeout: 10 * time.Second},
@@ -54,7 +54,7 @@ func NewServer(usage *slog.Logger) *Server {
 		sessions:        map[string]*session{},
 		seats:           map[string]*session{},
 	}
-	s.hub = application.NewHub(s, s)
+	s.hub = application.NewHub(s, s, clock)
 	s.hub.SetUsageLogger(usage)
 	return s
 }
