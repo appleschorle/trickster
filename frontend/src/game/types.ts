@@ -35,11 +35,18 @@ export type GamePhase =
   | 'round-scored'
   | 'finished'
 
+export interface RoundResult {
+  bid: number
+  tricksWon: number
+  points: number
+}
+
 export interface PlayerStanding {
   playerId: string
   score: number
   bid: number | null
   tricksWon: number
+  rounds: RoundResult[]
 }
 
 export interface GameState {

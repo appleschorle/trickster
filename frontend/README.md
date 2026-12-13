@@ -47,4 +47,12 @@ to one origin, there is no cross-origin setup to manage.
 npm run dev       # start the dev server (needs the backend running)
 npm run build     # typecheck + production build
 npm run lint
+npm run ladle     # browse components on their own with made-up state (*.stories.tsx)
 ```
+
+Stories render components with fixed, made-up game states and need no backend.
+Write the stories' plain components without Ladle's `Story` type: importing it
+pulls Ladle's own source typings into `tsc -b`, and they fail to type-check.
+Ladle runs on its own Vite 6 and uses `.ladle/vite.config.mjs`, not the app's
+`vite.config.ts`: loading the app's Vite 8 React plugin leaves Ladle's dev
+server answering 404 for every script and showing a blank page.

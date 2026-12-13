@@ -105,3 +105,34 @@ func actForHost(t *testing.T, hub *Hub, view View) bool {
 	}
 	return true
 }
+
+func TestFinishedGameKeepsEveryRoundResult(t *testing.T) {
+	hub, publisher, clock := newTestHubWithClock(t)
+	startWithBots(t, hub)
+
+	for step := 0; publisher.last("host").Phase != PhaseFinished; step++ {
+		if step > 10000 {
+			t.Fatalf("game never finished, stuck in %s", publisher.last("host").Phase)
+		}
+		if !actForHost(t, hub, publisher.last("host")) {
+			clock.Advance(time.Second)
+		}
+	}
+
+	view := publisher.last("host")
+	for id, standing := range view.Standings {
+		if len(standing.Rounds) != view.TotalRounds {
+			t.Fatalf("%s has %d round results, want %d", id, len(standing.Rounds), view.TotalRounds)
+		}
+		total := 0
+		for i, round := range standing.Rounds {
+			if want := domain.CalculateRoundScore(round.Bid, round.TricksWon); round.Points != want {
+				t.Fatalf("%s round %d: %d points, want %d", id, i+1, round.Points, want)
+			}
+			total += round.Points
+		}
+		if total != standing.Score {
+			t.Fatalf("%s rounds add up to %d, score is %d", id, total, standing.Score)
+		}
+	}
+}
