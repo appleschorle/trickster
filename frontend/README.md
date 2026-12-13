@@ -47,4 +47,9 @@ to one origin, there is no cross-origin setup to manage.
 npm run dev       # start the dev server (needs the backend running)
 npm run build     # typecheck + production build
 npm run lint
+npm run ladle     # browse components on their own with made-up state (*.stories.tsx)
 ```
+
+Stories render components with fixed, made-up game states and need no backend.
+Write the stories' plain components without Ladle's `Story` type: importing it
+pulls Ladle's own source typings into `tsc -b`, and they fail to type-check.
