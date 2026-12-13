@@ -3,8 +3,8 @@ import { nameFor, roundStats } from '../roundStats'
 
 function tagFor(state: GameState, playerId: string, offline: boolean): string {
   const tags: string[] = []
-  if (playerId === state.turnPlayerId && state.phase !== 'finished') tags.push(playerId === state.selfPlayerId ? 'your turn' : 'to play')
-  if (playerId === state.dealerPlayerId && state.phase !== 'finished') tags.push('dealer')
+  if (playerId === state.turnPlayerId) tags.push(playerId === state.selfPlayerId ? 'your turn' : 'to play')
+  if (playerId === state.dealerPlayerId) tags.push('dealer')
   if (offline) tags.push('offline')
   return tags.join(' · ')
 }
@@ -29,15 +29,11 @@ function BidBalance({ state }: { state: GameState }) {
 }
 
 export function Scoreboard({ state }: { state: GameState }) {
-  const finished = state.phase === 'finished'
-  const players = finished
-    ? [...state.players].sort((a, b) => state.standings[b.id].score - state.standings[a.id].score)
-    : state.players
   const { allBid } = roundStats(state)
 
   return (
     <div className="surface aside-card">
-      <h2 className="card-title">{finished ? 'Final scores' : 'Score sheet'}</h2>
+      <h2 className="card-title">Score sheet</h2>
       <table className="score-sheet">
         <thead>
           <tr>
@@ -50,10 +46,10 @@ export function Scoreboard({ state }: { state: GameState }) {
           </tr>
         </thead>
         <tbody>
-          {players.map((player) => {
+          {state.players.map((player) => {
             const standing = state.standings[player.id]
             const isSelf = player.id === state.selfPlayerId
-            const isTurn = !finished && player.id === state.turnPlayerId
+            const isTurn = player.id === state.turnPlayerId
             const tag = tagFor(state, player.id, !player.connected && !player.bot)
             const classes = [isSelf && 'is-self', isTurn && (isSelf ? 'is-turn' : 'is-other-turn')]
               .filter(Boolean)
@@ -72,7 +68,7 @@ export function Scoreboard({ state }: { state: GameState }) {
           })}
         </tbody>
       </table>
-      {!finished && allBid && state.phase !== 'round-scored' && <BidBalance state={state} />}
+      {allBid && state.phase !== 'round-scored' && <BidBalance state={state} />}
     </div>
   )
 }

@@ -3,6 +3,7 @@ package application
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -618,7 +619,9 @@ func (g *Game) finishRoundLocked() {
 		if standing.Bid != nil {
 			bid = *standing.Bid
 		}
-		standing.Score += domain.CalculateRoundScore(bid, standing.TricksWon)
+		points := domain.CalculateRoundScore(bid, standing.TricksWon)
+		standing.Score += points
+		standing.Rounds = append(standing.Rounds, RoundResult{Bid: bid, TricksWon: standing.TricksWon, Points: points})
 		g.standings[player.ID] = standing
 	}
 
@@ -667,6 +670,7 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 
 	standings := make(map[string]PlayerStanding, len(g.standings))
 	for id, standing := range g.standings {
+		standing.Rounds = slices.Clone(standing.Rounds)
 		standings[id] = standing
 	}
 
