@@ -64,11 +64,18 @@ type unseenDTO struct {
 	Jokers int `json:"jokers"`
 }
 
+type roundResultDTO struct {
+	Bid       int `json:"bid"`
+	TricksWon int `json:"tricksWon"`
+	Points    int `json:"points"`
+}
+
 type standingDTO struct {
-	PlayerID  string `json:"playerId"`
-	Score     int    `json:"score"`
-	Bid       *int   `json:"bid"`
-	TricksWon int    `json:"tricksWon"`
+	PlayerID  string           `json:"playerId"`
+	Score     int              `json:"score"`
+	Bid       *int             `json:"bid"`
+	TricksWon int              `json:"tricksWon"`
+	Rounds    []roundResultDTO `json:"rounds"`
 }
 
 type stateDTO struct {
