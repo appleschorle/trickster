@@ -21,8 +21,8 @@ export function Hand({ state, onPlayCard }: { state: GameState; onPlayCard: (car
   const isMyTurnToPlay = state.phase === 'playing' && state.turnPlayerId === state.selfPlayerId
   const canSelect = state.phase === 'playing' || state.phase === 'trick-complete'
   const legal = new Set(state.legalCardIds)
-  const isBlocked = (cardId: string) => !canSelect || (isMyTurnToPlay && !legal.has(cardId))
-  const selected = state.hand.find((card) => card.id === picked && !isBlocked(card.id))
+  const isBlocked = (cardId: string) => isMyTurnToPlay && !legal.has(cardId)
+  const selected = canSelect ? state.hand.find((card) => card.id === picked && !isBlocked(card.id)) : undefined
   const allLegal = state.hand.every((card) => legal.has(card.id))
   const cards = sortHand(state.hand, state.trumpSuit)
 
@@ -52,9 +52,9 @@ export function Hand({ state, onPlayCard }: { state: GameState; onPlayCard: (car
               type="button"
               className={`hand-card${isSelected ? ' is-selected' : ''}${blocked ? ' is-blocked' : ''}`}
               aria-label={label}
-              aria-pressed={blocked ? undefined : isSelected}
+              aria-pressed={!canSelect || blocked ? undefined : isSelected}
               title={label}
-              disabled={blocked}
+              disabled={!canSelect || blocked}
               onClick={() => setPicked(isSelected ? null : card.id)}
             >
               <CardFace card={card} size="md" />
