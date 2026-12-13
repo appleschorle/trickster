@@ -68,7 +68,7 @@ function Screen({ state }: { state: GameState }) {
 export const FourPlayers = () => <Screen state={finishedGame(['Eugene', 'Ada', 'Brook', 'Cy'], playedRounds)} />
 
 export const TieForFirst = () => (
-  <Screen state={finishedGame(['Eugene', 'Ada', 'Brook'], (seat, total) => playedRounds(seat === 2 ? 5 : 1, total))} />
+  <Screen state={finishedGame(['Eugene', 'Ada', 'Brook'], (seat, total) => playedRounds(seat === 2 ? 1 : 5, total))} />
 )
 
 export const SixPlayersLongNames = () => (
