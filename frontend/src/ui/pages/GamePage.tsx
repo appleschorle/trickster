@@ -1,4 +1,5 @@
 import { BiddingPanel } from '../components/BiddingPanel'
+import { GameOver } from '../components/GameOver'
 import { Hand } from '../components/Hand'
 import { Scoreboard } from '../components/Scoreboard'
 import { TrickArea } from '../components/TrickArea'
@@ -6,9 +7,8 @@ import { TrumpChooser } from '../components/TrumpChooser'
 import { WaitingRoom } from '../components/WaitingRoom'
 import { YourRound } from '../components/YourRound'
 import { Brand, TopBar } from '../components/TopBar'
-import { cancelGame, chooseTrump, leaveTable, placeBid, playCard, useGame } from '../../game/connection'
+import { cancelGame, chooseTrump, placeBid, playCard, useGame } from '../../game/connection'
 import type { GameState } from '../../game/types'
-import { nameFor } from '../roundStats'
 
 function RoundCounter({ state }: { state: GameState }) {
   if (state.phase === 'finished') return <span className="round-label">Game over</span>
@@ -21,28 +21,6 @@ function RoundCounter({ state }: { state: GameState }) {
         {state.roundNumber} {state.roundNumber === 1 ? 'card' : 'cards'} each this round
       </span>
     </div>
-  )
-}
-
-function GameOver({ state }: { state: GameState }) {
-  const best = Math.max(...Object.values(state.standings).map((standing) => standing.score))
-  const winners = state.players.filter((player) => state.standings[player.id].score === best)
-  const names = winners.map((player) => nameFor(state, player.id))
-  const headline =
-    names.length > 1 ? `${names.join(' & ')} tie for the win` : names[0] === 'You' ? 'You win!' : `${names[0]} wins`
-
-  return (
-    <section className="surface table-area">
-      <div className="table-center">
-        <h1 className="game-over-title">{headline}</h1>
-        <p className="muted">
-          {best} points after {state.totalRounds} rounds
-        </p>
-        <button type="button" className="primary-button" onClick={leaveTable}>
-          Back to lobby
-        </button>
-      </div>
-    </section>
   )
 }
 
@@ -106,10 +84,12 @@ export function GamePage({ state, onShowRules }: { state: GameState; onShowRules
             )}
           </main>
 
-          <aside className="game-aside">
-            <Scoreboard state={state} />
-            {!finished && <YourRound state={state} />}
-          </aside>
+          {!finished && (
+            <aside className="game-aside">
+              <Scoreboard state={state} />
+              <YourRound state={state} />
+            </aside>
+          )}
         </div>
       </div>
     </fieldset>

@@ -13,7 +13,7 @@ func (nopPublisher) PublishState(string, View) {}
 
 func TestUsageTrackerLogsEachTransitionOnce(t *testing.T) {
 	var out bytes.Buffer
-	tracker := newUsageTracker(nopPublisher{}, slog.New(slog.NewJSONHandler(&out, nil)), "ABCD-EFGH")
+	tracker := newUsageTracker(nopPublisher{}, slog.New(slog.NewJSONHandler(&out, nil)), "ABCD-EFGH", newFakeClock())
 	players := []PlayerView{{ID: "a"}, {ID: "b"}, {ID: "bot", Bot: true}}
 
 	for _, phase := range []GamePhase{PhaseLobby, PhaseChoosingTrump, PhaseChoosingTrump, PhaseBidding, PhaseFinished, PhaseFinished} {

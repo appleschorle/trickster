@@ -28,8 +28,15 @@ func (p *recordingPublisher) last(playerID string) View {
 
 func newTestHub(t *testing.T) (*Hub, *recordingPublisher) {
 	t.Helper()
+	hub, publisher, _ := newTestHubWithClock(t)
+	return hub, publisher
+}
+
+func newTestHubWithClock(t *testing.T) (*Hub, *recordingPublisher, *fakeClock) {
+	t.Helper()
 	publisher := &recordingPublisher{views: map[string]View{}}
-	return NewHub(publisher, publisher), publisher
+	clock := newFakeClock()
+	return NewHub(publisher, publisher, clock), publisher, clock
 }
 
 func TestCreateRejectsBadTableSize(t *testing.T) {
@@ -155,7 +162,7 @@ func TestUnseenCountsOwnHandAndTrump(t *testing.T) {
 }
 
 func biddingGame(noMatchingBids bool) *Game {
-	g := NewGame("T", "a", 3, noMatchingBids, &recordingPublisher{views: map[string]View{}})
+	g := NewGame("T", "a", 3, noMatchingBids, &recordingPublisher{views: map[string]View{}}, newFakeClock())
 	g.phase = PhaseBidding
 	g.roundNumber = 3
 	g.turnOrder = []string{"a", "b", "c"}

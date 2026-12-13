@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"trickster-backend/internal/adapters/clock"
 	"trickster-backend/internal/adapters/web"
 	"trickster-backend/internal/adapters/ws"
 )
@@ -26,7 +27,7 @@ func main() {
 	usage := slog.New(slog.NewJSONHandler(usageOut, nil)).With("log", "usage")
 
 	mux := http.NewServeMux()
-	ws.NewServer(usage).Register(mux)
+	ws.NewServer(usage, clock.Real{}).Register(mux)
 	mux.Handle("/", web.Handler())
 
 	server := &http.Server{

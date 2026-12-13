@@ -3,6 +3,7 @@ package application
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -20,6 +21,7 @@ type Game struct {
 
 	id        string
 	publisher Publisher
+	clock     Clock
 	hostID    string
 	seats     int
 	closed    bool
@@ -46,14 +48,15 @@ type Game struct {
 	lastTrickWinnerID *string
 	playedThisRound   []domain.Card
 
-	pending  *time.Timer
-	botTimer *time.Timer
+	pending  Timer
+	botTimer Timer
 }
 
-func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher) *Game {
+func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher, clock Clock) *Game {
 	return &Game{
 		id:             id,
 		publisher:      publisher,
+		clock:          clock,
 		hostID:         hostID,
 		seats:          seats,
 		noMatchingBids: noMatchingBids,
@@ -195,7 +198,7 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	if g.closed || !g.hasPlayerLocked(playerID) {
 		return time.Time{}, false
 	}
-	at = time.Now()
+	at = g.clock.Now()
 	g.connected[playerID] = false
 	g.disconnectedAt[playerID] = at
 	g.emitAllLocked()
@@ -244,7 +247,7 @@ func (g *Game) Abandoned(idleFor time.Duration) bool {
 			latest = at
 		}
 	}
-	return time.Since(latest) >= idleFor
+	return g.clock.Now().Sub(latest) >= idleFor
 }
 
 func (g *Game) Close() {
@@ -335,7 +338,7 @@ func (g *Game) Leave(playerID string) (empty bool) {
 		return g.removeLocked(playerID)
 	}
 	g.connected[playerID] = false
-	g.disconnectedAt[playerID] = time.Now()
+	g.disconnectedAt[playerID] = g.clock.Now()
 	g.emitAllLocked()
 	return false
 }
@@ -590,7 +593,7 @@ func (g *Game) clearTrickLocked(winnerID string) {
 }
 
 func (g *Game) scheduleLocked(pause time.Duration, next func()) {
-	g.pending = time.AfterFunc(pause, func() {
+	g.pending = g.clock.AfterFunc(pause, func() {
 		g.mu.Lock()
 		defer g.mu.Unlock()
 		if g.closed {
@@ -616,7 +619,9 @@ func (g *Game) finishRoundLocked() {
 		if standing.Bid != nil {
 			bid = *standing.Bid
 		}
-		standing.Score += domain.CalculateRoundScore(bid, standing.TricksWon)
+		points := domain.CalculateRoundScore(bid, standing.TricksWon)
+		standing.Score += points
+		standing.Rounds = append(standing.Rounds, RoundResult{Bid: bid, TricksWon: standing.TricksWon, Points: points})
 		g.standings[player.ID] = standing
 	}
 
@@ -665,6 +670,7 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 
 	standings := make(map[string]PlayerStanding, len(g.standings))
 	for id, standing := range g.standings {
+		standing.Rounds = slices.Clone(standing.Rounds)
 		standings[id] = standing
 	}
 
@@ -763,7 +769,7 @@ func (g *Game) scheduleBotTurnLocked() {
 	if _, ok := g.botToActLocked(); !ok {
 		return
 	}
-	g.botTimer = time.AfterFunc(botThinkTime, func() {
+	g.botTimer = g.clock.AfterFunc(botThinkTime, func() {
 		g.mu.Lock()
 		defer g.mu.Unlock()
 		g.botTimer = nil

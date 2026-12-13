@@ -22,11 +22,18 @@ type PlayerView struct {
 	Ready     bool
 }
 
+type RoundResult struct {
+	Bid       int
+	TricksWon int
+	Points    int
+}
+
 type PlayerStanding struct {
 	PlayerID  string
 	Score     int
 	Bid       *int
 	TricksWon int
+	Rounds    []RoundResult
 }
 
 type View struct {

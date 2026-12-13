@@ -26,11 +26,12 @@ type Hub struct {
 	games     map[string]*Game
 	publisher Publisher
 	seats     SeatReleaser
+	clock     Clock
 	usage     *slog.Logger
 }
 
-func NewHub(publisher Publisher, seats SeatReleaser) *Hub {
-	return &Hub{games: map[string]*Game{}, publisher: publisher, seats: seats, usage: discardLogger()}
+func NewHub(publisher Publisher, seats SeatReleaser, clock Clock) *Hub {
+	return &Hub{games: map[string]*Game{}, publisher: publisher, seats: seats, clock: clock, usage: discardLogger()}
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
@@ -53,7 +54,7 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 	if len(h.games) >= maxTables {
 		return errors.New("the server is full - try again later")
 	}
-	game := NewGame(gameID, playerID, seats, noMatchingBids, newUsageTracker(h.publisher, h.usage, gameID))
+	game := NewGame(gameID, playerID, seats, noMatchingBids, newUsageTracker(h.publisher, h.usage, gameID, h.clock), h.clock)
 	if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
@@ -120,7 +121,7 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 	}
 	at, inLobby := game.Disconnect(playerID)
 	if inLobby {
-		time.AfterFunc(lobbyGrace, func() {
+		h.clock.AfterFunc(lobbyGrace, func() {
 			h.mu.Lock()
 			removed := false
 			if h.games[gameID] == game {
@@ -142,7 +143,7 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 }
 
 func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
-	time.AfterFunc(abandonedAfter, func() {
+	h.clock.AfterFunc(abandonedAfter, func() {
 		h.mu.Lock()
 		var released []string
 		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {

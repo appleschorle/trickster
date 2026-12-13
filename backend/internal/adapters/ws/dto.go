@@ -10,11 +10,16 @@ func toStateDTO(view application.View) stateDTO {
 
 	standings := make(map[string]standingDTO, len(view.Standings))
 	for id, standing := range view.Standings {
+		rounds := make([]roundResultDTO, len(standing.Rounds))
+		for i, round := range standing.Rounds {
+			rounds[i] = roundResultDTO{Bid: round.Bid, TricksWon: round.TricksWon, Points: round.Points}
+		}
 		standings[id] = standingDTO{
 			PlayerID:  standing.PlayerID,
 			Score:     standing.Score,
 			Bid:       standing.Bid,
 			TricksWon: standing.TricksWon,
+			Rounds:    rounds,
 		}
 	}
 
