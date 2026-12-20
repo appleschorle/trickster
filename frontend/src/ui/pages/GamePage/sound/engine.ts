@@ -59,6 +59,7 @@ export const sounds = {
   roundOver: () => effect(voices.roundOver),
   gameOver: (won: boolean) => effect((bus, now) => voices.gameOver(bus, now, won)),
   toggleOn: () => effect(voices.toggleOn),
+  reaction: () => effect((bus, now) => voices.tock(bus, { at: now, freq: 980, volume: 0.1 })),
 }
 
 interface Session {

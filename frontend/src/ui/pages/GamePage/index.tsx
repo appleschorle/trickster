@@ -7,6 +7,7 @@ import { TrickArea } from './TrickArea'
 import { TrumpChooser } from './TrumpChooser'
 import { WaitingRoom } from './WaitingRoom'
 import { YourRound } from './YourRound'
+import { Reactions } from './Reactions'
 import { RoundCounter } from './RoundCounter'
 import { Brand, TopBar } from '../../components/TopBar'
 import {
@@ -111,6 +112,7 @@ export function GameView({ state, status, error, onShowRules }: GameViewProps) {
             </aside>
           )}
         </div>
+        <Reactions state={state} />
       </div>
     </fieldset>
   )
