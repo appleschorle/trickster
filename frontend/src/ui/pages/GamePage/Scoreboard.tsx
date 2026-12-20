@@ -83,7 +83,7 @@ export function Scoreboard({ state }: { state: GameState }) {
   const { allBid } = roundStats(state)
 
   return (
-    <div className="surface aside-card">
+    <div className="surface aside-card note">
       <h2 className="card-title">Score sheet</h2>
       <table className="score-sheet">
         <thead>

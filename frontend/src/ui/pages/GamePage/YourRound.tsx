@@ -29,7 +29,7 @@ export function YourRound({ state }: { state: GameState }) {
   else headline = `${bid - won} more ${bid - won === 1 ? 'trick' : 'tricks'} needed`
 
   return (
-    <div className="surface aside-card">
+    <div className="surface aside-card note">
       <h2 className="card-title">Your round</h2>
       <div className="your-round">
         <span className="stack">

@@ -33,7 +33,7 @@ export function GameOver({ state }: { state: GameState }) {
   const rounds = Array.from({ length: state.totalRounds }, (_, i) => i)
 
   return (
-    <section className="surface game-over">
+    <section className="surface game-over note">
       <header className="game-over-head">
         <h1 className="game-over-title">{headline}</h1>
         <p className="muted">

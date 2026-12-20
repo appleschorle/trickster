@@ -9,6 +9,7 @@ import { LobbyPage } from './pages/LobbyPage'
 import { RulesPage } from './pages/RulesPage'
 import { needsMyAction } from '../game/turn'
 import type { GameState } from '../game/types'
+import './wood.css'
 
 const TITLE = 'Trickster'
 

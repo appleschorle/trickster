@@ -47,7 +47,7 @@
   --idle-dot: #a8a296;
 
   --sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
-  --display: 'Space Grotesk', var(--sans);
+  --display: 'Fraunces', Georgia, 'Times New Roman', serif;
 
   color-scheme: light;
   font: 15px/1.4 var(--sans);
