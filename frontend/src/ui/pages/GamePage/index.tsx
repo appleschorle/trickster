@@ -9,6 +9,8 @@ import { WaitingRoom } from './WaitingRoom'
 import { YourRound } from './YourRound'
 import { Reactions } from './Reactions'
 import { RoundCounter } from './RoundCounter'
+import { PhoneGame } from './PhoneGame'
+import { usePhoneLayout } from './usePhoneLayout'
 import { Brand, TopBar } from '../../components/TopBar'
 import {
   cancelGame,
@@ -54,10 +56,12 @@ interface GameViewProps {
   status: ConnectionStatus
   error: string | null
   onShowRules: () => void
+  phonePanel?: number
 }
 
-export function GameView({ state, status, error, onShowRules }: GameViewProps) {
+export function GameView({ state, status, error, onShowRules, phonePanel }: GameViewProps) {
   const offline = status !== 'connected'
+  const phone = usePhoneLayout()
 
   if (state.phase === 'lobby') {
     return (
@@ -72,6 +76,22 @@ export function GameView({ state, status, error, onShowRules }: GameViewProps) {
   const action = finished ? null : tableAction(state)
   const confirmCancel = () => {
     if (window.confirm('Cancel the game for everyone?')) cancelGame()
+  }
+
+  if (phone) {
+    return (
+      <fieldset className="bare-fieldset phone-fieldset" disabled={offline}>
+        <PhoneGame
+          state={state}
+          error={error}
+          action={action}
+          onShowRules={onShowRules}
+          onCancel={!finished && state.canCancel ? confirmCancel : null}
+          cancelLabel={isHost ? 'Cancel game' : 'Cancel game (host offline)'}
+          initialPanel={phonePanel}
+        />
+      </fieldset>
+    )
   }
 
   return (

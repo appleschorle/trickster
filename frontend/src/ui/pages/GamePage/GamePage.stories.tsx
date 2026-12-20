@@ -104,9 +104,23 @@ function gameState({ players: count, phase, roundNumber, played = 0, myTurn = fa
   }
 }
 
-function Page({ setup, layout = 'overlap' }: { setup: Setup; layout?: HandLayout }) {
+interface PageProps {
+  setup: Setup
+  layout?: HandLayout
+  phonePanel?: number
+}
+
+function Page({ setup, layout = 'overlap', phonePanel }: PageProps) {
   useState(() => setHandLayout(layout))
-  return <GameView state={gameState(setup)} status="connected" error={null} onShowRules={() => {}} />
+  return (
+    <GameView
+      state={gameState(setup)}
+      status="connected"
+      error={null}
+      onShowRules={() => {}}
+      phonePanel={phonePanel}
+    />
+  )
 }
 
 export const YourTurnThreeFullHandSpread = () => (
@@ -122,4 +136,10 @@ export const YourTurnThreeFullHand = () => (
 export const WaitingSixMidRound = () => <Page setup={{ players: 6, phase: 'playing', roundNumber: 8, played: 2 }} />
 export const YourTurnSix = () => (
   <Page setup={{ players: 6, phase: 'playing', roundNumber: 10, played: 5, myTurn: true }} />
+)
+export const PhoneScoresPanel = () => (
+  <Page phonePanel={1} setup={{ players: 6, phase: 'playing', roundNumber: 10, played: 5, myTurn: true }} />
+)
+export const PhoneMenuPanel = () => (
+  <Page phonePanel={2} setup={{ players: 6, phase: 'playing', roundNumber: 10, played: 3 }} />
 )
