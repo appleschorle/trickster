@@ -245,8 +245,15 @@ html:has(.phone-game) .site-footer {
 }
 
 .phone-game .table-center {
+  justify-content: flex-start;
   gap: 10px;
   padding: 6px 0 2px;
+}
+
+.phone-game .trick-status > svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
 }
 
 .phone-game .trick-status {
@@ -391,7 +398,8 @@ html:has(.phone-game) .site-footer {
   }
 
   .phone-game .trick-status {
-    min-height: calc(1.35em + 14px);
+    height: calc(1.35em + 14px);
+    min-height: 0;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -513,10 +521,24 @@ html:has(.phone-game) .site-footer {
   }
 
   .phone-game .trick-status {
-    min-height: calc(1.35em + 12px);
+    height: calc(1.35em + 12px);
+    min-height: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+  }
+
+  .phone-game .table-action .action-panel {
+    gap: 8px;
+    padding: 10px 14px;
+  }
+
+  .phone-game .table-action .card-title {
+    font-size: 16px;
+  }
+
+  .phone-game .trump-detail {
+    display: none;
   }
 }
