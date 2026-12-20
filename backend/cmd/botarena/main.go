@@ -48,7 +48,7 @@ func main() {
 	totals := map[string]*tally{"A": {}, "B": {}}
 	fmt.Printf("A=%s  B=%s  games=%d per config  seed=%d\n\n", *a, *b, *games, *seed)
 	fmt.Printf("%-16s %10s %10s %8s %8s %8s %8s\n", "config", "A score", "B score", "A hit", "B hit", "A win", "B win")
-	for _, field := range strings.Split(*sizes, ",") {
+	for field := range strings.SplitSeq(*sizes, ",") {
 		var players int
 		fmt.Sscan(field, &players)
 		for _, noMatch := range []bool{false, true} {
@@ -72,8 +72,7 @@ func run(names []string, players int, noMatch bool, games int, seed int64, out m
 	jobs := make(chan int)
 	var wg sync.WaitGroup
 	for range runtime.NumCPU() {
-		wg.Add(1)
-		go func() {
+		wg.Go(func() {
 			defer wg.Done()
 			for g := range jobs {
 				local := playOne(names, players, noMatch, g, seed)
@@ -83,7 +82,7 @@ func run(names []string, players int, noMatch bool, games int, seed int64, out m
 				}
 				mu.Unlock()
 			}
-		}()
+		})
 	}
 	for g := range games {
 		jobs <- g
