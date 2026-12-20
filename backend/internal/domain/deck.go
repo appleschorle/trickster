@@ -33,9 +33,9 @@ func CreateDeck() []Card {
 	return cards
 }
 
-func Shuffle(cards []Card) []Card {
-	result := make([]Card, len(cards))
-	copy(result, cards)
+func Shuffle[T any](items []T) []T {
+	result := make([]T, len(items))
+	copy(result, items)
 	for i := len(result) - 1; i > 0; i-- {
 		j := rand.Intn(i + 1)
 		result[i], result[j] = result[j], result[i]

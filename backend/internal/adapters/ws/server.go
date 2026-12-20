@@ -284,6 +284,13 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		if err = json.Unmarshal(raw, &msg); err == nil {
 			err = s.hub.RemoveBot(gameID, playerID, msg.PlayerID)
 		}
+	case "moveSeat":
+		var msg moveSeatMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.MoveSeat(gameID, playerID, msg.PlayerID, msg.ToIndex)
+		}
+	case "shuffleSeats":
+		err = s.hub.ShuffleSeats(gameID, playerID)
 	case "placeBid":
 		var msg placeBidMessage
 		if err = json.Unmarshal(raw, &msg); err == nil {

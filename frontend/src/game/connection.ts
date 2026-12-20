@@ -10,6 +10,8 @@ type Command =
   | { type: 'startGame' }
   | { type: 'addBot' }
   | { type: 'removeBot'; playerId: string }
+  | { type: 'moveSeat'; playerId: string; toIndex: number }
+  | { type: 'shuffleSeats' }
   | { type: 'placeBid'; bid: number }
   | { type: 'playCard'; cardId: string }
   | { type: 'chooseTrump'; suit: Suit }
@@ -167,6 +169,8 @@ export const setReady = (ready: boolean) => send({ type: 'setReady', ready })
 export const startGame = () => send({ type: 'startGame' })
 export const addBot = () => send({ type: 'addBot' })
 export const removeBot = (playerId: string) => send({ type: 'removeBot', playerId })
+export const moveSeat = (playerId: string, toIndex: number) => send({ type: 'moveSeat', playerId, toIndex })
+export const shuffleSeats = () => send({ type: 'shuffleSeats' })
 export const placeBid = (bid: number) => send({ type: 'placeBid', bid })
 export const playCard = (cardId: string) => send({ type: 'playCard', cardId })
 export const chooseTrump = (suit: Suit) => send({ type: 'chooseTrump', suit })

@@ -17,8 +17,14 @@
   --gold: #d4a72c;
   --gold-edge: #b88f1e;
   --gold-ink: #3b2a05;
-  --joker: #7a4e2d;
-  --joker-edge: #5e3b20;
+  --ace-face: linear-gradient(140deg, #fff4c8 0%, #f4d46c 26%, #d9a92c 50%, #f8e294 72%, #c8951f 100%);
+  --ace-edge: #a87c14;
+  --ace-symbol: #8a5c05;
+  --joker: #7c3aed;
+  --joker-edge: #4c1d95;
+  --joker-face: linear-gradient(150deg, #3b1580 0%, #6d28d9 40%, #a21caf 78%, #db2777 100%);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --card-lift: 0 10px 20px rgba(0, 0, 0, 0.16);
   --clubs: #15803d;
   --diamonds: #1d4ed8;
   --hearts: #dc2626;
@@ -31,8 +37,6 @@
   --trump-bg: #eff4ff;
   --trump-border: #c7d5f5;
   --trump-ink: #1e3a8a;
-  --led-bg: #fdecec;
-  --led-border: #f5c2c2;
   --danger: #dc2626;
   --danger-bg: #fdecec;
   --danger-ink: #991b1b;
@@ -71,6 +75,14 @@
 
   --card-face: #f5f3ee;
   --card-edge: #2e2e34;
+  --ace-face: linear-gradient(140deg, #fbebb0 0%, #ecc75a 26%, #cf9f26 50%, #f1d77e 72%, #b9891a 100%);
+  --ace-edge: #6f520c;
+  --ace-symbol: #6f4a04;
+  --joker: #8b5cf6;
+  --joker-edge: #2a0d5e;
+  --joker-face: linear-gradient(150deg, #34127a 0%, #6427d0 40%, #9d1bab 78%, #d02571 100%);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --card-lift: 0 10px 22px rgba(0, 0, 0, 0.5);
 
   --win-bg: #3a2f12;
   --win-border: #7a6222;
@@ -78,8 +90,6 @@
   --trump-bg: #1b2540;
   --trump-border: #34477a;
   --trump-ink: #a9c1ff;
-  --led-bg: #3a1a1a;
-  --led-border: #6b2a2a;
   --danger: #f87171;
   --danger-bg: #3a1a1a;
   --danger-ink: #fca5a5;

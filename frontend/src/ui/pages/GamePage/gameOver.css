@@ -1,0 +1,29 @@
+.game-over {
+  min-width: 0;
+}
+
+.final-place,
+.final-score,
+.round-points,
+.round-table tfoot th,
+.round-table tfoot td {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.final-score {
+  font-size: 20px;
+}
+
+.round-summary {
+  width: 100%;
+}
+
+.round-table-wrap {
+  width: 100%;
+}
+
+.round-table {
+  margin: 0 auto;
+}

@@ -175,6 +175,22 @@ func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
 	return game.RemoveBot(playerID, botID)
 }
 
+func (h *Hub) MoveSeat(gameID, requesterID, playerID string, toIndex int) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.MoveSeat(requesterID, playerID, toIndex)
+}
+
+func (h *Hub) ShuffleSeats(gameID, requesterID string) error {
+	game, ok := h.game(gameID)
+	if !ok {
+		return errNoSuchTable
+	}
+	return game.ShuffleSeats(requesterID)
+}
+
 func (h *Hub) SetReady(gameID, playerID string, ready bool) error {
 	game, ok := h.game(gameID)
 	if !ok {

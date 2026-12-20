@@ -92,7 +92,7 @@ func (g *Game) AddBot(requesterID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+	if err := g.checkHostInLobbyLocked(requesterID, "add or remove bots"); err != nil {
 		return err
 	}
 	if len(g.players) >= g.seats {
@@ -107,7 +107,7 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+	if err := g.checkHostInLobbyLocked(requesterID, "add or remove bots"); err != nil {
 		return err
 	}
 	for _, player := range g.players {
@@ -117,6 +117,34 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 		}
 	}
 	return errors.New("no such bot at this table")
+}
+
+func (g *Game) MoveSeat(requesterID, playerID string, toIndex int) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "change the seating"); err != nil {
+		return err
+	}
+	players, err := domain.MoveSeat(g.players, playerID, toIndex)
+	if err != nil {
+		return err
+	}
+	g.players = players
+	g.emitAllLocked()
+	return nil
+}
+
+func (g *Game) ShuffleSeats(requesterID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "change the seating"); err != nil {
+		return err
+	}
+	g.players = domain.ShuffleSeats(g.players)
+	g.emitAllLocked()
+	return nil
 }
 
 func (g *Game) SetReady(playerID string, ready bool) error {
@@ -150,12 +178,12 @@ func (g *Game) allReadyLocked() bool {
 	return true
 }
 
-func (g *Game) checkHostInLobbyLocked(requesterID string) error {
+func (g *Game) checkHostInLobbyLocked(requesterID, action string) error {
 	if g.closed {
 		return errNoSuchTable
 	}
 	if requesterID != g.hostID {
-		return errors.New("only the host can add or remove bots")
+		return errors.New("only the host can " + action)
 	}
 	if g.phase != PhaseLobby {
 		return errors.New("game has already started")

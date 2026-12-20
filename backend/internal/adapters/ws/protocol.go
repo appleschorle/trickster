@@ -25,6 +25,11 @@ type removeBotMessage struct {
 	PlayerID string `json:"playerId"`
 }
 
+type moveSeatMessage struct {
+	PlayerID string `json:"playerId"`
+	ToIndex  int    `json:"toIndex"`
+}
+
 type playCardMessage struct {
 	CardID string `json:"cardId"`
 }
@@ -36,8 +41,7 @@ type chooseTrumpMessage struct {
 type cardDTO struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`
-	Suit string `json:"suit,omitempty"`
-	Rank int    `json:"rank,omitempty"`
+	Rank int    `json:"rank"`
 }
 
 type trickPlayDTO struct {
@@ -119,13 +123,20 @@ type outgoingErrorMessage struct {
 	Message string `json:"message"`
 }
 
+const (
+	aceRank   = domain.CardsPerSuit + 1
+	jokerRank = 0
+)
+
 func toCardDTO(card domain.Card) cardDTO {
-	dto := cardDTO{ID: card.ID, Kind: string(card.Kind)}
-	if card.Kind == domain.Standard {
-		dto.Suit = string(card.Suit)
-		dto.Rank = card.Rank
+	switch card.Kind {
+	case domain.Ace:
+		return cardDTO{ID: card.ID, Kind: string(domain.Ace), Rank: aceRank}
+	case domain.Joker:
+		return cardDTO{ID: card.ID, Kind: string(domain.Joker), Rank: jokerRank}
+	default:
+		return cardDTO{ID: card.ID, Kind: string(card.Suit), Rank: card.Rank}
 	}
-	return dto
 }
 
 func toTrickDTO(trick domain.Trick) trickDTO {
