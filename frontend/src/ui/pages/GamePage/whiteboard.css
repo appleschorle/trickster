@@ -1,0 +1,124 @@
+:root .whiteboard {
+  --board: #fbfcfd;
+  --marker-black: #1f2329;
+  --marker-blue: #1f4fb5;
+  --marker-red: #c22a2a;
+  --marker-green: #1d7a3e;
+  --frame: #c5cad1;
+  --frame-light: #eef0f3;
+  --frame-dark: #8f969f;
+  --text: var(--marker-black);
+  --muted: #4c5563;
+  --divider: rgba(30, 40, 60, 0.16);
+  --border: rgba(30, 40, 60, 0.16);
+  --subtle: rgba(30, 40, 60, 0.04);
+  --ok-ink: var(--marker-green);
+  --danger-ink: var(--marker-red);
+  --win-bg: rgba(31, 79, 181, 0.08);
+  --win-border: rgba(31, 79, 181, 0.45);
+  --win-ink: var(--marker-blue);
+  position: relative;
+  margin-bottom: 22px;
+  color: var(--text);
+  border: 0;
+  border-radius: 4px;
+  background-color: var(--board);
+  background-image:
+    linear-gradient(118deg, transparent 32%, rgba(255, 255, 255, 0.9) 42%, transparent 54%),
+    radial-gradient(ellipse 22% 9% at 24% 18%, rgba(110, 125, 150, 0.06), transparent 70%),
+    radial-gradient(ellipse 18% 7% at 72% 62%, rgba(110, 125, 150, 0.05), transparent 70%),
+    linear-gradient(180deg, #ffffff, #f1f4f7);
+  box-shadow:
+    inset 0 0 0 1px rgba(30, 40, 60, 0.12),
+    inset 0 2px 6px rgba(30, 40, 60, 0.06),
+    0 0 0 6px var(--frame),
+    0 -1px 0 6px var(--frame-light),
+    0 1px 0 6px var(--frame-dark),
+    0 0 0 7px rgba(30, 40, 60, 0.25),
+    0 22px 34px -16px rgba(20, 30, 45, 0.45);
+}
+
+:root .whiteboard::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -22px;
+  height: 12px;
+  border-radius: 0 0 6px 6px;
+  background:
+    linear-gradient(90deg, transparent 8%, var(--marker-black) 8% 15%, transparent 15% 18%, var(--marker-blue) 18% 25%, transparent 25% 28%, var(--marker-red) 28% 35%, transparent 35%) 0 1px / 100% 6px no-repeat,
+    linear-gradient(180deg, var(--frame-light), var(--frame) 60%, var(--frame-dark));
+  box-shadow: 0 4px 8px -3px rgba(20, 30, 45, 0.4);
+  pointer-events: none;
+}
+
+:root[data-theme='dark'] .whiteboard {
+  --board: #e4e8ec;
+  --frame: #7c838c;
+  --frame-light: #a4abb4;
+  --frame-dark: #4b5158;
+  background-image:
+    linear-gradient(118deg, transparent 32%, rgba(255, 255, 255, 0.35) 42%, transparent 54%),
+    linear-gradient(180deg, #e9edf1, #dce1e6);
+}
+
+:root .whiteboard .card-title,
+:root .whiteboard .game-over-title {
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+:root .whiteboard .card-title {
+  font-size: 30px;
+  color: var(--marker-blue);
+}
+
+:root .whiteboard .game-over-title {
+  font-size: 54px;
+}
+
+:root .whiteboard .final-score,
+:root .whiteboard .final-place {
+  font-family: var(--hand);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+:root .whiteboard .final-standings > li {
+  background: transparent;
+  border-color: transparent;
+  border-bottom-color: var(--divider);
+  border-radius: 0;
+}
+
+:root .whiteboard .final-row.is-winner {
+  background: none;
+  border-color: var(--marker-blue);
+  border-width: 2px;
+  border-radius: 999px / 60%;
+}
+
+:root .whiteboard .final-row.is-winner .final-score,
+:root .whiteboard .final-row.is-winner .final-name {
+  color: var(--marker-blue);
+}
+
+:root .whiteboard .round-points {
+  font-family: var(--hand);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  :root .whiteboard {
+    box-shadow:
+      inset 0 0 0 1px rgba(30, 40, 60, 0.12),
+      0 0 0 4px var(--frame),
+      0 1px 0 4px var(--frame-dark),
+      0 16px 26px -14px rgba(20, 30, 45, 0.45);
+  }
+}

@@ -4,6 +4,7 @@ import { nameFor } from './roundStats'
 import { CrownIcon } from '../../components/Icons'
 import { ScoreRace } from './ScoreRace'
 import './gameOver.css'
+import './whiteboard.css'
 
 function signed(points: number): string {
   return points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0'
@@ -33,7 +34,7 @@ export function GameOver({ state }: { state: GameState }) {
   const rounds = Array.from({ length: state.totalRounds }, (_, i) => i)
 
   return (
-    <section className="surface game-over note">
+    <section className="surface game-over whiteboard">
       <header className="game-over-head">
         <h1 className="game-over-title">{headline}</h1>
         <p className="muted">
