@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { GameState, Suit } from './types'
+import { emitReaction, type ReactionEvent, type ReactionId } from './reactions'
 
 type Command =
   | { type: 'createTable'; playerName: string; seats: number; noMatchingBids: boolean }
@@ -10,12 +11,16 @@ type Command =
   | { type: 'startGame' }
   | { type: 'addBot' }
   | { type: 'removeBot'; playerId: string }
+  | { type: 'moveSeat'; playerId: string; toIndex: number }
+  | { type: 'shuffleSeats' }
   | { type: 'placeBid'; bid: number }
   | { type: 'playCard'; cardId: string }
   | { type: 'chooseTrump'; suit: Suit }
+  | { type: 'sendReaction'; reaction: ReactionId }
 
 type ServerMessage =
   | { type: 'state'; state: GameState }
+  | ({ type: 'reaction' } & ReactionEvent)
   | { type: 'unseated'; reason?: 'cancelled' }
   | { type: 'error'; message: string }
 
@@ -81,6 +86,9 @@ function handleMessage(message: ServerMessage): void {
         error: null,
         notice: message.reason === 'cancelled' ? 'The game was cancelled.' : null,
       })
+      break
+    case 'reaction':
+      emitReaction({ seq: message.seq, playerId: message.playerId, reaction: message.reaction })
       break
     case 'error':
       if (pending) settlePending(message.message)
@@ -167,9 +175,12 @@ export const setReady = (ready: boolean) => send({ type: 'setReady', ready })
 export const startGame = () => send({ type: 'startGame' })
 export const addBot = () => send({ type: 'addBot' })
 export const removeBot = (playerId: string) => send({ type: 'removeBot', playerId })
+export const moveSeat = (playerId: string, toIndex: number) => send({ type: 'moveSeat', playerId, toIndex })
+export const shuffleSeats = () => send({ type: 'shuffleSeats' })
 export const placeBid = (bid: number) => send({ type: 'placeBid', bid })
 export const playCard = (cardId: string) => send({ type: 'playCard', cardId })
 export const chooseTrump = (suit: Suit) => send({ type: 'chooseTrump', suit })
+export const sendReaction = (reaction: ReactionId) => send({ type: 'sendReaction', reaction })
 
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)

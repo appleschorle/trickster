@@ -1,0 +1,163 @@
+.home {
+  padding-top: clamp(48px, 12vh, 140px);
+}
+
+.card-fan {
+  display: flex;
+  justify-content: center;
+  padding: 6px 28px 8px;
+}
+
+.card-fan > span {
+  display: inline-flex;
+  transform-origin: 50% 160%;
+  transform: rotate(calc(var(--fan) * 6deg));
+  transition: transform 0.25s ease;
+}
+
+.card-fan > span + span {
+  margin-left: -24px;
+}
+
+.card-fan .playing-card {
+  --w: 58px;
+  --h: 82px;
+  --radius: 8px;
+  --symbol: 28px;
+  box-shadow: var(--card-shadow);
+}
+
+.card-fan:hover > span {
+  transform: translateX(calc(var(--fan) * 6px)) rotate(calc(var(--fan) * 8deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-fan > span {
+    transition: none;
+  }
+
+  .card-fan:hover > span {
+    transform: rotate(calc(var(--fan) * 6deg));
+  }
+}
+
+.lobby-card {
+  --pill-bg: var(--surface);
+  gap: 22px;
+}
+
+:root[data-theme='dark'] .lobby-card {
+  --pill-bg: var(--border-strong);
+}
+
+.lobby-tabs,
+.seat-picker {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--subtle);
+  border: 1px solid var(--border);
+}
+
+.lobby-tab,
+.seat-picker button {
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
+}
+
+.lobby-tab:hover,
+.seat-picker button:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+.lobby-tab[aria-selected='true'],
+.seat-picker button.is-picked {
+  background: var(--pill-bg);
+  border-color: var(--border-strong);
+  color: var(--text);
+  box-shadow: var(--card-shadow);
+}
+
+.lobby-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lobby-panel[hidden] {
+  display: none;
+}
+
+.lobby-hint {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--subtle);
+  line-height: 1.45;
+}
+
+.lobby-panel > button[type='submit'] {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.lobby-panel > .primary-button:disabled {
+  opacity: 1;
+  background: var(--subtle);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+@media (max-width: 760px) {
+  .home {
+    gap: 24px;
+    padding-top: 16px;
+  }
+
+  .home-theme {
+    position: static;
+    align-self: stretch;
+    justify-content: flex-end;
+  }
+
+  .home-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .home-hero {
+    gap: 10px;
+  }
+
+  .home .home-title {
+    font-size: 32px;
+  }
+
+  .home-tagline {
+    font-size: 15px;
+  }
+
+  .card-fan .playing-card {
+    --w: 44px;
+    --h: 62px;
+    --radius: 6px;
+    --symbol: 20px;
+  }
+
+  .card-fan > span + span {
+    margin-left: -18px;
+  }
+}

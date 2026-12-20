@@ -11,6 +11,8 @@ type nopPublisher struct{}
 
 func (nopPublisher) PublishState(string, View) {}
 
+func (nopPublisher) PublishReaction(string, ReactionEvent) {}
+
 func TestUsageTrackerLogsEachTransitionOnce(t *testing.T) {
 	var out bytes.Buffer
 	tracker := newUsageTracker(nopPublisher{}, slog.New(slog.NewJSONHandler(&out, nil)), "ABCD-EFGH", newFakeClock())

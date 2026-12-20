@@ -8,8 +8,24 @@ import (
 )
 
 type recordingPublisher struct {
-	mu    sync.Mutex
-	views map[string]View
+	mu        sync.Mutex
+	views     map[string]View
+	reactions map[string][]ReactionEvent
+}
+
+func (p *recordingPublisher) PublishReaction(playerID string, event ReactionEvent) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.reactions == nil {
+		p.reactions = map[string][]ReactionEvent{}
+	}
+	p.reactions[playerID] = append(p.reactions[playerID], event)
+}
+
+func (p *recordingPublisher) reactionsFor(playerID string) []ReactionEvent {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return append([]ReactionEvent(nil), p.reactions[playerID]...)
 }
 
 func (p *recordingPublisher) PublishState(playerID string, view View) {

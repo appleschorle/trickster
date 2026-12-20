@@ -7,10 +7,24 @@ import { GamePage } from './pages/GamePage'
 import { ImprintPage, PrivacyPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { RulesPage } from './pages/RulesPage'
+import { needsMyAction } from '../game/turn'
+import type { GameState } from '../game/types'
+import './wood.css'
+import './lounge.css'
+
+const TITLE = 'Trickster'
+
+function useTurnTitle(state: GameState | null) {
+  const myTurn = needsMyAction(state)
+  useEffect(() => {
+    document.title = myTurn ? `● Your turn — ${TITLE}` : TITLE
+  }, [myTurn])
+}
 
 export function App() {
   const { status, state } = useGame()
   const { overlay, open, close } = useOverlay()
+  useTurnTitle(state)
 
   useEffect(() => {
     void connect()

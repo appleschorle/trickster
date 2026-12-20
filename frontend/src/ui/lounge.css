@@ -1,0 +1,294 @@
+:root {
+  --wall: #35634f;
+  --wall-lamp: rgba(255, 226, 170, 0.3);
+  --wall-sconce: rgba(255, 214, 150, 0.18);
+  --wall-stripe: rgba(255, 255, 255, 0.05);
+  --wall-stripe-dark: rgba(0, 0, 0, 0.07);
+  --wall-text: #f6efe0;
+  --wall-muted: #dbe3d6;
+  --felt: #237a50;
+  --felt-dark: #17583a;
+  --stationery: #fffcf4;
+  --stationery-rule: rgba(150, 115, 60, 0.35);
+  --brass-tag: linear-gradient(155deg, #f6e2a4 0%, #e0bb66 38%, #c3943d 70%, #a77a2a 100%);
+  --brass-engrave: #3a2706;
+}
+
+:root[data-theme='dark'] {
+  --wall: #1b3a2e;
+  --wall-lamp: rgba(255, 200, 130, 0.13);
+  --wall-sconce: rgba(255, 190, 110, 0.1);
+  --wall-stripe: rgba(255, 255, 255, 0.03);
+  --wall-stripe-dark: rgba(0, 0, 0, 0.12);
+  --felt: #1e5c40;
+  --felt-dark: #123b29;
+  --stationery: #2b241e;
+  --stationery-rule: rgba(214, 170, 90, 0.35);
+}
+
+:root .lounge {
+  background-color: var(--wall);
+  background-image:
+    radial-gradient(ellipse 55% 38% at 50% 0%, var(--wall-lamp), transparent 72%),
+    radial-gradient(circle at 8% 32%, var(--wall-sconce), transparent 22%),
+    radial-gradient(circle at 92% 32%, var(--wall-sconce), transparent 22%),
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.12)),
+    repeating-linear-gradient(
+      90deg,
+      var(--wall-stripe) 0 2px,
+      transparent 2px 26px,
+      var(--wall-stripe-dark) 26px 28px,
+      transparent 28px 54px
+    );
+}
+
+:root .lounge.home {
+  padding-bottom: 72px;
+}
+
+:root .lounge .surface {
+  background: var(--stationery);
+  border: 0;
+  box-shadow:
+    inset 0 0 0 7px var(--stationery),
+    inset 0 0 0 8px var(--stationery-rule),
+    inset 0 0 0 10px var(--stationery),
+    inset 0 0 0 11px var(--stationery-rule),
+    0 1px 2px rgba(60, 40, 15, 0.12),
+    0 16px 30px -18px rgba(60, 40, 15, 0.45);
+}
+
+:root[data-theme='dark'] .lounge .surface {
+  box-shadow:
+    inset 0 0 0 7px var(--stationery),
+    inset 0 0 0 8px var(--stationery-rule),
+    inset 0 0 0 10px var(--stationery),
+    inset 0 0 0 11px var(--stationery-rule),
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 18px 32px -16px rgba(0, 0, 0, 0.8);
+}
+
+:root .lounge .section-title,
+:root .lounge .card-title {
+  letter-spacing: 0.01em;
+}
+
+:root .guest-list .player-list {
+  gap: 0;
+  border-top: 1px solid var(--stationery-rule);
+}
+
+:root .guest-list .player-row {
+  border: 0;
+  border-bottom: 1px solid var(--stationery-rule);
+  border-radius: 0;
+  background: transparent;
+}
+
+:root .guest-list .player-name {
+  font-family: var(--display);
+  font-size: 18px;
+}
+
+:root .key-card {
+  align-items: stretch;
+}
+
+:root .key-tag {
+  position: relative;
+  align-self: center;
+  width: min(100%, 300px);
+  padding: 16px 22px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: 16px 44px 44px 16px;
+  background: var(--brass-tag);
+  color: var(--brass-engrave);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 225, 0.75),
+    inset 0 -2px 3px rgba(90, 60, 15, 0.35),
+    0 2px 3px rgba(60, 40, 10, 0.3),
+    0 10px 18px -10px rgba(60, 40, 10, 0.55);
+  transform: rotate(-2deg);
+}
+
+:root .key-tag::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--stationery);
+  box-shadow:
+    inset 0 2px 3px rgba(60, 40, 10, 0.55),
+    0 1px 0 rgba(255, 245, 215, 0.7);
+}
+
+:root .key-tag .eyebrow {
+  color: color-mix(in srgb, var(--brass-engrave) 75%, transparent);
+}
+
+:root .key-tag .game-code {
+  font-size: 30px;
+  color: var(--brass-engrave);
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.65);
+}
+
+:root .table-card {
+  text-align: center;
+}
+
+:root .table-card .card-title {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--stationery-rule);
+}
+
+:root .table-card .kv {
+  padding: 0 8px;
+}
+
+:root .lounge .lobby-card {
+  padding: 30px 28px 28px;
+}
+
+:root .lounge .home-hero {
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  :root .lounge .surface {
+    box-shadow:
+      inset 0 0 0 5px var(--stationery),
+      inset 0 0 0 6px var(--stationery-rule),
+      0 1px 2px rgba(60, 40, 15, 0.12),
+      0 12px 24px -16px rgba(60, 40, 15, 0.45);
+  }
+
+  :root .lounge .lobby-card {
+    padding: 22px 18px 20px;
+  }
+
+  :root .key-tag {
+    padding-left: 54px;
+  }
+
+  :root .key-tag .game-code {
+    font-size: 26px;
+  }
+}
+
+:root .lounge .home-hero,
+:root .lounge .home-title,
+:root .lounge > .muted,
+:root .lounge .lobby-aside > .muted {
+  color: var(--wall-text);
+}
+
+:root .lounge .home-tagline {
+  color: var(--wall-muted);
+}
+
+:root .lounge .home-title {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+:root .guest-list .seat-chair {
+  --leather: #7a2e24;
+  --leather-light: #a54a3b;
+  --leather-dark: #4a1913;
+  width: 52px;
+  height: 46px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+:root .guest-list .seat-chair .armchair {
+  width: 100%;
+  height: 100%;
+}
+
+:root .guest-list .seat-chair.is-bot {
+  --leather: #2b5a43;
+  --leather-light: #417a5d;
+  --leather-dark: #173a2a;
+}
+
+:root .guest-list .seat-chair.is-empty {
+  --leather: #8c8172;
+  --leather-light: #ada393;
+  --leather-dark: #6b6255;
+  opacity: 0.45;
+}
+
+:root .guest-list .player-row.is-free .player-name {
+  color: var(--muted);
+  font-style: italic;
+}
+
+:root .lounge .table-card {
+  --text: #f1e8d4;
+  --muted: #c9d8c8;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 40%, rgba(255, 255, 255, 0.07), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--felt), var(--felt-dark));
+  box-shadow:
+    inset 0 0 0 6px var(--felt-dark),
+    inset 0 0 0 7px #c9a24a,
+    inset 0 2px 12px rgba(0, 0, 0, 0.45),
+    0 0 0 3px #6b4a2c,
+    0 1px 2px rgba(0, 0, 0, 0.3),
+    0 16px 30px -18px rgba(0, 0, 0, 0.55);
+}
+
+:root .lounge .table-card .card-title {
+  color: #f3dc97;
+  border-bottom-color: rgba(201, 162, 74, 0.45);
+}
+
+:root .lounge .lobby-aside > .primary-button:disabled {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--wall-muted);
+  box-shadow: inset 0 0 0 1px rgba(241, 232, 212, 0.3);
+}
+
+:root .lounge > .top-bar {
+  background: color-mix(in srgb, var(--wall) 82%, black);
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+}
+
+:root .lounge > .top-bar .brand {
+  color: var(--wall-text);
+}
+
+:root .lounge > .top-bar .top-bar-side > .muted {
+  color: var(--wall-muted);
+}
+
+html:has(.lounge),
+html:has(.lounge) body {
+  background: var(--wall);
+}
+
+html:has(.lounge) .site-footer {
+  color: var(--wall-muted);
+}
+
+html:has(.lounge) .site-footer a:hover {
+  color: var(--wall-text);
+}
+
+@media (max-width: 760px) {
+  :root .guest-list .seat-chair {
+    width: 40px;
+    height: 36px;
+  }
+}

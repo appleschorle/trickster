@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"trickster-backend/internal/bot"
 	"trickster-backend/internal/domain"
 )
 
@@ -47,9 +48,13 @@ type Game struct {
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
 	playedThisRound   []domain.Card
+	trickHistory      []domain.Trick
 
 	pending  Timer
 	botTimer Timer
+
+	reactions   map[string]reactionBucket
+	reactionSeq int
 }
 
 func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher, clock Clock) *Game {
@@ -65,6 +70,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		disconnectedAt: map[string]time.Time{},
 		hands:          map[string][]domain.Card{},
 		standings:      map[string]PlayerStanding{},
+		reactions:      map[string]reactionBucket{},
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 	}
@@ -92,7 +98,7 @@ func (g *Game) AddBot(requesterID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+	if err := g.checkHostInLobbyLocked(requesterID, "add or remove bots"); err != nil {
 		return err
 	}
 	if len(g.players) >= g.seats {
@@ -107,7 +113,7 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
-	if err := g.checkHostInLobbyLocked(requesterID); err != nil {
+	if err := g.checkHostInLobbyLocked(requesterID, "add or remove bots"); err != nil {
 		return err
 	}
 	for _, player := range g.players {
@@ -117,6 +123,34 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 		}
 	}
 	return errors.New("no such bot at this table")
+}
+
+func (g *Game) MoveSeat(requesterID, playerID string, toIndex int) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "change the seating"); err != nil {
+		return err
+	}
+	players, err := domain.MoveSeat(g.players, playerID, toIndex)
+	if err != nil {
+		return err
+	}
+	g.players = players
+	g.emitAllLocked()
+	return nil
+}
+
+func (g *Game) ShuffleSeats(requesterID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "change the seating"); err != nil {
+		return err
+	}
+	g.players = domain.ShuffleSeats(g.players)
+	g.emitAllLocked()
+	return nil
 }
 
 func (g *Game) SetReady(playerID string, ready bool) error {
@@ -150,12 +184,12 @@ func (g *Game) allReadyLocked() bool {
 	return true
 }
 
-func (g *Game) checkHostInLobbyLocked(requesterID string) error {
+func (g *Game) checkHostInLobbyLocked(requesterID, action string) error {
 	if g.closed {
 		return errNoSuchTable
 	}
 	if requesterID != g.hostID {
-		return errors.New("only the host can add or remove bots")
+		return errors.New("only the host can " + action)
 	}
 	if g.phase != PhaseLobby {
 		return errors.New("game has already started")
@@ -519,6 +553,7 @@ func (g *Game) startNextRoundLocked() {
 	g.lastTrickWinnerID = nil
 	g.currentTrick = domain.EmptyTrick()
 	g.playedThisRound = nil
+	g.trickHistory = nil
 	firstToAct := g.players[(g.dealerIndex+1)%len(g.players)].ID
 	g.turnOrder = g.rotateFromLocked(firstToAct)
 	g.turnPointer = 0
@@ -571,6 +606,7 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 		standing.TricksWon++
 		g.standings[winnerID] = standing
 		g.lastTrickWinnerID = &winnerID
+		g.trickHistory = append(g.trickHistory, g.currentTrick)
 
 		g.phase = PhaseTrickComplete
 		g.scheduleLocked(trickCompletePause, func() { g.clearTrickLocked(winnerID) })
@@ -795,21 +831,57 @@ func (g *Game) botToActLocked() (domain.Player, bool) {
 	return domain.Player{}, false
 }
 
-func (g *Game) playBotTurnLocked(bot domain.Player) {
-	hand := g.hands[bot.ID]
+func (g *Game) playBotTurnLocked(player domain.Player) {
+	strategy := g.botStrategyLocked()
+	view := g.botViewLocked(player.ID)
 	switch g.phase {
 	case PhaseChoosingTrump:
-		_ = g.chooseTrumpLocked(bot.ID, domain.BotTrump(hand))
+		_ = g.chooseTrumpLocked(player.ID, strategy.ChooseTrump(view))
 	case PhaseBidding:
-		bid := domain.BotBid(hand, g.trumpSuit)
+		bid := strategy.Bid(view)
 		if forbidden, ok := g.forbiddenBidLocked(); ok {
 			bid = domain.AvoidBid(bid, forbidden, g.roundNumber)
 		}
-		_ = g.placeBidLocked(bot.ID, bid)
+		_ = g.placeBidLocked(player.ID, bid)
 	case PhasePlaying:
-		standing := g.standings[bot.ID]
-		wantsTricks := standing.Bid != nil && standing.TricksWon < *standing.Bid
-		card := domain.BotCard(hand, g.currentTrick, g.trumpSuit, bot.ID, wantsTricks)
-		_ = g.playCardLocked(bot.ID, card.ID)
+		card := strategy.Play(view)
+		if !domain.IsCardLegalToPlay(view.Hand, g.currentTrick.LeadSuit, card) {
+			card = domain.LegalCardsToPlay(view.Hand, g.currentTrick.LeadSuit)[0]
+		}
+		_ = g.playCardLocked(player.ID, card.ID)
 	}
+}
+
+func (g *Game) botViewLocked(playerID string) bot.View {
+	seats := make([]string, len(g.players))
+	for i, player := range g.players {
+		seats[i] = player.ID
+	}
+	bids := map[string]int{}
+	won := map[string]int{}
+	for id, standing := range g.standings {
+		if standing.Bid != nil {
+			bids[id] = *standing.Bid
+		}
+		won[id] = standing.TricksWon
+	}
+	view := bot.View{
+		Self:      playerID,
+		Seats:     seats,
+		Hand:      append([]domain.Card{}, g.hands[playerID]...),
+		Round:     g.roundNumber,
+		Trump:     g.trumpSuit,
+		TrumpCard: g.trumpCard,
+		BidOrder:  g.rotateFromLocked(g.players[(g.dealerIndex+1)%len(g.players)].ID),
+		Bids:      bids,
+		Won:       won,
+		Trick:     g.currentTrick,
+		History:   g.trickHistory,
+
+		NoMatchingBids: g.noMatchingBids,
+	}
+	if forbidden, ok := g.forbiddenBidLocked(); ok && g.phase == PhaseBidding {
+		view.Forbidden = &forbidden
+	}
+	return view
 }

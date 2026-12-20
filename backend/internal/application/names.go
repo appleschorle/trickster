@@ -11,7 +11,7 @@ import (
 	"unicode/utf8"
 )
 
-const MaxPlayerNameLength = 24
+const MaxPlayerNameLength = 16
 
 const (
 	tableCodeAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
