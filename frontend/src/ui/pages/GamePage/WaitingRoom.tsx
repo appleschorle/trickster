@@ -209,6 +209,20 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
                 </li>
               )
             })}
+            {Array.from({ length: Math.max(0, state.maxPlayers - count) }, (_, i) => (
+              <li key={`free-${i}`} className="player-row is-free">
+                {isHost && <span className="seat-mover seat-mover-spacer" aria-hidden="true" />}
+                <span className="seat-number">
+                  <span className="visually-hidden">Seat </span>
+                  {count + i + 1}
+                </span>
+                <span className="avatar is-empty" aria-hidden="true" />
+                <span className="player-meta">
+                  <span className="player-name">Free seat</span>
+                  <span className="muted small">Waiting for a player</span>
+                </span>
+              </li>
+            ))}
           </ul>
           <p className="lobby-wait muted">
             <ClockIcon />

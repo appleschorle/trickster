@@ -24,6 +24,10 @@
   margin-right: -6px;
 }
 
+.seat-mover-spacer {
+  width: 32px;
+}
+
 .seat-move-button {
   width: 32px;
   height: 20px;
