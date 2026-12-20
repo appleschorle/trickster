@@ -1,4 +1,5 @@
 import type { GlobalProvider } from '@ladle/react'
+import { useLayoutEffect } from 'react'
 import '@fontsource/inter/latin-400.css'
 import '@fontsource/inter/latin-500.css'
 import '@fontsource/inter/latin-600.css'
@@ -9,4 +10,11 @@ import '@fontsource/space-grotesk/latin-700.css'
 import '../src/index.css'
 import '../src/ui/game.css'
 
-export const Provider: GlobalProvider = ({ children }) => <div className="app-shell">{children}</div>
+export const Provider: GlobalProvider = ({ children, globalState }) => {
+  useLayoutEffect(() => {
+    if (globalState.theme === 'light' || globalState.theme === 'dark') {
+      document.documentElement.dataset.theme = globalState.theme
+    }
+  }, [globalState.theme])
+  return <div className="app-shell">{children}</div>
+}
