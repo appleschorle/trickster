@@ -59,9 +59,11 @@ function finishedGame(names: string[], roundsFor: (seat: number, totalRounds: nu
 
 function Screen({ state }: { state: GameState }) {
   return (
-    <main className="game-main">
-      <GameOver state={state} />
-    </main>
+    <div className="game-body">
+      <main className="game-main">
+        <GameOver state={state} />
+      </main>
+    </div>
   )
 }
 

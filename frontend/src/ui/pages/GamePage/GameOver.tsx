@@ -10,6 +10,40 @@ function signed(points: number): string {
   return points > 0 ? `+${points}` : points < 0 ? `−${-points}` : '0'
 }
 
+function bestBidder(state: GameState): { names: string[]; hits: number } {
+  const hits = state.players.map((player) => ({
+    name: nameFor(state, player.id),
+    hits: state.standings[player.id].rounds.filter((round) => round.bid === round.tricksWon).length,
+  }))
+  const most = Math.max(...hits.map((entry) => entry.hits))
+  return { names: hits.filter((entry) => entry.hits === most).map((entry) => entry.name), hits: most }
+}
+
+function StickyNote({ state }: { state: GameState }) {
+  const { names, hits } = bestBidder(state)
+  return (
+    <aside className="sticky-note" aria-label="Most bids hit">
+      <span className="magnet is-red" aria-hidden="true" />
+      <span className="sticky-note-title">Most bids hit</span>
+      <span className="sticky-note-body">{names.join(' & ')}</span>
+      <span className="sticky-note-detail">
+        {hits} of {state.totalRounds} rounds
+      </span>
+    </aside>
+  )
+}
+
+function MarkerTray() {
+  return (
+    <div className="marker-tray" aria-hidden="true">
+      <span className="marker is-black" />
+      <span className="marker is-blue" />
+      <span className="marker is-red" />
+      <span className="marker-eraser" />
+    </div>
+  )
+}
+
 function RoundCell({ result }: { result: RoundResult | undefined }) {
   if (!result) return <td className="round-cell">–</td>
   const made = result.bid === result.tricksWon
@@ -35,6 +69,9 @@ export function GameOver({ state }: { state: GameState }) {
 
   return (
     <section className="surface game-over whiteboard">
+      <span className="magnet is-blue board-magnet-left" aria-hidden="true" />
+      <span className="magnet is-yellow board-magnet-right" aria-hidden="true" />
+      <StickyNote state={state} />
       <header className="game-over-head">
         <h1 className="game-over-title">{headline}</h1>
         <p className="muted">
@@ -104,6 +141,7 @@ export function GameOver({ state }: { state: GameState }) {
       <button type="button" className="primary-button" onClick={leaveTable}>
         Back to lobby
       </button>
+      <MarkerTray />
     </section>
   )
 }

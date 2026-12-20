@@ -18,7 +18,7 @@
   --win-border: rgba(31, 79, 181, 0.45);
   --win-ink: var(--marker-blue);
   position: relative;
-  margin-bottom: 22px;
+  margin-bottom: 30px;
   color: var(--text);
   border: 0;
   border-radius: 4px;
@@ -38,29 +38,86 @@
     0 22px 34px -16px rgba(20, 30, 45, 0.45);
 }
 
-:root .whiteboard::after {
-  content: '';
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: -22px;
-  height: 12px;
-  border-radius: 0 0 6px 6px;
-  background:
-    linear-gradient(90deg, transparent 8%, var(--marker-black) 8% 15%, transparent 15% 18%, var(--marker-blue) 18% 25%, transparent 25% 28%, var(--marker-red) 28% 35%, transparent 35%) 0 1px / 100% 6px no-repeat,
-    linear-gradient(180deg, var(--frame-light), var(--frame) 60%, var(--frame-dark));
-  box-shadow: 0 4px 8px -3px rgba(20, 30, 45, 0.4);
-  pointer-events: none;
+:root[data-theme='dark'] .whiteboard {
+  --board: #26332d;
+  --marker-black: #f1efe8;
+  --marker-blue: #a9c8f5;
+  --marker-red: #f4a3a3;
+  --marker-green: #a8deb2;
+  --frame: #7a5638;
+  --frame-light: #a37a54;
+  --frame-dark: #4a321f;
+  --muted: #c3c9c4;
+  --divider: rgba(240, 238, 230, 0.2);
+  --border: rgba(240, 238, 230, 0.2);
+  --subtle: rgba(240, 238, 230, 0.05);
+  --win-bg: rgba(169, 200, 245, 0.1);
+  --win-border: rgba(169, 200, 245, 0.55);
+  background-image:
+    radial-gradient(ellipse 30% 12% at 22% 20%, rgba(235, 240, 235, 0.07), transparent 70%),
+    radial-gradient(ellipse 26% 10% at 70% 58%, rgba(235, 240, 235, 0.06), transparent 70%),
+    radial-gradient(ellipse 34% 9% at 40% 86%, rgba(235, 240, 235, 0.05), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #2a3832, #212c27);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 2px 10px rgba(0, 0, 0, 0.45),
+    0 0 0 8px var(--frame),
+    0 -1px 0 8px var(--frame-light),
+    0 1px 0 8px var(--frame-dark),
+    0 0 0 9px rgba(0, 0, 0, 0.55),
+    0 22px 34px -16px rgba(0, 0, 0, 0.8);
 }
 
-:root[data-theme='dark'] .whiteboard {
-  --board: #e4e8ec;
-  --frame: #7c838c;
-  --frame-light: #a4abb4;
-  --frame-dark: #4b5158;
-  background-image:
-    linear-gradient(118deg, transparent 32%, rgba(255, 255, 255, 0.35) 42%, transparent 54%),
-    linear-gradient(180deg, #e9edf1, #dce1e6);
+:root[data-theme='dark'] .whiteboard .card-title,
+:root[data-theme='dark'] .whiteboard .game-over-title,
+:root[data-theme='dark'] .whiteboard .final-score,
+:root[data-theme='dark'] .whiteboard .final-place,
+:root[data-theme='dark'] .whiteboard .final-name,
+:root[data-theme='dark'] .whiteboard .round-points {
+  opacity: 0.93;
+  text-shadow:
+    0 0 1px color-mix(in srgb, currentColor 60%, transparent),
+    0 0 5px color-mix(in srgb, currentColor 14%, transparent);
+}
+
+:root[data-theme='dark'] .whiteboard .card-title {
+  color: #f3e08a;
+}
+
+:root[data-theme='dark'] .whiteboard .final-row.is-winner {
+  border-style: dashed;
+}
+
+:root[data-theme='dark'] .whiteboard .marker-tray {
+  background: linear-gradient(180deg, var(--frame-light), var(--frame) 50%, var(--frame-dark));
+}
+
+:root[data-theme='dark'] .whiteboard .marker {
+  width: 46px;
+  height: 10px;
+  border-radius: 5px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0 20%, rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 8%, transparent 8% 92%, rgba(255, 255, 255, 0.25) 92%),
+    var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme='dark'] .whiteboard .marker::before,
+:root[data-theme='dark'] .whiteboard .marker::after {
+  content: none;
+}
+
+:root[data-theme='dark'] .whiteboard .marker.is-blue {
+  --ink: #f3e08a;
+  width: 32px;
+}
+
+:root[data-theme='dark'] .whiteboard .marker-eraser {
+  background:
+    linear-gradient(180deg, transparent 58%, #6e6a63 58%),
+    linear-gradient(180deg, #b08a62, #7d5c3c);
 }
 
 :root .whiteboard .card-title,
@@ -120,5 +177,201 @@
       0 0 0 4px var(--frame),
       0 1px 0 4px var(--frame-dark),
       0 16px 26px -14px rgba(20, 30, 45, 0.45);
+  }
+}
+
+:root .whiteboard .card-title,
+:root .whiteboard .game-over-title,
+:root .whiteboard .final-score,
+:root .whiteboard .final-place,
+:root .whiteboard .round-points {
+  text-shadow:
+    0 0 0.6px currentColor,
+    0.5px 0.3px 0 color-mix(in srgb, currentColor 30%, transparent);
+}
+
+:root .magnet {
+  position: absolute;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 10%, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(circle at 50% 60%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.28) 100%),
+    var(--magnet);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 4px 5px -1px rgba(20, 30, 45, 0.45);
+  pointer-events: none;
+}
+
+:root .magnet.is-red {
+  --magnet: #d33a2c;
+}
+
+:root .magnet.is-blue {
+  --magnet: #2f63c9;
+}
+
+:root .magnet.is-yellow {
+  --magnet: #f0b52a;
+}
+
+:root .board-magnet-left {
+  top: 14px;
+  left: 16px;
+}
+
+:root .board-magnet-right {
+  right: 22px;
+  bottom: 20px;
+}
+
+:root .sticky-note {
+  position: absolute;
+  top: 30px;
+  right: 34px;
+  z-index: 1;
+  width: 156px;
+  padding: 20px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #3a2f12;
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  background: linear-gradient(170deg, #fff2a0 0%, #fde67a 55%, #f6d75c 100%);
+  box-shadow:
+    0 1px 1px rgba(80, 60, 10, 0.2),
+    0 10px 14px -8px rgba(60, 45, 10, 0.45);
+  transform: rotate(3.5deg);
+}
+
+:root .sticky-note > .magnet {
+  top: -9px;
+  left: 50%;
+  margin-left: -11px;
+}
+
+:root .sticky-note-title {
+  font-size: 17px;
+  color: #6b5a22;
+}
+
+:root .sticky-note-body {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+:root .sticky-note-detail {
+  font-size: 17px;
+  color: #6b5a22;
+}
+
+:root .marker-tray {
+  position: absolute;
+  left: 50%;
+  bottom: -30px;
+  width: min(460px, 70%);
+  height: 16px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 18px 3px;
+  border-radius: 0 0 7px 7px;
+  background: linear-gradient(180deg, var(--frame-light), var(--frame) 55%, var(--frame-dark));
+  box-shadow:
+    inset 0 2px 2px rgba(20, 30, 45, 0.25),
+    0 5px 9px -4px rgba(20, 30, 45, 0.45);
+  pointer-events: none;
+}
+
+:root .marker {
+  position: relative;
+  width: 104px;
+  height: 13px;
+  border-radius: 7px 3px 3px 7px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 14%, rgba(255, 255, 255, 0) 42%, rgba(0, 0, 0, 0.28) 100%),
+    linear-gradient(90deg, transparent 33%, rgba(0, 0, 0, 0.35) 33% 34.5%, transparent 34.5%),
+    linear-gradient(90deg, transparent 44%, #f3f3f0 44% 80%, transparent 80%),
+    linear-gradient(90deg, var(--ink) 0 33%, #e9eaec 33% 100%);
+  box-shadow: 0 2px 2px rgba(20, 30, 45, 0.35);
+}
+
+:root .marker::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 26%;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--ink);
+  opacity: 0.85;
+}
+
+:root .marker::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  width: 6px;
+  height: 9px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.3)), var(--ink);
+}
+
+:root .marker.is-black {
+  --ink: var(--marker-black);
+  transform: rotate(-1deg);
+}
+
+:root .marker.is-blue {
+  --ink: var(--marker-blue);
+}
+
+:root .marker.is-red {
+  --ink: var(--marker-red);
+  transform: rotate(1.5deg);
+}
+
+:root .marker-eraser {
+  width: 58px;
+  height: 17px;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, transparent 62%, #3d4046 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.2)),
+    #22252a;
+  box-shadow: 0 2px 2px rgba(20, 30, 45, 0.35);
+}
+
+@media (max-width: 760px) {
+  :root .sticky-note {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: center;
+    margin: 6px auto 4px;
+    transform: rotate(-2deg);
+  }
+
+  :root .marker {
+    width: 74px;
+  }
+
+  :root .marker-tray {
+    gap: 8px;
+    width: 86%;
+  }
+
+  :root .marker-eraser {
+    width: 40px;
   }
 }
