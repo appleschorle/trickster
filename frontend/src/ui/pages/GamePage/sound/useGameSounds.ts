@@ -3,6 +3,7 @@ import { needsMyAction } from '../../../../game/turn'
 import type { GameState } from '../../../../game/types'
 import { sounds, startMusic, stopMusic } from './engine'
 import { useSoundSettings } from './settings'
+import { buzzForTurn } from './haptics'
 
 function leaderChanged(before: GameState, state: GameState): boolean {
   const { winningCardId, plays } = state.currentTrick
@@ -42,7 +43,10 @@ export function useGameSounds(state: GameState) {
     }
     if (state.currentTrick.plays.length > before.currentTrick.plays.length) sounds.cardPlayed()
     if (leaderChanged(before, state)) sounds.leadTaken(trickWinnerIsMe(state))
-    if (needsMyAction(state) && !needsMyAction(before)) sounds.yourTurn()
+    if (needsMyAction(state) && !needsMyAction(before)) {
+      sounds.yourTurn()
+      buzzForTurn()
+    }
   }, [state])
 
   useEffect(() => {
