@@ -173,7 +173,7 @@ export function TrickArea({ state, action }: { state: GameState; action?: ReactN
                       </span>
                     )}
                   </div>
-                  <div className="trick-seat" ref={seatRef(playerId)}>
+                  <div className="trick-seat" ref={seatRef(playerId)} data-seat={playerId}>
                     {card ? (
                       <div className={cardClasses.filter(Boolean).join(' ')} style={collectStyle}>
                         <PlayingCard card={card} size="lg" label={`${who}: ${cardLabel(card)}`} />

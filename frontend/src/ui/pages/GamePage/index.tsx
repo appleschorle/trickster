@@ -1,6 +1,7 @@
 import { BiddingPanel } from './BiddingPanel'
 import { GameOver } from './GameOver'
 import { Hand } from './Hand'
+import { DealAnimation } from './DealAnimation'
 import { Scoreboard } from './Scoreboard'
 import { TrickArea } from './TrickArea'
 import { TrumpChooser } from './TrumpChooser'
@@ -100,6 +101,7 @@ export function GameView({ state, status, error, onShowRules }: GameViewProps) {
             {error && <p className="error-text">{error}</p>}
             {finished ? <GameOver state={state} /> : <TrickArea state={state} action={action} />}
             {!finished && <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />}
+            {!finished && <DealAnimation state={state} />}
           </main>
 
           {!finished && (
