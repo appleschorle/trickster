@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 type Suit string
 
 const (
@@ -12,12 +14,7 @@ const (
 var Suits = []Suit{Hearts, Diamonds, Clubs, Spades}
 
 func (s Suit) Valid() bool {
-	for _, suit := range Suits {
-		if s == suit {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(Suits, s)
 }
 
 type CardKind string

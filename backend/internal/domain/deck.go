@@ -22,11 +22,11 @@ func CreateDeck() []Card {
 		}
 	}
 
-	for i := 0; i < AcesPerDeck; i++ {
+	for i := range AcesPerDeck {
 		cards = append(cards, Card{ID: fmt.Sprintf("Ace-%d", i), Kind: Ace})
 	}
 
-	for i := 0; i < JokersPerDeck; i++ {
+	for i := range JokersPerDeck {
 		cards = append(cards, Card{ID: fmt.Sprintf("Joker-%d", i), Kind: Joker})
 	}
 
