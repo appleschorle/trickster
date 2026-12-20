@@ -53,10 +53,23 @@ function LiveChip({ standing }: { standing: PlayerStanding }) {
   )
 }
 
+function firstToAct(state: GameState): { playerId: string | null; label: string } {
+  if (state.phase === 'playing' || state.phase === 'trick-complete') {
+    return { playerId: state.currentTrick.plays[0]?.playerId ?? state.turnPlayerId, label: 'leads' }
+  }
+  if (state.phase === 'bidding' || state.phase === 'choosing-trump') {
+    const dealer = state.players.findIndex((player) => player.id === state.dealerPlayerId)
+    const next = dealer < 0 ? undefined : state.players[(dealer + 1) % state.players.length]
+    return { playerId: next?.id ?? null, label: 'bids first' }
+  }
+  return { playerId: null, label: '' }
+}
+
 function tagFor(state: GameState, playerId: string): string {
   const tags: string[] = []
-  if (playerId === state.turnPlayerId) tags.push(playerId === state.selfPlayerId ? 'your turn' : 'to play')
   if (playerId === state.dealerPlayerId) tags.push('dealer')
+  const first = firstToAct(state)
+  if (playerId === first.playerId) tags.push(first.label)
   return tags.join(' · ')
 }
 
