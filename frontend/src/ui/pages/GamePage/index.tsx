@@ -82,8 +82,9 @@ export function GameView({ state, status, error, onShowRules }: GameViewProps) {
             <>
               {!finished && state.canCancel && (
                 <button type="button" className="danger-button" onClick={confirmCancel}>
-                  Cancel
-                  <span className="wide-only">{isHost ? ' game' : ' (host offline)'}</span>
+                  <span>
+                    Cancel<span className="wide-only">{isHost ? ' game' : ' (host offline)'}</span>
+                  </span>
                 </button>
               )}
               <SoundToggle />

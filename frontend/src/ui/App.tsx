@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import './game.css'
 import { connect, useGame } from '../game/connection'
-import { SiteFooter } from './SiteFooter'
+import { SiteFooter } from './components/SiteFooter'
 import { useOverlay } from './overlay'
 import { GamePage } from './pages/GamePage'
 import { ImprintPage, PrivacyPage } from './pages/LegalPage'

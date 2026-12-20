@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import type { GameState } from '../../../game/types'
-import { CrownIcon } from '../../components/Icons'
 import { nameFor } from './roundStats'
 import './scoreRace.css'
 
@@ -185,7 +184,6 @@ export function ScoreRace({ state }: { state: GameState }) {
     setActive(Math.min(rounds, Math.max(0, next)))
   }
 
-  const activeLeaders = active !== null && active > 0 ? leadersAt(series, active) : []
   const activeRows = active === null ? [] : [...series].sort((a, b) => b.totals[active] - a.totals[active])
   const activeText =
     active === null
@@ -346,8 +344,11 @@ export function ScoreRace({ state }: { state: GameState }) {
                   <span className="score-race-key" style={{ background: seriesColor(s) }} />
                   <strong>{score(s.totals[active])}</strong>
                   <span className="score-race-tooltip-name">{s.name}</span>
-                  {active > 0 && <span className="score-race-tooltip-delta">{signed(s.points[active - 1])}</span>}
-                  {activeLeaders.includes(s) && <CrownIcon size={12} filled />}
+                  {active > 0 && (
+                    <span className={`score-race-tooltip-delta ${s.points[active - 1] > 0 ? 'is-hit' : 'is-miss'}`}>
+                      {signed(s.points[active - 1])}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

@@ -1,5 +1,5 @@
-import { SOURCE_URL, SOURCE_URL_SET } from './pages/LegalPage/legal'
-import type { Overlay } from './overlay'
+import { SOURCE_URL, SOURCE_URL_SET } from '../../pages/LegalPage/legal'
+import type { Overlay } from '../../overlay'
 
 const VERSION = import.meta.env.VITE_VERSION || 'dev'
 

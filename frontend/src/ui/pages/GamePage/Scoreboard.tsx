@@ -27,22 +27,26 @@ function formatPoints(points: number): string {
   return points >= 0 ? `+${points}` : `\u2212${-points}`
 }
 
-function LastRoundChip({ standing }: { standing: PlayerStanding }) {
-  const last = standing.rounds.at(-1)
-  if (!last) {
+function roundPoints(bid: number, tricksWon: number): number {
+  return bid === tricksWon ? 20 + 10 * bid : -10 * Math.abs(bid - tricksWon)
+}
+
+function LiveChip({ standing }: { standing: PlayerStanding }) {
+  if (standing.bid === null) {
     return (
       <span className="round-delta is-placeholder" aria-hidden="true">
         +00
       </span>
     )
   }
-  const text = formatPoints(last.points)
+  const points = roundPoints(standing.bid, standing.tricksWon)
+  const text = formatPoints(points)
   return (
     <span
-      key={standing.rounds.length}
-      className={`round-delta ${last.points > 0 ? 'is-hit' : 'is-miss'}`}
-      title={`Last round: ${text}`}
-      aria-label={`Last round ${text}`}
+      key={text}
+      className={`round-delta ${points > 0 ? 'is-hit' : 'is-miss'}`}
+      title={`This round so far: ${text}`}
+      aria-label={`This round so far ${text}`}
     >
       {text}
     </span>
@@ -116,7 +120,7 @@ export function Scoreboard({ state }: { state: GameState }) {
                 <td className="num">
                   <span className="pts-cell">
                     <span className="strong">{standing.score}</span>
-                    <LastRoundChip standing={standing} />
+                    <LiveChip standing={standing} />
                   </span>
                 </td>
               </tr>
