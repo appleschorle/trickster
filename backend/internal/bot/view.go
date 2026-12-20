@@ -17,6 +17,8 @@ type View struct {
 	Trick     domain.Trick
 	History   []domain.Trick
 	Forbidden *int
+
+	NoMatchingBids bool
 }
 
 type Strategy interface {

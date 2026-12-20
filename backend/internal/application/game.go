@@ -832,7 +832,7 @@ func (g *Game) botToActLocked() (domain.Player, bool) {
 }
 
 func (g *Game) playBotTurnLocked(player domain.Player) {
-	strategy := botStrategy()
+	strategy := g.botStrategyLocked()
 	view := g.botViewLocked(player.ID)
 	switch g.phase {
 	case PhaseChoosingTrump:
@@ -877,6 +877,8 @@ func (g *Game) botViewLocked(playerID string) bot.View {
 		Won:       won,
 		Trick:     g.currentTrick,
 		History:   g.trickHistory,
+
+		NoMatchingBids: g.noMatchingBids,
 	}
 	if forbidden, ok := g.forbiddenBidLocked(); ok && g.phase == PhaseBidding {
 		view.Forbidden = &forbidden

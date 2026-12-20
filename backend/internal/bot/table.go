@@ -120,6 +120,8 @@ func (r *round) view(id string) View {
 		Won:       r.won,
 		Trick:     r.trick,
 		History:   r.history,
+
+		NoMatchingBids: r.noMatchingBids,
 	}
 	if forbidden, ok := r.forbidden(id); ok {
 		v.Forbidden = &forbidden
