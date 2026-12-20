@@ -1,6 +1,7 @@
 import { SUITS, isSuit, type Card, type CardType, type Suit } from '../../../game/types'
 import { cardLabel } from './cardLabel'
 import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from './cardPaths'
+import './cardBack.css'
 
 export type CardSize = 'xs' | 'sm' | 'md' | 'lg'
 
@@ -48,6 +49,16 @@ export function CardFace({
       )}
       <svg className="card-symbol" viewBox="0 0 24 24" aria-hidden="true">
         <path d={symbol(card)} />
+      </svg>
+    </span>
+  )
+}
+
+export function CardBack({ size = 'sm' }: { size?: CardSize }) {
+  return (
+    <span className={`playing-card card-back size-${size}`} aria-hidden="true">
+      <svg className="card-back-medallion" viewBox="0 0 24 24">
+        <path d={STAR_PATH} />
       </svg>
     </span>
   )

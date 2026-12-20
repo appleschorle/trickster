@@ -53,6 +53,7 @@ function effect(play: (bus: GainNode, now: number) => void) {
 export const sounds = {
   yourTurn: () => effect(voices.yourTurn),
   cardPlayed: () => effect(voices.cardPlayed),
+  cardDealt: () => effect(voices.cardDealt),
   trickWon: (mine: boolean) => effect((bus, now) => voices.trickWon(bus, now, mine)),
   leadTaken: (mine: boolean) => effect((bus, now) => voices.leadTaken(bus, now, mine)),
   roundOver: () => effect(voices.roundOver),

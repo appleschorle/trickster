@@ -176,6 +176,12 @@ export function cardPlayed(dest: AudioNode, at: number) {
   tock(dest, { at: at + 0.055, freq: 150 * j, volume: 0.32 })
 }
 
+export function cardDealt(dest: AudioNode, at: number) {
+  const j = jitter(0.2)
+  noise(dest, { at, attack: 0.004, peak: 0.11, release: 0.05, from: 4200 * j, to: 2600 * j, q: 0.8 })
+  tock(dest, { at: at + 0.03, freq: 190 * j, volume: 0.1 })
+}
+
 export function trickWon(dest: AudioNode, at: number, mine: boolean) {
   for (let i = 0; i < 3; i++) {
     const j = jitter(0.2)
