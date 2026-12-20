@@ -50,6 +50,9 @@ type Game struct {
 
 	pending  Timer
 	botTimer Timer
+
+	reactions   map[string]reactionBucket
+	reactionSeq int
 }
 
 func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher, clock Clock) *Game {
@@ -65,6 +68,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		disconnectedAt: map[string]time.Time{},
 		hands:          map[string][]domain.Card{},
 		standings:      map[string]PlayerStanding{},
+		reactions:      map[string]reactionBucket{},
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 	}

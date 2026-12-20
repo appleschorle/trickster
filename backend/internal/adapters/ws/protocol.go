@@ -38,6 +38,17 @@ type chooseTrumpMessage struct {
 	Suit string `json:"suit"`
 }
 
+type sendReactionMessage struct {
+	Reaction string `json:"reaction"`
+}
+
+type outgoingReactionMessage struct {
+	Type     string `json:"type"`
+	Seq      int    `json:"seq"`
+	PlayerID string `json:"playerId"`
+	Reaction string `json:"reaction"`
+}
+
 type cardDTO struct {
 	ID   string `json:"id"`
 	Kind string `json:"kind"`

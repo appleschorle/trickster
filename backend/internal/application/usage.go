@@ -57,6 +57,10 @@ func (t *usageTracker) PublishState(playerID string, view View) {
 	t.next.PublishState(playerID, view)
 }
 
+func (t *usageTracker) PublishReaction(playerID string, event ReactionEvent) {
+	t.next.PublishReaction(playerID, event)
+}
+
 func (t *usageTracker) observe(view View) {
 	t.mu.Lock()
 	defer t.mu.Unlock()

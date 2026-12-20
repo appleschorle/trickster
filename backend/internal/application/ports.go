@@ -4,6 +4,7 @@ import "time"
 
 type Publisher interface {
 	PublishState(playerID string, view View)
+	PublishReaction(playerID string, event ReactionEvent)
 }
 
 type SeatReleaser interface {
