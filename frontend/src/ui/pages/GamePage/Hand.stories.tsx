@@ -1,6 +1,8 @@
 import type { Card, GamePhase, GameState, Suit } from '../../../game/types'
 import { ACE_RANK, JOKER_RANK } from '../../../game/types'
+import { useState } from 'react'
 import { Hand } from './Hand'
+import { setHandLayout, type HandLayout } from './handLayout'
 
 const suited = (kind: Suit, rank: number): Card => ({
   id: `${kind}-${rank}`,
@@ -66,7 +68,8 @@ function handState(hand: Card[], phase: GamePhase, options: { myTurn?: boolean; 
   }
 }
 
-function Frame({ state }: { state: GameState }) {
+function Frame({ state, layout = 'overlap' }: { state: GameState; layout?: HandLayout }) {
+  useState(() => setHandLayout(layout))
   return (
     <main className="game-main">
       <Hand state={state} onPlayCard={() => {}} />
@@ -102,6 +105,10 @@ export const FullHandYourTurn = () => (
     })}
   />
 )
+export const FullHandYourTurnSpread = () => (
+  <Frame layout="spread" state={handState(FULL_HAND, 'playing', { myTurn: true, leadSuit: 'Spades' })} />
+)
+export const SmallHandSpread = () => <Frame layout="spread" state={handState(SMALL_HAND, 'playing')} />
 export const LastCard = () => <Frame state={handState([suited('Clubs', 7)], 'playing', { myTurn: true })} />
 export const FullHandAllPlayable = () => <Frame state={handState(FULL_HAND, 'playing', { myTurn: true })} />
 export const AllGoldenAces = () => <Frame state={handState([0, 1, 2, 3].map(ace), 'playing', { myTurn: true })} />

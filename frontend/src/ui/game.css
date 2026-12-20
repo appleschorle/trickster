@@ -1343,24 +1343,70 @@ button:disabled {
   height: 28px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hand-layout-toggle {
+  width: 34px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.hand-layout-toggle:hover {
+  color: var(--text);
 }
 
 .hand-row {
   grid-area: row;
   min-height: 136px;
+  padding-top: 16px;
+  container-type: inline-size;
+}
+
+.hand-fan {
+  --card-w: 84px;
+  --gap: 10px;
+  --min-step: 30px;
+  --step: clamp(
+    var(--min-step),
+    (100cqw - var(--card-w) - 2px) / max(var(--count) - 1, 1),
+    var(--card-w) + var(--gap)
+  );
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 16px;
+  row-gap: 10px;
+  margin-right: calc(var(--card-w) - var(--step));
+}
+
+.hand.is-spread .hand-fan {
+  --min-step: calc(var(--card-w) + var(--gap));
+}
+
+.hand.is-overlap {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'row'
+    'button';
+}
+
+.hand.is-overlap .play-button {
+  justify-self: end;
 }
 
 .hand-card {
   position: relative;
   padding: 0;
   border: 0;
-  background: none;
+  background: var(--surface);
   border-radius: 10px;
   transition: transform 0.15s ease;
+}
+
+.hand-fan .hand-card {
+  margin-right: calc(var(--step) - var(--card-w));
 }
 
 .hand-card:disabled {
@@ -1368,7 +1414,21 @@ button:disabled {
 }
 
 .hand-card:not(:disabled):hover {
+  z-index: 2;
   transform: translateY(-6px);
+}
+
+.hand-card.is-selected {
+  z-index: 1;
+}
+
+.hand.is-overlap .hand-card .blocked-badge {
+  top: auto;
+  right: auto;
+  bottom: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
 }
 
 .hand-card:not(:disabled):hover .playing-card {
@@ -2155,8 +2215,19 @@ button:disabled {
 
   .hand-row {
     min-height: 0;
-    gap: 8px 0;
-    padding: 12px 0 0 22px;
+    padding-top: 12px;
+  }
+
+  .hand-fan,
+  .hand.is-spread .hand-fan {
+    --card-w: 56px;
+    --gap: 8px;
+    --min-step: 24px;
+    row-gap: 8px;
+  }
+
+  .hand-layout-toggle {
+    display: none;
   }
 
   .playing-card.size-md {
@@ -2168,18 +2239,10 @@ button:disabled {
   }
 
   .hand-card {
-    margin-left: -22px;
-  }
-
-  .hand-card.is-selected {
-    z-index: 1;
-  }
-
-  .hand-card {
     border-radius: 8px;
-    background: var(--surface);
   }
 
+  .hand.is-overlap .hand-card .blocked-badge,
   .hand-card .blocked-badge {
     display: none;
   }

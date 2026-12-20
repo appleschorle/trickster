@@ -1,6 +1,8 @@
 import { ACE_RANK, JOKER_RANK, SUITS } from '../../../game/types'
 import type { Card, GamePhase, GameState, PlayerStanding, Suit, TrickPlay } from '../../../game/types'
+import { useState } from 'react'
 import { GameView } from '.'
+import { setHandLayout, type HandLayout } from './handLayout'
 
 const NAMES = ['Eugene', 'Maximiliana Ruiz', 'Bartholomew Finn', 'Cy', 'Dov', 'Esperanza']
 const DECK: Card[] = [
@@ -102,8 +104,13 @@ function gameState({ players: count, phase, roundNumber, played = 0, myTurn = fa
   }
 }
 
-const Page = ({ setup }: { setup: Setup }) => (
-  <GameView state={gameState(setup)} status="connected" error={null} onShowRules={() => {}} />
+function Page({ setup, layout = 'overlap' }: { setup: Setup; layout?: HandLayout }) {
+  useState(() => setHandLayout(layout))
+  return <GameView state={gameState(setup)} status="connected" error={null} onShowRules={() => {}} />
+}
+
+export const YourTurnThreeFullHandSpread = () => (
+  <Page layout="spread" setup={{ players: 3, phase: 'playing', roundNumber: 20, played: 2, myTurn: true }} />
 )
 
 export const WaitingRoomSix = () => <Page setup={{ players: 6, phase: 'lobby', roundNumber: 1 }} />
