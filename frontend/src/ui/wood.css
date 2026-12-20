@@ -19,22 +19,24 @@
   --primary-bg: #3f2a1b;
   --primary-fg: #fbf3e4;
 
-  --wood: #7a5639;
-  --wood-text: #fff8ec;
-  --wood-muted: #f6e9d6;
-  --wood-ok: #c3f0cf;
-  --wood-danger: #ffd3c8;
-  --wood-win: #ffe29a;
-  --wood-light: rgba(255, 222, 170, 0.2);
-  --rim: #452a17;
-  --rim-light: #a57650;
-  --rim-dark: #22140a;
-  --chalk: rgba(255, 246, 228, 0.6);
-  --slot-bed: rgba(58, 30, 10, 0.24);
-  --slot-edge: rgba(255, 244, 222, 0.8);
-  --slot-edge-strong: #fff6e4;
-  --slot-inset: inset 0 2px 7px rgba(40, 18, 4, 0.5), inset 0 0 0 1px rgba(40, 18, 4, 0.3);
-  --table-shadow: 0 24px 36px -14px rgba(40, 30, 15, 0.5);
+  --wood: #6f5d4d;
+  --table-label: rgba(246, 238, 224, 0.92);
+  --wood-text: #2b2015;
+  --wood-muted: #4d3b28;
+  --wood-ok: #17502a;
+  --wood-danger: #861616;
+  --wood-win: #5a3d05;
+  --chalk: rgba(70, 45, 20, 0.35);
+  --slot-bed: rgba(238, 225, 202, 0.86);
+  --slot-edge: rgba(255, 252, 245, 0.85);
+  --slot-edge-strong: #ffffff;
+  --slot-inset: inset 0 1px 3px rgba(80, 50, 20, 0.22);
+  --table-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 3px #5e4c3e,
+    0 0 0 4px rgba(95, 65, 30, 0.35),
+    0 2px 3px 4px rgba(70, 45, 20, 0.12),
+    0 24px 40px -20px rgba(70, 45, 20, 0.45);
 
   --brass: #c9a24a;
   --brass-ink: #2a1a06;
@@ -89,22 +91,23 @@
   --primary-bg: #d6a947;
   --primary-fg: #241708;
 
-  --wood: #4a3020;
+  --wood: #3a2a24;
+  --table-label: rgba(22, 18, 15, 0.88);
   --wood-text: #f6ead6;
   --wood-muted: #e3cda9;
   --wood-ok: #a6e6b8;
   --wood-danger: #ffb0a2;
   --wood-win: #f6d886;
-  --wood-light: rgba(255, 196, 130, 0.14);
-  --rim: #2a1a10;
-  --rim-light: #4a3020;
-  --rim-dark: #0d0805;
   --chalk: rgba(255, 240, 215, 0.4);
-  --slot-bed: rgba(0, 0, 0, 0.38);
+  --slot-bed: rgba(28, 22, 17, 0.86);
   --slot-edge: rgba(255, 236, 205, 0.55);
   --slot-edge-strong: rgba(255, 240, 215, 0.9);
-  --slot-inset: inset 0 2px 9px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(0, 0, 0, 0.4);
-  --table-shadow: 0 22px 36px -12px rgba(0, 0, 0, 0.8);
+  --slot-inset: inset 0 1px 5px rgba(0, 0, 0, 0.55);
+  --table-edge:
+    inset 0 1px 0 rgba(255, 230, 200, 0.12),
+    0 0 0 3px #2a1d18,
+    0 0 0 4px rgba(0, 0, 0, 0.5),
+    0 24px 40px -18px rgba(0, 0, 0, 0.75);
 
   --turn-wash: rgba(214, 170, 70, 0.16);
   --turn-glow: rgba(214, 170, 70, 0.3);
@@ -179,18 +182,29 @@ body {
   --win-ink: var(--wood-win);
   color: var(--text);
   border: 0;
-  border-radius: 28px;
+  border-radius: 18px;
   background-color: var(--wood);
-  background-image:
-    radial-gradient(ellipse 75% 65% at 50% 35%, var(--wood-light), transparent 75%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='320'%3E%3Cfilter id='g' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.003 0.1125' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.15 0 0 0 0 0.04 0 0 0 1.1 -0.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  box-shadow:
-    inset 0 3px 10px rgba(30, 15, 4, 0.45),
-    inset 0 -1px 0 rgba(255, 236, 205, 0.18),
-    0 0 0 2px var(--rim-light),
-    0 0 0 10px var(--rim),
-    0 0 0 11px var(--rim-dark),
-    var(--table-shadow);
+  background-image: url('./assets/wood044.webp');
+  background-size: 820px;
+  box-shadow: var(--table-edge);
+}
+
+:root[data-theme='dark'] .surface.table-area {
+  background-image: url('./assets/woodfloor011.webp');
+}
+
+:root .table-area .table-head > .eyebrow,
+:root .table-area .trick-name,
+:root .table-area .seat-tally {
+  box-sizing: border-box;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--table-label);
+  text-shadow: none;
+}
+
+:root .table-area .table-head > .eyebrow {
+  padding: 4px 9px;
 }
 
 :root .table-area .trick-status {
@@ -473,13 +487,7 @@ body {
 
 @media (max-width: 760px) {
   :root .surface.table-area {
-    border-radius: 22px;
-    box-shadow:
-      inset 0 3px 10px rgba(30, 15, 4, 0.45),
-      0 0 0 2px var(--rim-light),
-      0 0 0 6px var(--rim),
-      0 0 0 7px var(--rim-dark),
-      var(--table-shadow);
+    border-radius: 14px;
   }
 
   :root .game-aside .note {
@@ -605,13 +613,6 @@ body {
   --danger-ink: var(--wood-danger);
 }
 
-:root:not([data-theme='dark']) .table-area .trick-name,
-:root:not([data-theme='dark']) .table-area .seat-tally,
-:root:not([data-theme='dark']) .table-area .table-head > .eyebrow,
-:root:not([data-theme='dark']) .table-area .slot-bid {
-  text-shadow: 0 1px 2px rgba(25, 12, 4, 0.55);
-}
-
 :root:not([data-theme='dark']) .table-area .action-panel,
 :root:not([data-theme='dark']) .table-area .turn-pill.is-other,
 :root:not([data-theme='dark']) .table-area .recap-tile {
@@ -655,23 +656,4 @@ body {
     0 0 0 4px rgba(214, 170, 70, 0.22),
     0 10px 24px -12px rgba(120, 80, 20, 0.55);
   outline-color: rgba(168, 122, 30, 0.45);
-}
-
-:root:not([data-theme='dark']) .surface.table-area {
-  --rim-width: 7px;
-  box-shadow:
-    inset 0 2px 8px rgba(30, 15, 4, 0.35),
-    inset 0 -1px 0 rgba(255, 236, 205, 0.18),
-    0 0 0 1px rgba(255, 228, 190, 0.3),
-    0 0 0 var(--rim-width) #5e3f28,
-    0 -1px 0 var(--rim-width) rgba(255, 232, 200, 0.7),
-    0 1px 0 var(--rim-width) rgba(45, 28, 14, 0.45),
-    0 3px 4px var(--rim-width) rgba(45, 28, 14, 0.18),
-    0 22px 32px -12px rgba(40, 30, 15, 0.4);
-}
-
-@media (max-width: 760px) {
-  :root:not([data-theme='dark']) .surface.table-area {
-    --rim-width: 5px;
-  }
 }
