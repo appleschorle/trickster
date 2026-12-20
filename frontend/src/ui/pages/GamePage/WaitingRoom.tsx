@@ -11,7 +11,7 @@ import {
 } from '../../../game/connection'
 import type { GameState, Player } from '../../../game/types'
 import { CopyButton } from './CopyButton'
-import { BackIcon } from '../../components/Icons'
+import { ArmchairIcon, BackIcon } from '../../components/Icons'
 import { Brand, TopBar } from '../../components/TopBar'
 import './waitingRoom.css'
 
@@ -187,8 +187,8 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
                     <span className="visually-hidden">Seat </span>
                     {index + 1}
                   </span>
-                  <span className="avatar" aria-hidden="true">
-                    {player.name.charAt(0).toUpperCase()}
+                  <span className={`avatar seat-chair${player.bot ? ' is-bot' : ''}`} aria-hidden="true">
+                    <ArmchairIcon />
                   </span>
                   <span className="player-meta">
                     <span className="player-name">
@@ -216,7 +216,9 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
                   <span className="visually-hidden">Seat </span>
                   {count + i + 1}
                 </span>
-                <span className="avatar is-empty" aria-hidden="true" />
+                <span className="avatar seat-chair is-empty" aria-hidden="true">
+                  <ArmchairIcon />
+                </span>
                 <span className="player-meta">
                   <span className="player-name">Free seat</span>
                   <span className="muted small">Waiting for a player</span>

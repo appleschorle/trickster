@@ -6,9 +6,6 @@
   --wall-stripe-dark: rgba(0, 0, 0, 0.07);
   --wall-text: #f6efe0;
   --wall-muted: #dbe3d6;
-  --leather: #7a2e24;
-  --leather-light: #a2493b;
-  --leather-dark: #4a1913;
   --felt: #237a50;
   --felt-dark: #17583a;
   --stationery: #fffcf4;
@@ -23,9 +20,6 @@
   --wall-sconce: rgba(255, 190, 110, 0.1);
   --wall-stripe: rgba(255, 255, 255, 0.03);
   --wall-stripe-dark: rgba(0, 0, 0, 0.12);
-  --leather: #5e2219;
-  --leather-light: #7f3a2e;
-  --leather-dark: #34100b;
   --felt: #1e5c40;
   --felt-dark: #123b29;
   --stationery: #2b241e;
@@ -89,21 +83,6 @@
   border-bottom: 1px solid var(--stationery-rule);
   border-radius: 0;
   background: transparent;
-}
-
-:root .guest-list .avatar {
-  background: radial-gradient(circle at 40% 35%, #fffaf0, #eadcc2);
-  color: #3a2706;
-  font-family: var(--display);
-  box-shadow:
-    0 0 0 2px #d4ab55,
-    0 0 0 3px rgba(120, 85, 30, 0.35),
-    0 2px 4px rgba(60, 40, 15, 0.25);
-}
-
-:root[data-theme='dark'] .guest-list .avatar {
-  background: radial-gradient(circle at 40% 35%, #4a3d2e, #2e251c);
-  color: #f3dc97;
 }
 
 :root .guest-list .player-name {
@@ -217,33 +196,33 @@
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 }
 
-:root .guest-list .avatar {
-  position: relative;
-  width: 44px;
-  height: 40px;
-  margin: 0 6px;
-  border-radius: 14px 14px 7px 7px;
-  color: #f6e7c8;
-  font-family: var(--display);
-  background:
-    radial-gradient(circle, rgba(0, 0, 0, 0.35) 1.2px, transparent 1.8px) 3px 3px / 10px 9px,
-    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(255, 220, 190, 0.28), transparent 70%),
-    linear-gradient(180deg, var(--leather-light), var(--leather) 55%, var(--leather-dark));
-  box-shadow:
-    -7px 9px 0 -3px var(--leather-dark),
-    7px 9px 0 -3px var(--leather-dark),
-    0 12px 0 -6px var(--leather-dark),
-    0 4px 8px rgba(40, 15, 8, 0.35);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+:root .guest-list .seat-chair {
+  --leather: #7a2e24;
+  --leather-light: #a54a3b;
+  --leather-dark: #4a1913;
+  width: 52px;
+  height: 46px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
-:root[data-theme='dark'] .guest-list .avatar {
-  color: #f3dc97;
+:root .guest-list .seat-chair .armchair {
+  width: 100%;
+  height: 100%;
 }
 
-:root .guest-list .avatar.is-empty {
-  opacity: 0.38;
-  filter: saturate(0.6);
+:root .guest-list .seat-chair.is-bot {
+  --leather: #2b5a43;
+  --leather-light: #417a5d;
+  --leather-dark: #173a2a;
+}
+
+:root .guest-list .seat-chair.is-empty {
+  --leather: #8c8172;
+  --leather-light: #ada393;
+  --leather-dark: #6b6255;
+  opacity: 0.45;
 }
 
 :root .guest-list .player-row.is-free .player-name {
@@ -305,4 +284,11 @@ html:has(.lounge) .site-footer {
 
 html:has(.lounge) .site-footer a:hover {
   color: var(--wall-text);
+}
+
+@media (max-width: 760px) {
+  :root .guest-list .seat-chair {
+    width: 40px;
+    height: 36px;
+  }
 }
