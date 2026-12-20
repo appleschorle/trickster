@@ -98,7 +98,7 @@ export function LobbyView({ status, notice, onEnterTable, onShowRules }: LobbyVi
   )
 
   return (
-    <div className="home">
+    <div className="home lounge">
       <div className="home-theme">
         <button type="button" className="ghost-button" onClick={onShowRules}>
           Rules

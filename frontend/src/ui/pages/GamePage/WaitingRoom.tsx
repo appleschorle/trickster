@@ -116,7 +116,7 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
           : `Everyone is ready. Waiting for ${hostName} to start the game…`
 
   return (
-    <div className="screen">
+    <div className="screen lounge">
       <TopBar
         start={
           <button type="button" className="ghost-button" onClick={leaveTable}>
@@ -129,7 +129,7 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
       />
 
       <div className="lobby-body">
-        <section className="surface lobby-players">
+        <section className="surface lobby-players guest-list">
           <div className="section-head">
             <h1 className="section-title">Players</h1>
             <span className="muted">
@@ -217,16 +217,18 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
         </section>
 
         <aside className="lobby-aside">
-          <div className="surface aside-card">
-            <span className="eyebrow">Game code</span>
-            <span className="game-code">{state.gameId}</span>
+          <div className="surface aside-card key-card">
+            <div className="key-tag">
+              <span className="eyebrow">Game code</span>
+              <span className="game-code">{state.gameId}</span>
+            </div>
             <div className="button-pair">
               <CopyButton text={state.gameId} label="Copy code" />
               <CopyButton text={inviteLink(state.gameId)} label="Copy invite link" />
             </div>
           </div>
 
-          <div className="surface aside-card">
+          <div className="surface aside-card table-card">
             <h2 className="card-title">Game settings</h2>
             <div className="kv">
               <span className="muted">Players</span>

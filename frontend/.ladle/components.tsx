@@ -11,6 +11,7 @@ import '@fontsource/caveat/latin-700.css'
 import '../src/index.css'
 import '../src/ui/game.css'
 import '../src/ui/wood.css'
+import '../src/ui/lounge.css'
 
 export const Provider: GlobalProvider = ({ children, globalState }) => {
   useLayoutEffect(() => {
