@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"trickster-backend/internal/bot"
 	"trickster-backend/internal/domain"
 )
 
@@ -47,6 +48,7 @@ type Game struct {
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
 	playedThisRound   []domain.Card
+	trickHistory      []domain.Trick
 
 	pending  Timer
 	botTimer Timer
@@ -551,6 +553,7 @@ func (g *Game) startNextRoundLocked() {
 	g.lastTrickWinnerID = nil
 	g.currentTrick = domain.EmptyTrick()
 	g.playedThisRound = nil
+	g.trickHistory = nil
 	firstToAct := g.players[(g.dealerIndex+1)%len(g.players)].ID
 	g.turnOrder = g.rotateFromLocked(firstToAct)
 	g.turnPointer = 0
@@ -603,6 +606,7 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 		standing.TricksWon++
 		g.standings[winnerID] = standing
 		g.lastTrickWinnerID = &winnerID
+		g.trickHistory = append(g.trickHistory, g.currentTrick)
 
 		g.phase = PhaseTrickComplete
 		g.scheduleLocked(trickCompletePause, func() { g.clearTrickLocked(winnerID) })
@@ -827,21 +831,55 @@ func (g *Game) botToActLocked() (domain.Player, bool) {
 	return domain.Player{}, false
 }
 
-func (g *Game) playBotTurnLocked(bot domain.Player) {
-	hand := g.hands[bot.ID]
+func (g *Game) playBotTurnLocked(player domain.Player) {
+	strategy := botStrategy()
+	view := g.botViewLocked(player.ID)
 	switch g.phase {
 	case PhaseChoosingTrump:
-		_ = g.chooseTrumpLocked(bot.ID, domain.BotTrump(hand))
+		_ = g.chooseTrumpLocked(player.ID, strategy.ChooseTrump(view))
 	case PhaseBidding:
-		bid := domain.BotBid(hand, g.trumpSuit)
+		bid := strategy.Bid(view)
 		if forbidden, ok := g.forbiddenBidLocked(); ok {
 			bid = domain.AvoidBid(bid, forbidden, g.roundNumber)
 		}
-		_ = g.placeBidLocked(bot.ID, bid)
+		_ = g.placeBidLocked(player.ID, bid)
 	case PhasePlaying:
-		standing := g.standings[bot.ID]
-		wantsTricks := standing.Bid != nil && standing.TricksWon < *standing.Bid
-		card := domain.BotCard(hand, g.currentTrick, g.trumpSuit, bot.ID, wantsTricks)
-		_ = g.playCardLocked(bot.ID, card.ID)
+		card := strategy.Play(view)
+		if !domain.IsCardLegalToPlay(view.Hand, g.currentTrick.LeadSuit, card) {
+			card = domain.LegalCardsToPlay(view.Hand, g.currentTrick.LeadSuit)[0]
+		}
+		_ = g.playCardLocked(player.ID, card.ID)
 	}
+}
+
+func (g *Game) botViewLocked(playerID string) bot.View {
+	seats := make([]string, len(g.players))
+	for i, player := range g.players {
+		seats[i] = player.ID
+	}
+	bids := map[string]int{}
+	won := map[string]int{}
+	for id, standing := range g.standings {
+		if standing.Bid != nil {
+			bids[id] = *standing.Bid
+		}
+		won[id] = standing.TricksWon
+	}
+	view := bot.View{
+		Self:      playerID,
+		Seats:     seats,
+		Hand:      append([]domain.Card{}, g.hands[playerID]...),
+		Round:     g.roundNumber,
+		Trump:     g.trumpSuit,
+		TrumpCard: g.trumpCard,
+		BidOrder:  g.rotateFromLocked(g.players[(g.dealerIndex+1)%len(g.players)].ID),
+		Bids:      bids,
+		Won:       won,
+		Trick:     g.currentTrick,
+		History:   g.trickHistory,
+	}
+	if forbidden, ok := g.forbiddenBidLocked(); ok && g.phase == PhaseBidding {
+		view.Forbidden = &forbidden
+	}
+	return view
 }
