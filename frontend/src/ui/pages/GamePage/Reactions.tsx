@@ -142,9 +142,10 @@ function useLocalCooldown() {
 interface ReactionTrayProps {
   onSend?: (reaction: ReactionId) => void
   initiallyOpen?: boolean
+  inline?: boolean
 }
 
-export function ReactionTray({ onSend = sendReaction, initiallyOpen = false }: ReactionTrayProps) {
+export function ReactionTray({ onSend = sendReaction, initiallyOpen = false, inline = false }: ReactionTrayProps) {
   const [open, setOpen] = useState(initiallyOpen)
   const { cooling, take } = useLocalCooldown()
   const root = useRef<HTMLDivElement>(null)
@@ -170,7 +171,7 @@ export function ReactionTray({ onSend = sendReaction, initiallyOpen = false }: R
   }
 
   return (
-    <div className={`reaction-tray${open ? ' is-open' : ''}`} ref={root}>
+    <div className={`reaction-tray${open ? ' is-open' : ''}${inline ? ' is-inline' : ''}`} ref={root}>
       {open && (
         <div className="reaction-options" role="group" aria-label="Reactions">
           {REACTIONS.map((reaction) => (

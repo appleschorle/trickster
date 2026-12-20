@@ -191,3 +191,24 @@
     font-size: 34px;
   }
 }
+
+.reaction-tray.is-inline {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  z-index: 30;
+}
+
+.reaction-tray.is-inline .reaction-toggle {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+  box-shadow: none;
+}
+
+.reaction-tray.is-inline .reaction-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  max-width: calc(100vw - 24px);
+}

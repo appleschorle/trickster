@@ -63,7 +63,7 @@ html:has(.phone-game) .site-footer {
   grid-row: 1;
 }
 
-.phone-game > .top-bar .top-bar-side.is-end {
+.phone-game > .top-bar .top-bar-side.is-end > :not(.reaction-tray) {
   display: none;
 }
 

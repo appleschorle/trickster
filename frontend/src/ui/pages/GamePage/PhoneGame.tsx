@@ -3,8 +3,10 @@ import { needsMyAction } from '../../../game/turn'
 import type { GameState } from '../../../game/types'
 import { playCard } from '../../../game/connection'
 import { Brand, ThemeToggle, TopBar } from '../../components/TopBar'
+import { DealAnimation } from './DealAnimation'
 import { GameOver } from './GameOver'
 import { Hand } from './Hand'
+import { ReactionLayer, ReactionTray } from './Reactions'
 import { RoundCounter } from './RoundCounter'
 import { Scoreboard } from './Scoreboard'
 import { SoundToggle } from './sound/SoundToggle'
@@ -41,12 +43,11 @@ interface PhoneGameProps {
   onShowRules: () => void
   onCancel: (() => void) | null
   cancelLabel: string
-  menuExtra?: ReactNode
   initialPanel?: number
 }
 
 export function PhoneGame(props: PhoneGameProps) {
-  const { state, error, action, onShowRules, onCancel, cancelLabel, menuExtra, initialPanel = 0 } = props
+  const { state, error, action, onShowRules, onCancel, cancelLabel, initialPanel = 0 } = props
   const strip = useRef<HTMLDivElement>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const touching = useRef(false)
@@ -96,7 +97,11 @@ export function PhoneGame(props: PhoneGameProps) {
 
   return (
     <div className={`screen phone-game${finished ? ' is-finished' : ''}`}>
-      <TopBar start={<Brand />} center={<RoundCounter state={state} />} />
+      <TopBar
+        start={<Brand />}
+        center={<RoundCounter state={state} />}
+        end={!finished && <ReactionTray inline />}
+      />
 
       <div className="phone-tabs" role="tablist" aria-label="Game views" onKeyDown={onTabKey}>
         {PANELS.map((panel, index) => (
@@ -162,7 +167,6 @@ export function PhoneGame(props: PhoneGameProps) {
           className="phone-panel is-menu"
         >
           <div className="surface phone-menu">
-            {menuExtra}
             <div className="phone-menu-row">
               <span>Sound and music</span>
               <span className="phone-menu-controls">
@@ -186,6 +190,8 @@ export function PhoneGame(props: PhoneGameProps) {
       </div>
 
       {!finished && <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />}
+      {!finished && <DealAnimation state={state} />}
+      <ReactionLayer state={state} />
     </div>
   )
 }
