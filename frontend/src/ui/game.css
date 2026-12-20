@@ -2076,8 +2076,11 @@ button:disabled {
   }
 
   .trick-status {
+    box-sizing: border-box;
+    min-height: calc(2 * 1.4em + 18px);
     padding: 8px 12px;
     font-size: 13px;
+    line-height: 1.4;
   }
 
   .table-stage {
@@ -2115,6 +2118,11 @@ button:disabled {
   }
 
   .trick-marker {
+    height: 24px;
+  }
+
+  .win-marker {
+    width: 24px;
     height: 24px;
   }
 

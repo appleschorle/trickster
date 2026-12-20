@@ -82,14 +82,6 @@ function Status({ state }: { state: GameState }) {
   )
 }
 
-function seatsFromLeader(state: GameState): string[] {
-  const ids = state.players.map((player) => player.id)
-  const { plays } = state.currentTrick
-  const leaderId = plays[0]?.playerId ?? state.turnPlayerId
-  const start = Math.max(0, ids.indexOf(leaderId))
-  return [...ids.slice(start), ...ids.slice(0, start)]
-}
-
 function SeatTally({ state, playerId }: { state: GameState; playerId: string }) {
   const standing = state.standings[playerId]
   const bid = standing?.bid ?? null
@@ -114,7 +106,7 @@ export function TrickArea({ state, action }: { state: GameState; action?: ReactN
   const { trickNumber } = roundStats(state)
   const beforeFirstTrick = state.phase === 'bidding' || state.phase === 'choosing-trump'
   const trickInProgress = state.phase === 'playing' || state.phase === 'trick-complete'
-  const seats = trickInProgress ? seatsFromLeader(state) : state.players.map((player) => player.id)
+  const seats = state.players.map((player) => player.id)
   const showBids = state.phase === 'bidding' && !action
   const rowVisible = trickInProgress || showBids
   const led = trickInProgress && plays.length > 0
