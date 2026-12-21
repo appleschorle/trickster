@@ -8,7 +8,7 @@ import {
 } from "../../../game/types";
 import { CardBack, CardFace, PlayingCard, type CardSize } from ".";
 
-const SIZES: CardSize[] = ["xs", "sm", "md", "lg"];
+const SIZES: CardSize[] = ["sm", "md", "lg"];
 const RANKS = Array.from({ length: 13 }, (_, index) => index + 1);
 
 const suited = (kind: Suit, rank: number): Card => ({

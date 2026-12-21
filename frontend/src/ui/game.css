@@ -340,12 +340,6 @@ button:disabled {
   transition: box-shadow 0.15s ease;
 }
 
-.size-xs {
-  --w: 32px;
-  --h: 44px;
-  --radius: 5px;
-}
-
 .size-sm {
   --w: 44px;
   --h: 62px;
@@ -468,8 +462,6 @@ button:disabled {
   border-color: color-mix(in srgb, var(--tint) 55%, #000);
 }
 
-.size-xs.is-ace::before,
-.size-xs.is-joker::before,
 .size-sm.is-ace::before,
 .size-sm.is-joker::before {
   inset: 2px;

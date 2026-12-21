@@ -9,7 +9,7 @@ import { cardLabel } from "./cardLabel";
 import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from "./cardPaths";
 import "./cardBack.css";
 
-export type CardSize = "xs" | "sm" | "md" | "lg";
+export type CardSize = "sm" | "md" | "lg";
 
 function kindClass({ kind }: CardType): string {
   if (kind === "Ace") return "is-ace";
