@@ -42,11 +42,11 @@ html[data-dealing] .hand-row {
   transition: none;
 }
 
-.trump-badge .card-holder {
+.trump-badge .playing-card {
   transition: transform 0.4s ease 0.1s;
 }
 
-html[data-dealing] .trump-badge .card-holder {
+html[data-dealing] .trump-badge .playing-card {
   transform: rotateY(90deg);
   transition: none;
 }

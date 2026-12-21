@@ -508,10 +508,6 @@ button:disabled {
   fill: currentColor;
 }
 
-.card-holder {
-  display: inline-flex;
-}
-
 .card-slot {
   position: relative;
   --w: 92px;

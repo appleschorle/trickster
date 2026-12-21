@@ -1,15 +1,14 @@
-import {
-  SUITS,
-  isSuit,
-  type Card,
-  type CardType,
-  type Suit,
-} from "../../../game/types";
-import { cardLabel } from "./cardLabel";
+import { SUITS, isSuit, type CardType, type Suit } from "../../../game/types";
 import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from "./cardPaths";
 import "./cardBack.css";
 
 export type CardSize = "sm" | "md" | "lg";
+
+function labelProps(label: string | undefined) {
+  return label
+    ? { role: "img", "aria-label": label, title: label }
+    : { "aria-hidden": true };
+}
 
 function kindClass({ kind }: CardType): string {
   if (kind === "Ace") return "is-ace";
@@ -39,15 +38,18 @@ export function CardFace({
   card,
   size = "md",
   corners = true,
+  label,
 }: {
   card: CardType & { id?: string };
   size?: CardSize;
   corners?: boolean;
+  label?: string;
 }) {
   const tint = tintOf(card);
   return (
     <span
       className={`playing-card size-${size} ${kindClass(card)}${tint ? ` has-tint tint-${tint.toLowerCase()}` : ""}`}
+      {...labelProps(label)}
     >
       {corners && (
         <>
@@ -62,29 +64,25 @@ export function CardFace({
   );
 }
 
-export function CardBack({ size = "sm" }: { size?: CardSize }) {
-  return (
-    <span className={`playing-card card-back size-${size}`} aria-hidden="true">
-      <svg className="card-back-medallion" viewBox="0 0 24 24">
-        <path d={STAR_PATH} />
-      </svg>
-    </span>
-  );
-}
-
-export function PlayingCard({
-  card,
-  size,
+export function CardBack({
+  size = "sm",
   label,
 }: {
-  card: Card;
   size?: CardSize;
   label?: string;
 }) {
-  const text = label ?? cardLabel(card);
   return (
-    <span role="img" aria-label={text} title={text} className="card-holder">
-      <CardFace card={card} size={size} />
+    <span
+      className={`playing-card card-back size-${size}`}
+      {...labelProps(label)}
+    >
+      <svg
+        className="card-back-medallion"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path d={STAR_PATH} />
+      </svg>
     </span>
   );
 }

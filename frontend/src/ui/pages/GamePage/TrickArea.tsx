@@ -3,7 +3,7 @@ import { isSuit, type GameState } from "../../../game/types";
 import { cardLabel } from "../../components/PlayingCard/cardLabel";
 import { nameFor, roundStats } from "./roundStats";
 import { AllSuitsIcon, CrownIcon, SuitIcon } from "../../components/Icons";
-import { PlayingCard } from "../../components/PlayingCard";
+import { CardFace } from "../../components/PlayingCard";
 import { RoundSummary } from "./RoundSummary";
 import { useEnteringCards, useTrickCollection } from "./useTrickMotion";
 
@@ -29,7 +29,7 @@ function TrumpBadge({ state }: { state: GameState }) {
   return (
     <div className="trump-badge" aria-label={`Trump: ${description}`}>
       {trumpCard ? (
-        <PlayingCard
+        <CardFace
           card={trumpCard}
           size="sm"
           label={`Trump card: ${cardLabel(trumpCard)}`}
@@ -242,7 +242,7 @@ export function TrickArea({
                         className={cardClasses.filter(Boolean).join(" ")}
                         style={collectStyle}
                       >
-                        <PlayingCard
+                        <CardFace
                           card={card}
                           size="lg"
                           label={`${who}: ${cardLabel(card)}`}

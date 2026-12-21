@@ -6,7 +6,8 @@ import {
   type Card,
   type Suit,
 } from "../../../game/types";
-import { CardBack, CardFace, PlayingCard, type CardSize } from ".";
+import { CardBack, CardFace, type CardSize } from ".";
+import { cardLabel } from "./cardLabel";
 
 const SIZES: CardSize[] = ["sm", "md", "lg"];
 const RANKS = Array.from({ length: 13 }, (_, index) => index + 1);
@@ -62,7 +63,12 @@ export const Sizes = () => (
     {SIZES.map((size) => (
       <Row key={size} label={size}>
         {SAMPLE.map((card) => (
-          <PlayingCard key={card.id} card={card} size={size} />
+          <CardFace
+            key={card.id}
+            card={card}
+            size={size}
+            label={cardLabel(card)}
+          />
         ))}
         <CardBack size={size} />
       </Row>
@@ -75,7 +81,12 @@ export const FullSuits = () => (
     {SUITS.map((suit) => (
       <Row key={suit} label={suit}>
         {RANKS.map((rank) => (
-          <PlayingCard key={rank} card={suited(suit, rank)} size="sm" />
+          <CardFace
+            key={rank}
+            card={suited(suit, rank)}
+            size="sm"
+            label={cardLabel(suited(suit, rank))}
+          />
         ))}
       </Row>
     ))}
@@ -85,7 +96,7 @@ export const FullSuits = () => (
 export const GoldenAces = () => (
   <Row>
     {[0, 1, 2, 3].map((n) => (
-      <PlayingCard key={n} card={ace(n)} />
+      <CardFace key={n} card={ace(n)} label={cardLabel(ace(n))} />
     ))}
   </Row>
 );
@@ -93,7 +104,7 @@ export const GoldenAces = () => (
 export const Jokers = () => (
   <Row>
     {[0, 1, 2, 3].map((n) => (
-      <PlayingCard key={n} card={joker(n)} />
+      <CardFace key={n} card={joker(n)} label={cardLabel(joker(n))} />
     ))}
   </Row>
 );
@@ -116,7 +127,7 @@ export const WithoutCorners = () => (
 export const Backs = () => (
   <Row>
     {SIZES.map((size) => (
-      <CardBack key={size} size={size} />
+      <CardBack key={size} size={size} label="Face-down card" />
     ))}
   </Row>
 );
@@ -144,7 +155,12 @@ export const Playground = ({
         : suited(kind, rank);
   return (
     <Row>
-      <CardFace card={card} size={size} corners={corners} />
+      <CardFace
+        card={card}
+        size={size}
+        corners={corners}
+        label={cardLabel(card)}
+      />
     </Row>
   );
 };
