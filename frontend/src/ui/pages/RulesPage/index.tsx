@@ -1,45 +1,57 @@
-import { ACE_RANK, JOKER_RANK, type CardType } from '../../../game/types'
-import { AllSuitsIcon, BackIcon, BlockedBadge, CrownIcon, SuitIcon } from '../../components/Icons'
-import { CardFace } from '../../components/PlayingCard'
-import { Brand, TopBar } from '../../components/TopBar'
+import { ACE_RANK, JOKER_RANK, type CardType } from "../../../game/types";
+import {
+  AllSuitsIcon,
+  BackIcon,
+  BlockedBadge,
+  CrownIcon,
+  SuitIcon,
+} from "../../components/Icons";
+import { CardFace } from "../../components/PlayingCard";
+import { Brand, TopBar } from "../../components/TopBar";
 
 const STEPS: [string, string][] = [
   [
-    'Deal',
-    'In round 1 everyone gets one card, in round 2 two cards, and so on. The game ends with the round that uses up the deck, so the number of rounds is 60 divided by the number of players.',
+    "Deal",
+    "In round 1 everyone gets one card, in round 2 two cards, and so on. The game ends with the round that uses up the deck, so the number of rounds is 60 divided by the number of players.",
   ],
   [
-    'Trump',
-    'The next card from the deck sets the trump suit. A Golden Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.',
+    "Trump",
+    "The next card from the deck sets the trump suit. A Golden Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.",
   ],
   [
-    'Bid',
+    "Bid",
     "Look at your hand and say how many tricks you'll win this round — exactly. With the \"Bids can't match tricks\" table option, the last bidder may not make the total of all bids equal the number of tricks, so someone always misses.",
   ],
   [
-    'Play tricks',
-    'The first card played sets the suit. Everyone must follow that suit if they can. A Golden Ace or Joker can always be played.',
+    "Play tricks",
+    "The first card played sets the suit. Everyone must follow that suit if they can. A Golden Ace or Joker can always be played.",
   ],
   [
-    'Who takes the trick',
-    'The first Golden Ace wins. Otherwise the highest trump wins, otherwise the highest card of the suit that was led. Jokers always lose, unless only Jokers were played.',
+    "Who takes the trick",
+    "The first Golden Ace wins. Otherwise the highest trump wins, otherwise the highest card of the suit that was led. Jokers always lose, unless only Jokers were played.",
   ],
   [
-    'Scoring',
-    'Hit your bid exactly: 20 points plus 10 per trick. Miss it: lose 10 points for every trick you were off. Highest score after the last round wins.',
+    "Scoring",
+    "Hit your bid exactly: 20 points plus 10 per trick. Miss it: lose 10 points for every trick you were off. Highest score after the last round wins.",
   ],
-]
+];
 
 const SYMBOLS: { card: CardType; name: string }[] = [
-  { card: { kind: 'Clubs', rank: 7 }, name: 'Clover' },
-  { card: { kind: 'Diamonds', rank: 7 }, name: 'Diamond' },
-  { card: { kind: 'Hearts', rank: 7 }, name: 'Heart' },
-  { card: { kind: 'Spades', rank: 7 }, name: 'Spade' },
-  { card: { kind: 'Ace', rank: ACE_RANK }, name: 'Golden Ace' },
-  { card: { kind: 'Joker', rank: JOKER_RANK }, name: 'Joker' },
-]
+  { card: { kind: "Clubs", rank: 7 }, name: "Clover" },
+  { card: { kind: "Diamonds", rank: 7 }, name: "Diamond" },
+  { card: { kind: "Hearts", rank: 7 }, name: "Heart" },
+  { card: { kind: "Spades", rank: 7 }, name: "Spade" },
+  { card: { kind: "Ace", rank: ACE_RANK }, name: "Golden Ace" },
+  { card: { kind: "Joker", rank: JOKER_RANK }, name: "Joker" },
+];
 
-export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel: string }) {
+export function RulesPage({
+  onBack,
+  backLabel,
+}: {
+  onBack: () => void;
+  backLabel: string;
+}) {
   return (
     <div className="screen">
       <TopBar
@@ -80,7 +92,8 @@ export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel
             ))}
           </div>
           <span className="muted small">
-            Suits are numbered 1–13. The Golden Ace always wins the trick; the Joker always loses it.
+            Suits are numbered 1–13. The Golden Ace always wins the trick; the
+            Joker always loses it.
           </span>
 
           <span className="eyebrow">On the table</span>
@@ -92,8 +105,9 @@ export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel
                 </span>
               </span>
               <span>
-                <b>Suit to follow</b> — once a trick has started, the empty card spots show the suit that was led, which
-                everyone must follow if they can.
+                <b>Suit to follow</b> — once a trick has started, the empty card
+                spots show the suit that was led, which everyone must follow if
+                they can.
               </span>
             </li>
             <li>
@@ -103,7 +117,8 @@ export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel
                 </span>
               </span>
               <span>
-                <b>Winning</b> — this card takes the trick so far. It also gets a gold outline.
+                <b>Winning</b> — this card takes the trick so far. It also gets
+                a gold outline.
               </span>
             </li>
             <li>
@@ -113,7 +128,8 @@ export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel
                 </span>
               </span>
               <span>
-                <b>Trump</b> — the trump card for the round, shown in full. Its suit beats every other suit.
+                <b>Trump</b> — the trump card for the round, shown in full. Its
+                suit beats every other suit.
               </span>
             </li>
             <li>
@@ -124,12 +140,13 @@ export function RulesPage({ onBack, backLabel }: { onBack: () => void; backLabel
                 </span>
               </span>
               <span>
-                <b>Blocked card</b> — greyed out with a no-entry badge: you can't play it right now.
+                <b>Blocked card</b> — greyed out with a no-entry badge: you
+                can't play it right now.
               </span>
             </li>
           </ul>
         </section>
       </div>
     </div>
-  )
+  );
 }

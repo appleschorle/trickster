@@ -26,3 +26,8 @@ lint-disable directives).
 
 When editing existing code, remove comments that violate these rules in the
 lines you touch.
+
+# Formatting
+
+Format every frontend file you change with Prettier (`prettier --write <files>`
+from `frontend/`, config in `frontend/.prettierrc.json`).
