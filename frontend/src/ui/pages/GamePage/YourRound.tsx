@@ -70,7 +70,7 @@ export function YourRound({ state }: { state: GameState }) {
       </div>
       <div className="unseen">
         <span className="eyebrow tiny">Still out there</span>
-        <UnseenRow label="Golden Aces" count={state.unseen.aces} kind="ace" />
+        <UnseenRow label="Aces" count={state.unseen.aces} kind="ace" />
         <UnseenRow label="Jokers" count={state.unseen.jokers} kind="joker" />
       </div>
     </div>

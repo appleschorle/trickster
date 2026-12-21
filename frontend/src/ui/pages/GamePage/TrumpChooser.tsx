@@ -9,7 +9,7 @@ export function TrumpChooser({
   return (
     <div className="action-panel">
       <div className="action-text">
-        <span className="card-title">A Golden Ace was flipped</span>
+        <span className="card-title">An Ace was flipped</span>
         <span className="muted small">You're the dealer — choose trump</span>
       </div>
       <div className="suit-options">

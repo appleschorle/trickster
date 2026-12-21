@@ -19,7 +19,7 @@ function TrumpBadge({ state }: { state: GameState }) {
     trumpCard?.kind === "Ace"
       ? trumpSuit
         ? `Dealer chose ${trumpSuit}s`
-        : "Golden Ace flipped"
+        : "Ace flipped"
       : trumpCard?.kind === "Joker"
         ? "Joker flipped"
         : trumpCard

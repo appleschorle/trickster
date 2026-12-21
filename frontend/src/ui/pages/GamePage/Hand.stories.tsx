@@ -149,7 +149,7 @@ export const LastCard = () => (
 export const FullHandAllPlayable = () => (
   <Frame state={handState(FULL_HAND, "playing", { myTurn: true })} />
 );
-export const AllGoldenAces = () => (
+export const AllAces = () => (
   <Frame
     state={handState([0, 1, 2, 3].map(ace), "playing", { myTurn: true })}
   />

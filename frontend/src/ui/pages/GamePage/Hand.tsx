@@ -34,7 +34,7 @@ function sortHand(hand: Card[], trumpSuit: Suit | null): Card[] {
 function hint(state: GameState, allLegal: boolean): string {
   const lead = state.currentTrick.leadSuit;
   if (allLegal || !lead) return "Any card can be played";
-  return `Follow ${lead.toLowerCase()}s, or play a Golden Ace or Joker`;
+  return `Follow ${lead.toLowerCase()}s, or play an Ace or Joker`;
 }
 
 function buttonText(

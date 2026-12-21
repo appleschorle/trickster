@@ -93,7 +93,7 @@ export const FullSuits = () => (
   </>
 );
 
-export const GoldenAces = () => (
+export const Aces = () => (
   <Row>
     {[0, 1, 2, 3].map((n) => (
       <CardFace key={n} card={ace(n)} label={cardLabel(ace(n))} />

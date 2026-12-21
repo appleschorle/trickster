@@ -16,7 +16,7 @@ const STEPS: [string, string][] = [
   ],
   [
     "Trump",
-    "The next card from the deck sets the trump suit. A Golden Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.",
+    "The next card from the deck sets the trump suit. An Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.",
   ],
   [
     "Bid",
@@ -24,11 +24,11 @@ const STEPS: [string, string][] = [
   ],
   [
     "Play tricks",
-    "The first card played sets the suit. Everyone must follow that suit if they can. A Golden Ace or Joker can always be played.",
+    "The first card played sets the suit. Everyone must follow that suit if they can. An Ace or Joker can always be played.",
   ],
   [
     "Who takes the trick",
-    "The first Golden Ace wins. Otherwise the highest trump wins, otherwise the highest card of the suit that was led. Jokers always lose, unless only Jokers were played.",
+    "The first Ace wins. Otherwise the highest trump wins, otherwise the highest card of the suit that was led. Jokers always lose, unless only Jokers were played.",
   ],
   [
     "Scoring",
@@ -41,7 +41,7 @@ const SYMBOLS: { card: CardType; name: string }[] = [
   { card: { kind: "Diamonds", rank: 7 }, name: "Diamond" },
   { card: { kind: "Hearts", rank: 7 }, name: "Heart" },
   { card: { kind: "Spades", rank: 7 }, name: "Spade" },
-  { card: { kind: "Ace", rank: ACE_RANK }, name: "Golden Ace" },
+  { card: { kind: "Ace", rank: ACE_RANK }, name: "Ace" },
   { card: { kind: "Joker", rank: JOKER_RANK }, name: "Joker" },
 ];
 
@@ -92,8 +92,8 @@ export function RulesPage({
             ))}
           </div>
           <span className="muted small">
-            Suits are numbered 1–13. The Golden Ace always wins the trick; the
-            Joker always loses it.
+            Suits are numbered 1–13. The Ace always wins the trick; the Joker
+            always loses it.
           </span>
 
           <span className="eyebrow">On the table</span>
