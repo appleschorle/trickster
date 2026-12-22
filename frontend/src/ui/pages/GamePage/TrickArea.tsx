@@ -11,14 +11,14 @@ function TrumpBadge({ state }: { state: GameState }) {
   const { trumpCard, trumpSuit } = state;
   const flippedSuit = trumpCard !== null && isSuit(trumpCard.kind);
   const description = trumpSuit
-    ? `${trumpSuit}s`
+    ? trumpSuit
     : trumpCard?.kind === "Ace"
       ? "Dealer's choice"
       : "No trump";
   const detail =
     trumpCard?.kind === "Ace"
       ? trumpSuit
-        ? `Dealer chose ${trumpSuit}s`
+        ? `Dealer chose ${trumpSuit}`
         : "Ace flipped"
       : trumpCard?.kind === "Joker"
         ? "Joker flipped"
@@ -148,7 +148,7 @@ export function TrickArea({
   const showBids = state.phase === "bidding" && !action;
   const rowVisible = trickInProgress || showBids;
   const led = trickInProgress && plays.length > 0;
-  const follow = !led ? "" : leadSuit ? `, follow ${leadSuit}s` : ", any suit";
+  const follow = !led ? "" : leadSuit ? `, follow ${leadSuit}` : ", any suit";
   const entering = useEnteringCards(
     trickInProgress ? plays.map((play) => play.card.id) : [],
   );

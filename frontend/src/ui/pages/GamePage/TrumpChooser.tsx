@@ -21,7 +21,7 @@ export function TrumpChooser({
             onClick={() => onChooseTrump(suit)}
           >
             <SuitIcon suit={suit} />
-            {suit}s
+            {suit}
           </button>
         ))}
       </div>
