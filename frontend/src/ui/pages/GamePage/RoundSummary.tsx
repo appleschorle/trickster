@@ -1,12 +1,7 @@
 import type { GameState } from "../../../game/types";
 import { CrownIcon } from "../../components/Icons";
 import { nameFor } from "./roundStats";
-
-function signed(points: number): string {
-  if (points > 0) return `+${points}`;
-  if (points < 0) return `−${-points}`;
-  return "0";
-}
+import { signed } from "../../../game/format";
 
 export function RoundSummary({ state }: { state: GameState }) {
   const results = state.players.map((player) => ({

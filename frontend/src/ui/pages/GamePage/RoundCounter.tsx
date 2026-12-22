@@ -1,4 +1,5 @@
 import type { GameState } from "../../../game/types";
+import { plural } from "../../../game/format";
 
 export function RoundCounter({ state }: { state: GameState }) {
   if (state.phase === "finished")
@@ -9,8 +10,7 @@ export function RoundCounter({ state }: { state: GameState }) {
       <span className="round-number">{state.roundNumber}</span>
       <span className="round-total">/ {state.totalRounds}</span>
       <span className="muted small round-cards">
-        {state.roundNumber} {state.roundNumber === 1 ? "card" : "cards"} each
-        this round
+        {plural(state.roundNumber, "card")} each this round
       </span>
     </div>
   );

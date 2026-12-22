@@ -3,6 +3,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import type { GameState } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import "./scoreRace.css";
+import { signed } from "../../../game/format";
 
 interface Series {
   id: string;
@@ -26,10 +27,6 @@ const STRIP_HEIGHT = 8;
 const LABEL_GAP = 16;
 const MIN_LABEL_SPACING = 15;
 const MAX_LABEL_CHARS = 10;
-
-function signed(points: number): string {
-  return points > 0 ? `+${points}` : points < 0 ? `−${-points}` : "0";
-}
 
 function score(points: number): string {
   return points < 0 ? `−${-points}` : `${points}`;

@@ -5,10 +5,7 @@ import { CrownIcon } from "../../components/Icons";
 import { ScoreRace } from "./ScoreRace";
 import "./gameOver.css";
 import "./whiteboard.css";
-
-function signed(points: number): string {
-  return points > 0 ? `+${points}` : points < 0 ? `−${-points}` : "0";
-}
+import { signed } from "../../../game/format";
 
 function bestBidder(state: GameState): { names: string[]; hits: number } {
   const hits = state.players.map((player) => ({

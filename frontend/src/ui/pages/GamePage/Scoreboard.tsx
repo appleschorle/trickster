@@ -1,6 +1,8 @@
 import type { GameState, PlayerStanding } from "../../../game/types";
 import { nameFor, roundStats } from "./roundStats";
 import "./scoreboard.css";
+import { plural, signed } from "../../../game/format";
+import { roundPoints } from "../../../game/scoring";
 
 type Status = "online" | "offline" | "bot";
 
@@ -40,14 +42,6 @@ function StatusMark({ status }: { status: Status }) {
   );
 }
 
-function formatPoints(points: number): string {
-  return points >= 0 ? `+${points}` : `\u2212${-points}`;
-}
-
-function roundPoints(bid: number, tricksWon: number): number {
-  return bid === tricksWon ? 20 + 10 * bid : -10 * Math.abs(bid - tricksWon);
-}
-
 function LiveChip({ standing }: { standing: PlayerStanding }) {
   if (standing.bid === null) {
     return (
@@ -57,7 +51,7 @@ function LiveChip({ standing }: { standing: PlayerStanding }) {
     );
   }
   const points = roundPoints(standing.bid, standing.tricksWon);
-  const text = formatPoints(points);
+  const text = signed(points);
   return (
     <span
       key={text}
@@ -118,14 +112,13 @@ function BidBalance({ state, hidden }: { state: GameState; hidden: boolean }) {
       <span className="stack">
         <span className="strong">{title}</span>
         <span className="muted small">
-          {totalBid} {totalBid === 1 ? "trick" : "tricks"} bid · {tricksLeft} to
-          play
+          {plural(totalBid, "trick")} bid · {tricksLeft} to play
         </span>
       </span>
       <span
         className={`diff-chip${diff > 0 ? " is-over" : diff < 0 ? " is-under" : ""}`}
       >
-        {diff > 0 ? `+${diff}` : diff}
+        {signed(diff)}
       </span>
     </div>
   );

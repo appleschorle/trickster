@@ -1,5 +1,6 @@
 import type { GameState } from "../../../game/types";
 import { roundStats } from "./roundStats";
+import { plural } from "../../../game/format";
 
 function UnseenRow({
   label,
@@ -50,9 +51,9 @@ export function YourRound({ state }: { state: GameState }) {
           <span className="headline">{headline}</span>
           <span className="muted small">
             {bid === null
-              ? `${state.roundNumber} ${state.roundNumber === 1 ? "card" : "cards"} each`
+              ? `${plural(state.roundNumber, "card")} each`
               : `Won ${won} of ${bid}`}{" "}
-            · {tricksLeft} {tricksLeft === 1 ? "trick" : "tricks"} left
+            · {plural(tricksLeft, "trick")} left
           </span>
         </span>
         <span
