@@ -144,6 +144,7 @@
 
 :root .key-tag .game-code {
   font-size: 30px;
+  white-space: nowrap;
   color: var(--brass-engrave);
   text-shadow: 0 1px 0 rgba(255, 245, 210, 0.65);
 }
