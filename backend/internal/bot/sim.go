@@ -3,6 +3,7 @@ package bot
 import (
 	"maps"
 	"math/rand"
+	"slices"
 	"sort"
 
 	"trickster-backend/internal/domain"
@@ -41,7 +42,7 @@ func (s *Sim) Bid(v View) int {
 	}
 
 	k := know(v)
-	self := indexOf(v.Seats, v.Self)
+	self := slices.Index(v.Seats, v.Self)
 	pending := v.BidOrder[len(v.Bids)+1:]
 	var scratch fastRound
 	buffers := make([][]domain.Card, len(v.Seats))
@@ -56,7 +57,7 @@ func (s *Sim) Bid(v View) int {
 				total += other
 			}
 			for j, id := range pending {
-				seat := indexOf(v.Seats, id)
+				seat := slices.Index(v.Seats, id)
 				var forbidden *int
 				if v.NoMatchingBids && j == len(pending)-1 {
 					if f, ok := domain.ForbiddenLastBid(v.Round, total); ok {
@@ -70,7 +71,7 @@ func (s *Sim) Bid(v View) int {
 			totals[i] += float64(domain.CalculateRoundScore(bid, scratch.won[self]))
 		}
 	}
-	return candidates[bestIndex(totals, indexOf(candidates, guess))]
+	return candidates[bestIndex(totals, slices.Index(candidates, guess))]
 }
 
 func (s *Sim) Play(v View) domain.Card {
@@ -85,7 +86,7 @@ func (s *Sim) Play(v View) domain.Card {
 	}
 	preferred := Rules{}.Play(v)
 
-	self := indexOf(v.Seats, v.Self)
+	self := slices.Index(v.Seats, v.Self)
 	bid := v.Bids[v.Self]
 	var scratch fastRound
 	buffers := make([][]domain.Card, len(v.Seats))
@@ -125,15 +126,6 @@ func bestIndex(totals []float64, preferred int) int {
 		}
 	}
 	return best
-}
-
-func indexOf[T comparable](values []T, want T) int {
-	for i, v := range values {
-		if v == want {
-			return i
-		}
-	}
-	return -1
 }
 
 func distinct(legal []domain.Card, k knowledge) []domain.Card {

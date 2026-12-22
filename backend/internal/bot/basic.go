@@ -2,6 +2,7 @@ package bot
 
 import (
 	"math"
+	"slices"
 
 	"trickster-backend/internal/domain"
 )
@@ -82,7 +83,7 @@ func (Basic) Play(v View) domain.Card {
 }
 
 func winsNow(trick domain.Trick, trump *domain.Suit, playerID string, card domain.Card) bool {
-	plays := append(append(make([]domain.TrickPlay, 0, len(trick.Plays)+1), trick.Plays...), domain.TrickPlay{PlayerID: playerID, Card: card})
+	plays := append(slices.Clone(trick.Plays), domain.TrickPlay{PlayerID: playerID, Card: card})
 	winner, _ := domain.DetermineTrickWinner(domain.Trick{LeadSuit: domain.LeadSuitOf(plays), Plays: plays}, trump)
 	return winner == playerID
 }
@@ -100,22 +101,14 @@ func strength(card domain.Card, trump *domain.Suit) int {
 	return card.Rank
 }
 
+func byStrength(trump *domain.Suit) func(a, b domain.Card) int {
+	return func(a, b domain.Card) int { return strength(a, trump) - strength(b, trump) }
+}
+
 func weakest(cards []domain.Card, trump *domain.Suit) domain.Card {
-	best := cards[0]
-	for _, card := range cards[1:] {
-		if strength(card, trump) < strength(best, trump) {
-			best = card
-		}
-	}
-	return best
+	return slices.MinFunc(cards, byStrength(trump))
 }
 
 func strongest(cards []domain.Card, trump *domain.Suit) domain.Card {
-	best := cards[0]
-	for _, card := range cards[1:] {
-		if strength(card, trump) > strength(best, trump) {
-			best = card
-		}
-	}
-	return best
+	return slices.MaxFunc(cards, byStrength(trump))
 }
