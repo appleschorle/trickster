@@ -1,32 +1,11 @@
 import type { ReactNode } from "react";
-import {
-  ACE_RANK,
-  JOKER_RANK,
-  SUITS,
-  type Card,
-  type Suit,
-} from "../../../game/types";
+import { ACE_RANK, JOKER_RANK, SUITS, type Card } from "../../../game/types";
+import { ace, joker, suited } from "../../../testing/fixtures";
 import { CardBack, CardFace, type CardSize } from ".";
 import { cardLabel } from "./cardLabel";
 
 const SIZES: CardSize[] = ["sm", "md", "lg"];
 const RANKS = Array.from({ length: 13 }, (_, index) => index + 1);
-
-const suited = (kind: Suit, rank: number): Card => ({
-  id: `${kind}-${rank}`,
-  kind,
-  rank,
-});
-const ace = (n: number): Card => ({
-  id: `Ace-${n}`,
-  kind: "Ace",
-  rank: ACE_RANK,
-});
-const joker = (n: number): Card => ({
-  id: `Joker-${n}`,
-  kind: "Joker",
-  rank: JOKER_RANK,
-});
 
 const SAMPLE: Card[] = [
   suited("Hearts", 13),

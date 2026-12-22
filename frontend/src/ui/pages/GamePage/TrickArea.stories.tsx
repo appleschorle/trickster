@@ -3,25 +3,28 @@ import type {
   Card,
   GamePhase,
   GameState,
-  PlayerStanding,
   TrickPlay,
 } from "../../../game/types";
+import {
+  ace,
+  baseState,
+  joker,
+  makePlayers,
+  makeStandings,
+  result,
+  suited,
+} from "../../../testing/fixtures";
 import { BiddingPanel } from "./BiddingPanel";
 import { TrickArea } from "./TrickArea";
 
-const NAMES = ["Eugene", "Ada", "Bartholomew", "Cy", "Dov", "Esperanza"];
 const CARDS: Card[] = [
-  { id: "h9", kind: "Hearts", rank: 9 },
-  { id: "h12", kind: "Hearts", rank: 12 },
-  { id: "s4", kind: "Spades", rank: 4 },
-  { id: "h3", kind: "Hearts", rank: 3 },
-  { id: "Ace-2", kind: "Ace", rank: 14 },
-  { id: "Joker-0", kind: "Joker", rank: 0 },
+  suited("Hearts", 9),
+  suited("Hearts", 12),
+  suited("Spades", 4),
+  suited("Hearts", 3),
+  ace(2),
+  joker(0),
 ];
-
-function points(bid: number, tricksWon: number): number {
-  return bid === tricksWon ? 20 + 10 * bid : -10 * Math.abs(bid - tricksWon);
-}
 
 function tableState(
   count: number,
@@ -29,28 +32,14 @@ function tableState(
   playCount = 0,
   turnSeat = 0,
 ): GameState {
-  const players = NAMES.slice(0, count).map((name, seat) => ({
-    id: `p${seat}`,
-    name,
-    connected: true,
-    bot: seat > 0,
-    ready: true,
-  }));
-  const roundNumber = 4;
-  const standings: Record<string, PlayerStanding> = {};
-  players.forEach((player, seat) => {
+  const players = makePlayers(count, (seat) => ({ bot: seat > 0 }));
+  const standings = makeStandings(players, (seat) => {
     const bid = (seat * 3 + 1) % 4;
     const tricksWon = seat % 3 === 1 ? Math.max(0, bid - 1) : bid;
-    const rounds =
-      phase === "round-scored"
-        ? [{ bid, tricksWon, points: points(bid, tricksWon) }]
-        : [];
-    standings[player.id] = {
-      playerId: player.id,
-      score: rounds.reduce((sum, round) => sum + round.points, 0),
+    return {
+      rounds: phase === "round-scored" ? [result(bid, tricksWon)] : [],
       bid: phase === "bidding" ? (seat < turnSeat ? bid : null) : bid,
       tricksWon: phase === "round-scored" ? tricksWon : seat === 1 ? 1 : 0,
-      rounds,
     };
   });
   const plays: TrickPlay[] = players
@@ -66,38 +55,24 @@ function tableState(
           : best,
       undefined,
     );
-  return {
-    gameId: "STORY",
-    selfPlayerId: "p0",
-    hostPlayerId: "p0",
-    canStart: false,
-    canCancel: false,
+  return baseState({
     phase,
     players,
     standings,
-    minPlayers: 3,
-    maxPlayers: 6,
-    roundNumber,
-    totalRounds: 60 / count,
-    trumpCard: { id: "d5", kind: "Diamonds", rank: 5 },
+    roundNumber: 4,
+    trumpCard: suited("Diamonds", 5),
     trumpSuit: "Diamonds",
     turnPlayerId:
       phase === "playing" || phase === "bidding"
         ? players[turnSeat % count].id
         : null,
     dealerPlayerId: players[count - 1].id,
-    hand: [],
-    legalCardIds: [],
     currentTrick: {
       leadSuit: plays.length ? "Hearts" : null,
       plays,
       winningCardId: winning?.card.id ?? null,
     },
-    lastTrickWinnerId: null,
-    unseen: { aces: 4, jokers: 4 },
-    noMatchingBids: false,
-    forbiddenBid: null,
-  };
+  });
 }
 
 function Screen({

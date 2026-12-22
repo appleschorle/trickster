@@ -1,24 +1,15 @@
 import type { Card, GamePhase, GameState, Suit } from "../../../game/types";
-import { ACE_RANK, JOKER_RANK } from "../../../game/types";
+import {
+  ace,
+  baseState,
+  joker,
+  legalCards,
+  makePlayers,
+  suited,
+} from "../../../testing/fixtures";
 import { useState } from "react";
 import { Hand } from "./Hand";
 import { setHandLayout, type HandLayout } from "./handLayout";
-
-const suited = (kind: Suit, rank: number): Card => ({
-  id: `${kind}-${rank}`,
-  kind,
-  rank,
-});
-const ace = (n: number): Card => ({
-  id: `Ace-${n}`,
-  kind: "Ace",
-  rank: ACE_RANK,
-});
-const joker = (n: number): Card => ({
-  id: `Joker-${n}`,
-  kind: "Joker",
-  rank: JOKER_RANK,
-});
 
 const SMALL_HAND: Card[] = [
   suited("Hearts", 9),
@@ -43,43 +34,18 @@ function handState(
   options: { myTurn?: boolean; leadSuit?: Suit } = {},
 ): GameState {
   const { myTurn = false, leadSuit = null } = options;
-  const legal = hand.filter(
-    (card) =>
-      !leadSuit ||
-      card.kind === leadSuit ||
-      card.kind === "Ace" ||
-      card.kind === "Joker",
-  );
-  const followable = legal.some((card) => card.kind === leadSuit);
-  return {
-    gameId: "STORY",
-    selfPlayerId: "p0",
-    hostPlayerId: "p0",
-    canStart: false,
-    canCancel: false,
+  return baseState({
     phase,
-    players: [
-      { id: "p0", name: "Eugene", connected: true, bot: false, ready: true },
-      { id: "p1", name: "Ada", connected: true, bot: true, ready: true },
-      { id: "p2", name: "Cy", connected: true, bot: true, ready: true },
-    ],
-    standings: {},
-    minPlayers: 3,
-    maxPlayers: 6,
+    players: makePlayers(3, (seat) => ({ bot: seat > 0 })),
     roundNumber: hand.length,
-    totalRounds: 20,
     trumpCard: suited("Diamonds", 5),
     trumpSuit: "Diamonds",
     turnPlayerId: myTurn ? "p0" : "p1",
     dealerPlayerId: "p2",
     hand,
-    legalCardIds: (followable ? legal : hand).map((card) => card.id),
+    legalCardIds: legalCards(hand, leadSuit).map((card) => card.id),
     currentTrick: { leadSuit, plays: [], winningCardId: null },
-    lastTrickWinnerId: null,
-    unseen: { aces: 4, jokers: 4 },
-    noMatchingBids: false,
-    forbiddenBid: null,
-  };
+  });
 }
 
 function Frame({

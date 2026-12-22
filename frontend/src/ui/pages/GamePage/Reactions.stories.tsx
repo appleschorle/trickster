@@ -4,75 +4,50 @@ import {
   emitReaction,
   type ReactionId,
 } from "../../../game/reactions";
-import type {
-  Card,
-  GameState,
-  PlayerStanding,
-  TrickPlay,
-} from "../../../game/types";
+import type { GameState } from "../../../game/types";
+import {
+  ace,
+  baseState,
+  makePlayers,
+  makeStandings,
+  NAMES,
+  suited,
+} from "../../../testing/fixtures";
 import { GameView } from ".";
 import { ReactionLayer, ReactionTray } from "./Reactions";
 
-const NAMES = ["Eugene", "Ada", "Bartholomew", "Cy", "Dov", "Esperanza"];
-const PLAYED: Card[] = [
-  { id: "Hearts-9", kind: "Hearts", rank: 9 },
-  { id: "Hearts-12", kind: "Hearts", rank: 12 },
-  { id: "Spades-4", kind: "Spades", rank: 4 },
-];
-const HAND: Card[] = [
-  { id: "Hearts-3", kind: "Hearts", rank: 3 },
-  { id: "Clubs-11", kind: "Clubs", rank: 11 },
-  { id: "Diamonds-7", kind: "Diamonds", rank: 7 },
-  { id: "Ace-1", kind: "Ace", rank: 14 },
+const PLAYED = [suited("Hearts", 9), suited("Hearts", 12), suited("Spades", 4)];
+const HAND = [
+  suited("Hearts", 3),
+  suited("Clubs", 11),
+  suited("Diamonds", 7),
+  ace(1),
 ];
 
 function table(): GameState {
-  const players = NAMES.map((name, seat) => ({
-    id: `p${seat}`,
-    name,
-    connected: true,
-    bot: seat > 2,
-    ready: true,
-  }));
-  const standings: Record<string, PlayerStanding> = {};
-  players.forEach((player, seat) => {
-    standings[player.id] = {
-      playerId: player.id,
+  const players = makePlayers(6, (seat) => ({ bot: seat > 2 }));
+  return baseState({
+    canCancel: true,
+    players,
+    standings: makeStandings(players, (seat) => ({
       score: 40 + seat * 10,
       bid: seat % 3,
       tricksWon: seat % 2,
-      rounds: [],
-    };
-  });
-  const plays: TrickPlay[] = PLAYED.map((card, i) => ({
-    playerId: players[i + 1].id,
-    card,
-  }));
-  return {
-    gameId: "STORY",
-    selfPlayerId: "p0",
-    hostPlayerId: "p0",
-    canStart: false,
-    canCancel: true,
-    phase: "playing",
-    players,
-    standings,
-    minPlayers: 3,
-    maxPlayers: 6,
+    })),
     roundNumber: 4,
-    totalRounds: 10,
-    trumpCard: { id: "Diamonds-5", kind: "Diamonds", rank: 5 },
+    trumpCard: suited("Diamonds", 5),
     trumpSuit: "Diamonds",
     turnPlayerId: "p4",
     dealerPlayerId: "p0",
     hand: HAND,
     legalCardIds: HAND.map((card) => card.id),
-    currentTrick: { leadSuit: "Hearts", plays, winningCardId: "Hearts-12" },
-    lastTrickWinnerId: null,
+    currentTrick: {
+      leadSuit: "Hearts",
+      plays: PLAYED.map((card, i) => ({ playerId: players[i + 1].id, card })),
+      winningCardId: "Hearts-12",
+    },
     unseen: { aces: 3, jokers: 4 },
-    noMatchingBids: false,
-    forbiddenBid: null,
-  };
+  });
 }
 
 let seq = 0;

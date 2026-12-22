@@ -1,4 +1,5 @@
 import type { GameState } from "../../../game/types";
+import { baseState } from "../../../testing/fixtures";
 import { RoundCounter } from "../../pages/GamePage/RoundCounter";
 import { SoundToggle } from "../../pages/GamePage/sound/SoundToggle";
 import { BackIcon } from "../Icons";
@@ -9,7 +10,7 @@ function round(
   totalRounds: number,
   phase: GameState["phase"] = "playing",
 ) {
-  return { roundNumber, totalRounds, phase } as GameState;
+  return baseState({ roundNumber, totalRounds, phase });
 }
 
 const back = (label: string) => (

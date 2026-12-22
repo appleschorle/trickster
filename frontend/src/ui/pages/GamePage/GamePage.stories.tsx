@@ -1,54 +1,20 @@
-import { ACE_RANK, JOKER_RANK, SUITS } from "../../../game/types";
+import { isSuit } from "../../../game/types";
 import type {
-  Card,
   GamePhase,
   GameState,
-  PlayerStanding,
   Suit,
   TrickPlay,
 } from "../../../game/types";
 import { useState } from "react";
+import {
+  baseState,
+  legalCards,
+  makePlayers,
+  makeStandings,
+  shuffled,
+} from "../../../testing/fixtures";
 import { GameView } from ".";
 import { setHandLayout, type HandLayout } from "./handLayout";
-
-const NAMES = [
-  "Eugene",
-  "Maximiliana Ruiz",
-  "Bartholomew Finn",
-  "Cy",
-  "Dov",
-  "Esperanza",
-];
-const DECK: Card[] = [
-  ...SUITS.flatMap((kind) =>
-    Array.from({ length: 13 }, (_, i) => ({
-      id: `${kind}-${i + 1}`,
-      kind,
-      rank: i + 1,
-    })),
-  ),
-  ...[0, 1, 2, 3].map((n): Card => ({
-    id: `Ace-${n}`,
-    kind: "Ace",
-    rank: ACE_RANK,
-  })),
-  ...[0, 1, 2, 3].map((n): Card => ({
-    id: `Joker-${n}`,
-    kind: "Joker",
-    rank: JOKER_RANK,
-  })),
-];
-
-function shuffled(seed: number): Card[] {
-  const cards = [...DECK];
-  let x = seed;
-  for (let i = cards.length - 1; i > 0; i--) {
-    x = (x * 1103515245 + 12345) % 2147483648;
-    const j = x % (i + 1);
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-  return cards;
-}
 
 interface Setup {
   players: number;
@@ -65,10 +31,7 @@ function gameState({
   played = 0,
   myTurn = false,
 }: Setup): GameState {
-  const totalRounds = DECK.length / count;
-  const players = NAMES.slice(0, count).map((name, seat) => ({
-    id: `p${seat}`,
-    name,
+  const players = makePlayers(count, (seat) => ({
     connected: seat !== 2,
     bot: seat >= 3,
     ready: phase !== "lobby" || seat % 2 === 0,
@@ -80,9 +43,7 @@ function gameState({
   const trumpCard =
     phase === "lobby" ? null : (deck[count * roundNumber] ?? null);
   const trumpSuit: Suit | null =
-    trumpCard && trumpCard.kind !== "Ace" && trumpCard.kind !== "Joker"
-      ? trumpCard.kind
-      : null;
+    trumpCard && isSuit(trumpCard.kind) ? trumpCard.kind : null;
   const leader = 1;
   const plays: TrickPlay[] = Array.from({ length: played }, (_, i) => {
     const seat = (leader + i) % count;
@@ -90,21 +51,10 @@ function gameState({
   });
   const turnSeat = myTurn ? 0 : (leader + played) % count;
   const leadSuit =
-    plays
-      .map((play) => play.card.kind)
-      .find((kind): kind is Suit => SUITS.includes(kind as Suit)) ?? null;
+    plays.map((play) => play.card.kind).find((kind) => isSuit(kind)) ?? null;
   const hand = phase === "lobby" ? [] : hands[0];
-  const legal = hand.filter(
-    (card) =>
-      !leadSuit ||
-      card.kind === leadSuit ||
-      card.kind === "Ace" ||
-      card.kind === "Joker",
-  );
-  const canFollow = hand.some((card) => card.kind === leadSuit);
-  const standings: Record<string, PlayerStanding> = {};
-  players.forEach((player, seat) => {
-    const rounds = Array.from({ length: roundNumber - 1 }, (_, i) => {
+  const standings = makeStandings(players, (seat) => ({
+    rounds: Array.from({ length: roundNumber - 1 }, (_, i) => {
       const bid = (seat + i) % 3;
       const tricksWon = (seat * 2 + i) % 4 === 0 ? bid + 1 : bid;
       return {
@@ -112,46 +62,35 @@ function gameState({
         tricksWon,
         points: bid === tricksWon ? 20 + 10 * bid : -10,
       };
-    });
-    standings[player.id] = {
-      playerId: player.id,
-      score: rounds.reduce((sum, round) => sum + round.points, 0),
-      bid:
-        phase === "lobby" || phase === "choosing-trump"
+    }),
+    bid:
+      phase === "lobby" || phase === "choosing-trump"
+        ? null
+        : phase === "bidding" && seat < turnSeat
           ? null
-          : phase === "bidding" && seat < turnSeat
-            ? null
-            : seat % 3,
-      tricksWon: phase === "playing" ? seat % 2 : 0,
-      rounds,
-    };
-  });
-  return {
-    gameId: "STORY",
-    selfPlayerId: "p0",
-    hostPlayerId: "p0",
+          : seat % 3,
+    tricksWon: phase === "playing" ? seat % 2 : 0,
+  }));
+  return baseState({
     canStart: phase === "lobby",
     canCancel: true,
     phase,
     players,
     standings,
-    minPlayers: 3,
-    maxPlayers: 6,
     roundNumber,
-    totalRounds,
     trumpCard,
     trumpSuit,
     turnPlayerId:
       phase === "playing" || phase === "bidding" ? players[turnSeat].id : null,
     dealerPlayerId: players[0].id,
     hand,
-    legalCardIds: (myTurn && canFollow ? legal : hand).map((card) => card.id),
+    legalCardIds: (myTurn ? legalCards(hand, leadSuit) : hand).map(
+      (card) => card.id,
+    ),
     currentTrick: { leadSuit, plays, winningCardId: plays[0]?.card.id ?? null },
-    lastTrickWinnerId: null,
-    unseen: { aces: 4, jokers: 4 },
     noMatchingBids: true,
     forbiddenBid: myTurn && phase === "bidding" ? 1 : null,
-  };
+  });
 }
 
 interface PageProps {
