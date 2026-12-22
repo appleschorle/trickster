@@ -31,3 +31,15 @@ lines you touch.
 
 Format every frontend file you change with Prettier (`prettier --write <files>`
 from `frontend/`, config in `frontend/.prettierrc.json`).
+
+# Validating a change
+
+Run `./check.sh` from the repo root before reporting work as done. It runs
+gofmt, go vet and the Go tests, then Prettier, oxlint, Vitest and the
+TypeScript build. CI additionally runs staticcheck, deadcode, knip and the
+race detector.
+
+For UI changes, also look at the affected Ladle stories (`npm run ladle` in
+`frontend/`) at phone width (360px) as well as desktop. Stories render
+outside `#root`, so layout that depends on the app shell must also be
+checked in the running app (`./run.sh`).
