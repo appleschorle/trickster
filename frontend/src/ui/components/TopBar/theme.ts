@@ -1,6 +1,6 @@
 import { storedValue } from "../../storedValue";
 
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 
 const theme = storedValue<Theme>("trickster-theme", (raw) => {
   if (raw === "light" || raw === "dark") return raw;

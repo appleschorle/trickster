@@ -1,6 +1,6 @@
 import { storedValue } from "../../../storedValue";
 
-export interface SoundSettings {
+interface SoundSettings {
   effects: boolean;
   music: boolean;
 }

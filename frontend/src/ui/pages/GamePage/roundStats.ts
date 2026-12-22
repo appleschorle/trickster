@@ -1,6 +1,6 @@
 import type { GameState } from "../../../game/types";
 
-export interface RoundStats {
+interface RoundStats {
   tricksPlayed: number;
   tricksLeft: number;
   trickNumber: number;

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export interface Offset {
+interface Offset {
   x: number;
   y: number;
 }

@@ -32,7 +32,7 @@ type ServerMessage =
 export type ConnectionStatus =
   "connecting" | "connected" | "reconnecting" | "replaced";
 
-export interface GameSnapshot {
+interface GameSnapshot {
   status: ConnectionStatus;
   state: GameState | null;
   error: string | null;

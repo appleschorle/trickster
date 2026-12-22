@@ -1,6 +1,6 @@
 export type ReactionId = "clap" | "phew" | "cards" | "fire" | "wow" | "thumbs";
 
-export interface ReactionDef {
+interface ReactionDef {
   id: ReactionId;
   emoji: string;
   label: string;

@@ -187,7 +187,7 @@ export function bass(
   });
 }
 
-export function bell(
+function bell(
   dest: AudioNode,
   { midi, at, volume }: { midi: number; at: number; volume: number },
 ) {
