@@ -5,7 +5,9 @@ html:has(.phone-game) body {
   overscroll-behavior: none;
 }
 
+/* flex: none is required: in #root's column flexbox, .app-shell's flex: 1 would override the height. */
 html:has(.phone-game) .app-shell {
+  flex: none;
   height: 100dvh;
   min-height: 0;
 }
