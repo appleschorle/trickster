@@ -1,34 +1,43 @@
-import { useId } from 'react'
-import type { Suit } from '../../game/types'
-import { SUIT_PATHS } from './PlayingCard/cardPaths'
+import { useId } from "react";
+import type { Suit } from "../../game/types";
+import { SUIT_PATHS } from "./PlayingCard/cardPaths";
 
-const CROWN_PATH = 'M3 18h18l-2-10-5 4-2-7-2 7-5-4z'
+const CROWN_PATH = "M3 18h18l-2-10-5 4-2-7-2 7-5-4z";
 
 export function SuitIcon({ suit, size = 20 }: { suit: Suit; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={SUIT_PATHS[suit]} fill={`var(--${suit.toLowerCase()}-icon, var(--${suit.toLowerCase()}))`} />
+      <path
+        d={SUIT_PATHS[suit]}
+        fill={`var(--${suit.toLowerCase()}-icon, var(--${suit.toLowerCase()}))`}
+      />
     </svg>
-  )
+  );
 }
 
 export function AllSuitsIcon({ size = 10 }: { size?: number }) {
   return (
     <span className="all-suits" aria-hidden="true">
-      {(['Clubs', 'Diamonds', 'Hearts', 'Spades'] as const).map((suit) => (
+      {(["Clubs", "Diamonds", "Hearts", "Spades"] as const).map((suit) => (
         <SuitIcon key={suit} suit={suit} size={size} />
       ))}
     </span>
-  )
+  );
 }
 
-export function CrownIcon({ size = 20, filled = false }: { size?: number; filled?: boolean }) {
+export function CrownIcon({
+  size = 20,
+  filled = false,
+}: {
+  size?: number;
+  filled?: boolean;
+}) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill={filled ? 'currentColor' : 'none'}
+      fill={filled ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth={filled ? 1.5 : 2}
       strokeLinejoin="round"
@@ -36,33 +45,51 @@ export function CrownIcon({ size = 20, filled = false }: { size?: number; filled
     >
       <path d={CROWN_PATH} />
     </svg>
-  )
+  );
 }
 
 export function BackIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
       <path d="M15 6l-6 6 6 6" />
     </svg>
-  )
+  );
 }
 
 export function BlockedBadge() {
   return (
     <span className="blocked-badge" aria-hidden="true">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      >
         <circle cx="12" cy="12" r="8" />
         <path d="M6.5 6.5l11 11" />
       </svg>
     </span>
-  )
+  );
 }
 
 export function ArmchairIcon() {
-  const id = useId()
-  const leather = `${id}-leather`
-  const roll = `${id}-roll`
-  const shine = `${id}-shine`
+  const id = useId();
+  const leather = `${id}-leather`;
+  const roll = `${id}-roll`;
+  const shine = `${id}-shine`;
   const tufts = [
     [15, 8],
     [24, 8],
@@ -72,9 +99,15 @@ export function ArmchairIcon() {
     [15, 18],
     [24, 18],
     [33, 18],
-  ]
+  ];
   return (
-    <svg className="armchair" width="52" height="46" viewBox="0 0 52 46" aria-hidden="true">
+    <svg
+      className="armchair"
+      width="52"
+      height="46"
+      viewBox="0 0 52 46"
+      aria-hidden="true"
+    >
       <defs>
         <linearGradient id={leather} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="var(--leather-light)" />
@@ -93,28 +126,72 @@ export function ArmchairIcon() {
       <ellipse cx="26" cy="43.5" rx="21" ry="2" fill="rgba(30, 15, 8, 0.25)" />
       <rect x="9" y="38" width="3.5" height="5" rx="1" fill="#4a2e18" />
       <rect x="39.5" y="38" width="3.5" height="5" rx="1" fill="#4a2e18" />
-      <path d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z" fill={`url(#${leather})`} />
-      <path d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z" fill={`url(#${shine})`} />
+      <path
+        d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z"
+        fill={`url(#${leather})`}
+      />
+      <path
+        d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z"
+        fill={`url(#${shine})`}
+      />
       <g stroke="rgba(30, 10, 5, 0.35)" strokeWidth="0.7" fill="none">
         <path d="M15 8l4.5 5-4.5 5M24 8l-4.5 5 4.5 5M24 8l4.5 5-4.5 5M33 8l-4.5 5 4.5 5" />
       </g>
       {tufts.map(([x, y]) => (
-        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.1" fill="rgba(25, 8, 4, 0.65)" />
+        <circle
+          key={`${x}-${y}`}
+          cx={x}
+          cy={y}
+          r="1.1"
+          fill="rgba(25, 8, 4, 0.65)"
+        />
       ))}
-      <rect x="12.5" y="23" width="27" height="9" rx="3" fill={`url(#${roll})`} />
-      <path d="M13.5 24.5h25" stroke="rgba(255, 230, 210, 0.25)" strokeWidth="1" />
-      <rect x="4" y="16" width="10" height="22" rx="4" fill={`url(#${leather})`} />
-      <rect x="38" y="16" width="10" height="22" rx="4" fill={`url(#${leather})`} />
+      <rect
+        x="12.5"
+        y="23"
+        width="27"
+        height="9"
+        rx="3"
+        fill={`url(#${roll})`}
+      />
+      <path
+        d="M13.5 24.5h25"
+        stroke="rgba(255, 230, 210, 0.25)"
+        strokeWidth="1"
+      />
+      <rect
+        x="4"
+        y="16"
+        width="10"
+        height="22"
+        rx="4"
+        fill={`url(#${leather})`}
+      />
+      <rect
+        x="38"
+        y="16"
+        width="10"
+        height="22"
+        rx="4"
+        fill={`url(#${leather})`}
+      />
       <ellipse cx="9" cy="17.5" rx="5.5" ry="3.6" fill={`url(#${roll})`} />
       <ellipse cx="43" cy="17.5" rx="5.5" ry="3.6" fill={`url(#${roll})`} />
       <ellipse cx="9" cy="17.5" rx="2" ry="1.3" fill="rgba(30, 10, 5, 0.3)" />
       <ellipse cx="43" cy="17.5" rx="2" ry="1.3" fill="rgba(30, 10, 5, 0.3)" />
-      <rect x="4" y="31.5" width="44" height="7" rx="2.5" fill={`url(#${leather})`} />
+      <rect
+        x="4"
+        y="31.5"
+        width="44"
+        height="7"
+        rx="2.5"
+        fill={`url(#${leather})`}
+      />
       <g fill="#d9b25a">
         {[7, 11, 15, 19, 23, 27, 31, 35, 39, 43].map((x) => (
           <circle key={x} cx={x + 1} cy="33.2" r="0.75" />
         ))}
       </g>
     </svg>
-  )
+  );
 }

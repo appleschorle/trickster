@@ -14,12 +14,12 @@ func TestLeadSuitOf(t *testing.T) {
 		want  *Suit
 	}{
 		{"empty trick", nil, nil},
-		{"standard card leads", []Card{hearts, clubs}, ptr(Hearts)},
+		{"standard card leads", []Card{hearts, clubs}, new(Hearts)},
 		{"ace leads", []Card{ace, hearts}, nil},
-		{"joker leads, then standard", []Card{joker, clubs, hearts}, ptr(Clubs)},
+		{"joker leads, then standard", []Card{joker, clubs, hearts}, new(Clubs)},
 		{"joker leads, then ace", []Card{joker, ace, hearts}, nil},
 		{"only jokers so far", []Card{joker, joker}, nil},
-		{"standard leads, ace follows", []Card{hearts, ace}, ptr(Hearts)},
+		{"standard leads, ace follows", []Card{hearts, ace}, new(Hearts)},
 	}
 
 	for _, tt := range tests {
@@ -35,8 +35,6 @@ func TestLeadSuitOf(t *testing.T) {
 		})
 	}
 }
-
-func ptr(s Suit) *Suit { return &s }
 
 func deref(s *Suit) string {
 	if s == nil {

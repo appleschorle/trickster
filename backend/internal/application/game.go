@@ -676,7 +676,7 @@ func (g *Game) rotateFromLocked(playerID string) []string {
 	}
 
 	order := make([]string, count)
-	for i := 0; i < count; i++ {
+	for i := range count {
 		order[i] = g.players[(startIndex+i)%count].ID
 	}
 	return order

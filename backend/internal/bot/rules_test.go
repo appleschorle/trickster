@@ -27,7 +27,7 @@ func TestRulesDoesNotTryToWinWithASecondAce(t *testing.T) {
 func TestRulesDucksWithAJokerWhenEverythingElseWins(t *testing.T) {
 	hand := []domain.Card{card(domain.Hearts, 12), card(domain.Hearts, 13), joker(0)}
 	trick := domain.Trick{
-		LeadSuit: suitPtr(domain.Hearts),
+		LeadSuit: new(domain.Hearts),
 		Plays: []domain.TrickPlay{
 			{PlayerID: "c", Card: card(domain.Hearts, 3)},
 			{PlayerID: "a", Card: card(domain.Hearts, 5)},
@@ -70,7 +70,7 @@ func TestRulesNeverBidsTheForbiddenNumber(t *testing.T) {
 				Seats:     []string{"a", "c", "bot"},
 				Hand:      hand,
 				Round:     3,
-				Trump:     suitPtr(domain.Spades),
+				Trump:     new(domain.Spades),
 				BidOrder:  []string{"a", "c", "bot"},
 				Bids:      map[string]int{"a": 1, "c": 3 - 1 - forbidden},
 				Won:       map[string]int{},
@@ -85,7 +85,7 @@ func TestRulesNeverBidsTheForbiddenNumber(t *testing.T) {
 
 func TestKnowledgeSpotsVoidsButNotAceOrJokerDiscards(t *testing.T) {
 	trick := domain.Trick{
-		LeadSuit: suitPtr(domain.Hearts),
+		LeadSuit: new(domain.Hearts),
 		Plays: []domain.TrickPlay{
 			{PlayerID: "a", Card: card(domain.Hearts, 9)},
 			{PlayerID: "c", Card: card(domain.Clubs, 2)},

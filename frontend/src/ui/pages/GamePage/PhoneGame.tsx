@@ -1,114 +1,146 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { needsMyAction } from '../../../game/turn'
-import type { GameState } from '../../../game/types'
-import { playCard } from '../../../game/connection'
-import { Brand, ThemeToggle, TopBar } from '../../components/TopBar'
-import { DealAnimation } from './DealAnimation'
-import { GameOver } from './GameOver'
-import { Hand } from './Hand'
-import { ReactionLayer, ReactionTray } from './Reactions'
-import { RoundCounter } from './RoundCounter'
-import { Scoreboard } from './Scoreboard'
-import { SoundToggle } from './sound/SoundToggle'
-import { TrickArea } from './TrickArea'
-import { YourRound } from './YourRound'
-import './phone.css'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { needsMyAction } from "../../../game/turn";
+import type { GameState } from "../../../game/types";
+import { playCard } from "../../../game/connection";
+import { Brand, ThemeToggle, TopBar } from "../../components/TopBar";
+import { DealAnimation } from "./DealAnimation";
+import { GameOver } from "./GameOver";
+import { Hand } from "./Hand";
+import { ReactionLayer, ReactionTray } from "./Reactions";
+import { RoundCounter } from "./RoundCounter";
+import { Scoreboard } from "./Scoreboard";
+import { SoundToggle } from "./sound/SoundToggle";
+import { TrickArea } from "./TrickArea";
+import { YourRound } from "./YourRound";
+import "./phone.css";
 
 const PANELS = [
-  { id: 'table', label: 'Table' },
-  { id: 'scores', label: 'Scores' },
-  { id: 'menu', label: 'Menu' },
-] as const
+  { id: "table", label: "Table" },
+  { id: "scores", label: "Scores" },
+  { id: "menu", label: "Menu" },
+] as const;
 
-const LAST = PANELS.length - 1
-const tabId = (index: number) => `phone-tab-${PANELS[index].id}`
-const panelId = (index: number) => `phone-panel-${PANELS[index].id}`
+const LAST = PANELS.length - 1;
+const tabId = (index: number) => `phone-tab-${PANELS[index].id}`;
+const panelId = (index: number) => `phone-panel-${PANELS[index].id}`;
 
 function prefersReducedMotion(): boolean {
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  return (
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  );
 }
 
 function keyTarget(key: string, active: number): number | null {
-  if (key === 'ArrowRight') return active === LAST ? 0 : active + 1
-  if (key === 'ArrowLeft') return active === 0 ? LAST : active - 1
-  if (key === 'Home') return 0
-  if (key === 'End') return LAST
-  return null
+  if (key === "ArrowRight") return active === LAST ? 0 : active + 1;
+  if (key === "ArrowLeft") return active === 0 ? LAST : active - 1;
+  if (key === "Home") return 0;
+  if (key === "End") return LAST;
+  return null;
 }
 
 interface PhoneGameProps {
-  state: GameState
-  error: string | null
-  action: ReactNode
-  onShowRules: () => void
-  onCancel: (() => void) | null
-  cancelLabel: string
-  initialPanel?: number
+  state: GameState;
+  error: string | null;
+  action: ReactNode;
+  onShowRules: () => void;
+  onCancel: (() => void) | null;
+  cancelLabel: string;
+  initialPanel?: number;
 }
 
 export function PhoneGame(props: PhoneGameProps) {
-  const { state, error, action, onShowRules, onCancel, cancelLabel, initialPanel = 0 } = props
-  const strip = useRef<HTMLDivElement>(null)
-  const tabs = useRef<(HTMLButtonElement | null)[]>([])
-  const touching = useRef(false)
-  const [active, setActive] = useState(initialPanel)
+  const {
+    state,
+    error,
+    action,
+    onShowRules,
+    onCancel,
+    cancelLabel,
+    initialPanel = 0,
+  } = props;
+  const strip = useRef<HTMLDivElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const touching = useRef(false);
+  const [active, setActive] = useState(initialPanel);
 
   useLayoutEffect(() => {
-    const el = strip.current
-    if (el) el.scrollLeft = initialPanel * el.clientWidth
-  }, [initialPanel])
-  const finished = state.phase === 'finished'
-  const myAction = needsMyAction(state)
-  const hadAction = useRef(myAction)
+    const el = strip.current;
+    if (el) el.scrollLeft = initialPanel * el.clientWidth;
+  }, [initialPanel]);
+  const finished = state.phase === "finished";
+  const myAction = needsMyAction(state);
+  const hadAction = useRef(myAction);
 
   const goTo = (index: number) => {
-    setActive(index)
-    const el = strip.current
-    if (!el) return
-    el.scrollTo({ left: index * el.clientWidth, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-  }
+    setActive(index);
+    const el = strip.current;
+    if (!el) return;
+    el.scrollTo({
+      left: index * el.clientWidth,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  };
 
   useEffect(() => {
-    const becameMyTurn = myAction && !hadAction.current
-    hadAction.current = myAction
-    if (!becameMyTurn || touching.current) return
-    const el = strip.current
-    if (el && el.scrollLeft > 0) el.scrollTo({ left: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
-  }, [myAction])
+    const becameMyTurn = myAction && !hadAction.current;
+    hadAction.current = myAction;
+    if (!becameMyTurn || touching.current) return;
+    const el = strip.current;
+    if (el && el.scrollLeft > 0)
+      el.scrollTo({
+        left: 0,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+  }, [myAction]);
 
   const onScroll = () => {
-    const el = strip.current
-    if (!el || el.clientWidth === 0) return
-    const index = Math.min(LAST, Math.max(0, Math.round(el.scrollLeft / el.clientWidth)))
-    setActive(index)
-  }
+    const el = strip.current;
+    if (!el || el.clientWidth === 0) return;
+    const index = Math.min(
+      LAST,
+      Math.max(0, Math.round(el.scrollLeft / el.clientWidth)),
+    );
+    setActive(index);
+  };
 
   const onTabKey = (event: KeyboardEvent) => {
-    const next = keyTarget(event.key, active)
-    if (next === null) return
-    event.preventDefault()
-    goTo(next)
-    tabs.current[next]?.focus()
-  }
+    const next = keyTarget(event.key, active);
+    if (next === null) return;
+    event.preventDefault();
+    goTo(next);
+    tabs.current[next]?.focus();
+  };
 
   const stopTouch = () => {
-    touching.current = false
-  }
+    touching.current = false;
+  };
 
   return (
-    <div className={`screen phone-game${finished ? ' is-finished' : ''}`}>
+    <div className={`screen phone-game${finished ? " is-finished" : ""}`}>
       <TopBar
         start={<Brand />}
         center={<RoundCounter state={state} />}
         end={!finished && <ReactionTray inline />}
       />
 
-      <div className="phone-tabs" role="tablist" aria-label="Game views" onKeyDown={onTabKey}>
+      <div
+        className="phone-tabs"
+        role="tablist"
+        aria-label="Game views"
+        onKeyDown={onTabKey}
+      >
         {PANELS.map((panel, index) => (
           <button
             key={panel.id}
             ref={(el) => {
-              tabs.current[index] = el
+              tabs.current[index] = el;
             }}
             type="button"
             role="tab"
@@ -134,7 +166,7 @@ export function PhoneGame(props: PhoneGameProps) {
         className="phone-panels"
         onScroll={onScroll}
         onTouchStart={() => {
-          touching.current = true
+          touching.current = true;
         }}
         onTouchEnd={stopTouch}
         onTouchCancel={stopTouch}
@@ -147,7 +179,11 @@ export function PhoneGame(props: PhoneGameProps) {
           className="phone-panel is-table"
         >
           {error && <p className="error-text">{error}</p>}
-          {finished ? <GameOver state={state} /> : <TrickArea state={state} action={action} />}
+          {finished ? (
+            <GameOver state={state} />
+          ) : (
+            <TrickArea state={state} action={action} />
+          )}
         </section>
         <section
           role="tabpanel"
@@ -177,11 +213,19 @@ export function PhoneGame(props: PhoneGameProps) {
               <span>Light or dark</span>
               <ThemeToggle />
             </div>
-            <button type="button" className="ghost-button" onClick={onShowRules}>
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={onShowRules}
+            >
               Rules
             </button>
             {onCancel && (
-              <button type="button" className="danger-button" onClick={onCancel}>
+              <button
+                type="button"
+                className="danger-button"
+                onClick={onCancel}
+              >
                 {cancelLabel}
               </button>
             )}
@@ -189,9 +233,11 @@ export function PhoneGame(props: PhoneGameProps) {
         </section>
       </div>
 
-      {!finished && <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />}
+      {!finished && (
+        <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />
+      )}
       {!finished && <DealAnimation state={state} />}
       <ReactionLayer state={state} />
     </div>
-  )
+  );
 }

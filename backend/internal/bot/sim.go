@@ -1,6 +1,7 @@
 package bot
 
 import (
+	"maps"
 	"math/rand"
 	"sort"
 
@@ -117,10 +118,7 @@ func cardIndex(hand []domain.Card, id string) int {
 }
 
 func bestIndex(totals []float64, preferred int) int {
-	best := 0
-	if preferred >= 0 {
-		best = preferred
-	}
+	best := max(preferred, 0)
 	for i, total := range totals {
 		if total > totals[best] {
 			best = i
@@ -192,21 +190,15 @@ func (s *Sim) sample(v View, k knowledge) *round {
 	for attempt := 0; ; attempt++ {
 		s.rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
 		if dealt, ok := dealRespectingVoids(pool, others, k, attempt < 8); ok {
-			for id, hand := range dealt {
-				hands[id] = hand
-			}
+			maps.Copy(hands, dealt)
 			break
 		}
 	}
 
 	bids := make(map[string]int, len(v.Bids))
-	for id, bid := range v.Bids {
-		bids[id] = bid
-	}
+	maps.Copy(bids, v.Bids)
 	won := make(map[string]int, len(v.Seats))
-	for id, n := range v.Won {
-		won[id] = n
-	}
+	maps.Copy(won, v.Won)
 	leader := 0
 	first := v.Self
 	if len(v.Trick.Plays) > 0 {
@@ -266,13 +258,9 @@ func (r *round) clone() *round {
 		c.hands[id] = append([]domain.Card(nil), hand...)
 	}
 	c.bids = make(map[string]int, len(r.bids))
-	for id, bid := range r.bids {
-		c.bids[id] = bid
-	}
+	maps.Copy(c.bids, r.bids)
 	c.won = make(map[string]int, len(r.won))
-	for id, n := range r.won {
-		c.won[id] = n
-	}
+	maps.Copy(c.won, r.won)
 	c.trick = domain.Trick{LeadSuit: r.trick.LeadSuit, Plays: r.trick.Plays[:len(r.trick.Plays):len(r.trick.Plays)]}
 	c.history = r.history[:len(r.history):len(r.history)]
 	return &c
