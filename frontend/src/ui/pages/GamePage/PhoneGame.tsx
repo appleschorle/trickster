@@ -19,6 +19,7 @@ import { Scoreboard } from "./Scoreboard";
 import { SoundToggle } from "./sound/SoundToggle";
 import { TrickArea } from "./TrickArea";
 import { YourRound } from "./YourRound";
+import { prefersReducedMotion, tabKeyTarget } from "../../a11y";
 import "./phone.css";
 
 const PANELS = [
@@ -27,23 +28,8 @@ const PANELS = [
   { id: "menu", label: "Menu" },
 ] as const;
 
-const LAST = PANELS.length - 1;
 const tabId = (index: number) => `phone-tab-${PANELS[index].id}`;
 const panelId = (index: number) => `phone-panel-${PANELS[index].id}`;
-
-function prefersReducedMotion(): boolean {
-  return (
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-  );
-}
-
-function keyTarget(key: string, active: number): number | null {
-  if (key === "ArrowRight") return active === LAST ? 0 : active + 1;
-  if (key === "ArrowLeft") return active === 0 ? LAST : active - 1;
-  if (key === "Home") return 0;
-  if (key === "End") return LAST;
-  return null;
-}
 
 interface PhoneGameProps {
   state: GameState;
@@ -104,14 +90,14 @@ export function PhoneGame(props: PhoneGameProps) {
     const el = strip.current;
     if (!el || el.clientWidth === 0) return;
     const index = Math.min(
-      LAST,
+      PANELS.length - 1,
       Math.max(0, Math.round(el.scrollLeft / el.clientWidth)),
     );
     setActive(index);
   };
 
   const onTabKey = (event: KeyboardEvent) => {
-    const next = keyTarget(event.key, active);
+    const next = tabKeyTarget(event.key, active, PANELS.length);
     if (next === null) return;
     event.preventDefault();
     goTo(next);

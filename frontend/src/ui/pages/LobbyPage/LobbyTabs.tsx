@@ -1,20 +1,11 @@
 import { useRef } from "react";
+import { tabKeyTarget } from "../../a11y";
 import { LOBBY_TABS, panelId, tabId, type LobbyTab } from "./tabs";
 
 const TAB_LABELS: Record<LobbyTab, string> = {
   host: "Host a game",
   join: "Join a game",
 };
-
-function nextTab(current: LobbyTab, key: string): LobbyTab | null {
-  const index = LOBBY_TABS.indexOf(current);
-  const last = LOBBY_TABS.length - 1;
-  if (key === "ArrowRight") return LOBBY_TABS[index === last ? 0 : index + 1];
-  if (key === "ArrowLeft") return LOBBY_TABS[index === 0 ? last : index - 1];
-  if (key === "Home") return LOBBY_TABS[0];
-  if (key === "End") return LOBBY_TABS[last];
-  return null;
-}
 
 export function LobbyTabs({
   tab,
@@ -28,8 +19,13 @@ export function LobbyTabs({
   );
 
   function onKeyDown(event: React.KeyboardEvent) {
-    const next = nextTab(tab, event.key);
-    if (!next) return;
+    const index = tabKeyTarget(
+      event.key,
+      LOBBY_TABS.indexOf(tab),
+      LOBBY_TABS.length,
+    );
+    if (index === null) return;
+    const next = LOBBY_TABS[index];
     event.preventDefault();
     onChange(next);
     buttons.current[next]?.focus();

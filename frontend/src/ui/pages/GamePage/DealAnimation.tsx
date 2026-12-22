@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { GameState } from "../../../game/types";
 import { CardBack } from "../../components/PlayingCard";
 import { sounds } from "./sound/engine";
+import { prefersReducedMotion } from "../../a11y";
 import "./deal.css";
 
 const FLIGHT_MS = 420;
@@ -106,10 +107,7 @@ export function DealAnimation({ state }: { state: GameState }) {
   useLayoutEffect(() => {
     if (!fresh || document.visibilityState === "hidden") return;
     const root = document.documentElement;
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const plan = reduce ? null : planFlights(latest.current);
+    const plan = prefersReducedMotion() ? null : planFlights(latest.current);
     const timers: number[] = [];
     const finish = () => {
       delete root.dataset.dealing;
