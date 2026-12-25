@@ -336,7 +336,8 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: var(--card-shadow);
+  transition: box-shadow 0.15s ease;
 }
 
 .size-xs {
@@ -379,14 +380,96 @@ button:disabled {
 
 .playing-card.is-ace {
   --ink: var(--gold-ink);
-  background: var(--gold);
-  border-color: var(--gold-edge);
+  --frame: rgba(255, 255, 255, 0.6);
+  background: var(--gold) var(--ace-face);
+  border-color: var(--ace-edge);
 }
 
 .playing-card.is-joker {
   --ink: #ffffff;
-  background: var(--joker);
+  --frame: rgba(255, 255, 255, 0.35);
+  background: var(--joker) var(--joker-face);
   border-color: var(--joker-edge);
+}
+
+.playing-card.is-ace::before,
+.playing-card.is-joker::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--frame);
+  border-radius: calc(var(--radius) - 3px);
+  pointer-events: none;
+}
+
+.playing-card.is-joker::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.28), transparent 55%);
+  pointer-events: none;
+}
+
+.playing-card.is-ace .card-symbol {
+  fill: var(--ace-symbol);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+}
+
+.playing-card.is-joker .card-symbol {
+  filter: drop-shadow(0 1px 1px rgba(30, 0, 60, 0.45));
+}
+
+.playing-card.is-joker .card-corner {
+  text-shadow: 0 1px 1px rgba(30, 0, 60, 0.45);
+}
+
+.playing-card.tint-hearts {
+  --tint: var(--hearts);
+}
+
+.playing-card.tint-diamonds {
+  --tint: var(--diamonds);
+}
+
+.playing-card.tint-clubs {
+  --tint: var(--clubs);
+}
+
+.playing-card.tint-spades {
+  --tint: #374151;
+}
+
+.playing-card.has-tint {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--tint) 62%, #000) 0%,
+    var(--tint) 52%,
+    color-mix(in srgb, var(--tint) 72%, #fff) 100%
+  );
+}
+
+.playing-card.is-ace.has-tint {
+  --ink: #fde68a;
+  --frame: #f4d46c;
+  border-color: var(--ace-edge);
+}
+
+.playing-card.is-ace.has-tint .card-symbol {
+  fill: #fcd34d;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+
+.playing-card.is-joker.has-tint {
+  border-color: color-mix(in srgb, var(--tint) 55%, #000);
+}
+
+.size-xs.is-ace::before,
+.size-xs.is-joker::before,
+.size-sm.is-ace::before,
+.size-sm.is-joker::before {
+  inset: 2px;
+  border-radius: calc(var(--radius) - 2px);
 }
 
 .card-corner {
@@ -434,6 +517,7 @@ button:disabled {
 }
 
 .card-slot {
+  position: relative;
   --w: 92px;
   --h: 132px;
   --radius: 11px;
@@ -447,6 +531,25 @@ button:disabled {
   text-align: center;
   font-size: 12px;
   color: var(--muted);
+}
+
+.slot-lead {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.trick-play.is-turn .slot-lead {
+  opacity: 0.32;
+}
+
+.slot-text {
+  position: relative;
+  font-weight: 600;
 }
 
 .card-slot.size-sm {
@@ -465,7 +568,7 @@ button:disabled {
 
 .all-suits {
   display: grid;
-  grid-template-columns: repeat(2, 10px);
+  grid-template-columns: repeat(2, auto);
   gap: 2px;
   place-items: center;
 }
@@ -731,10 +834,16 @@ button:disabled {
 
 .table-head {
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.table-head > .eyebrow {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trump-badge {
@@ -792,14 +901,65 @@ button:disabled {
   gap: 10px;
   padding: 10px 18px;
   border-radius: 12px;
+  border: 1px solid transparent;
   background: var(--subtle);
   font-size: 15px;
 }
 
 .trick-status.is-winning {
   background: var(--win-bg);
-  border: 1px solid var(--win-border);
+  border-color: var(--win-border);
   color: var(--win-ink);
+}
+
+.table-stage {
+  display: grid;
+  width: 100%;
+  justify-items: center;
+  align-items: center;
+}
+
+.table-stage > * {
+  grid-area: 1 / 1;
+}
+
+.table-action {
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.table-action .action-panel {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  max-width: 100%;
+  background: var(--subtle);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.table-action .action-text {
+  align-items: center;
+}
+
+.table-action .bid-stepper,
+.table-action .suit-options {
+  justify-content: center;
+}
+
+.slot-bid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.slot-bid-value {
+  font-family: var(--display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text);
 }
 
 .trick-row {
@@ -825,7 +985,6 @@ button:disabled {
   gap: 4px;
 }
 
-.led-marker,
 .win-marker {
   width: 32px;
   height: 32px;
@@ -833,16 +992,6 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.led-marker {
-  background: var(--led-bg);
-  border: 1px solid var(--led-border);
-}
-
-.led-marker.is-large {
-  width: 34px;
-  height: 34px;
 }
 
 .win-marker {
@@ -853,18 +1002,174 @@ button:disabled {
 
 .trick-play.is-winning .playing-card {
   box-shadow:
-    0 0 0 4px var(--gold),
-    0 8px 20px rgba(184, 143, 30, 0.3);
+    0 0 0 2px var(--surface),
+    0 0 0 5px var(--gold),
+    0 10px 24px rgba(184, 143, 30, 0.35);
 }
 
 .trick-name {
+  max-width: 92px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: 14px;
   color: var(--muted);
+}
+
+.seat-tally {
+  margin-top: -6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.seat-tally.is-on-target {
+  color: var(--ok-ink);
+}
+
+.seat-tally.is-over {
+  color: var(--danger-ink);
+}
+
+.bids-so-far {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.bid-entry {
+  white-space: nowrap;
 }
 
 .trick-play.is-winning .trick-name {
   font-weight: 700;
   color: var(--win-ink);
+}
+
+.trick-seat {
+  position: relative;
+  display: flex;
+}
+
+.trick-card {
+  display: flex;
+}
+
+.trick-play.is-winning .trick-card {
+  position: relative;
+  z-index: 1;
+}
+
+.round-recap {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recap-tile {
+  flex-direction: column;
+  gap: 6px;
+  border-style: solid;
+  background: var(--subtle);
+  color: var(--muted);
+}
+
+.recap-points {
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.recap-tile.is-made .recap-points {
+  color: var(--ok-ink);
+}
+
+.recap-tile.is-missed .recap-points {
+  color: var(--danger-ink);
+}
+
+.recap-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.round-recap .trick-play.is-self .card-slot.recap-tile {
+  border-color: var(--text);
+}
+
+.round-recap .trick-play.is-self .trick-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.round-recap .trick-play.is-top .card-slot.recap-tile {
+  background: var(--win-bg);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold);
+}
+
+.round-recap .trick-play.is-top .trick-name {
+  font-weight: 700;
+  color: var(--win-ink);
+}
+
+@keyframes card-in-above {
+  from {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.9);
+  }
+}
+
+@keyframes card-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(80px) scale(0.92);
+  }
+}
+
+@keyframes recap-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* fill-mode must stay "backwards": a forwards fill would pin transform and block the collect transition */
+  .trick-card.is-entering {
+    animation: card-in-above 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .trick-card.is-entering.is-from-self {
+    animation-name: card-in-below;
+  }
+
+  .trick-card.is-collected {
+    opacity: 0;
+    transform: translate(var(--collect-x), var(--collect-y)) scale(0.85);
+    transition:
+      transform 500ms cubic-bezier(0.5, 0, 0.75, 0),
+      opacity 500ms ease-in;
+  }
+
+  .round-recap {
+    animation: recap-in 280ms ease-out backwards;
+  }
+
+  .hand-card {
+    transition:
+      transform 0.15s ease,
+      opacity 0.2s ease;
+  }
+
+  .hand-card.is-leaving {
+    transform: translateY(-28px);
+  }
 }
 
 .game-over {
@@ -1010,47 +1315,98 @@ button:disabled {
   font-size: 16px;
 }
 
-.game-footer {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+.is-placeholder {
+  visibility: hidden;
 }
 
 .hand {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'head head'
+    'row button';
+  align-items: end;
   gap: 10px 20px;
+  padding: 12px 16px 16px;
+  border-radius: 16px;
 }
 
 .hand-head {
-  flex-basis: 100%;
+  grid-area: head;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
+  flex-direction: column;
+  gap: 4px;
   font-size: 14px;
 }
 
+.hand-title {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hand-layout-toggle {
+  width: 34px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.hand-layout-toggle:hover {
+  color: var(--text);
+}
+
 .hand-row {
+  grid-area: row;
+  min-height: 136px;
+  padding-top: 16px;
+  container-type: inline-size;
+}
+
+.hand-fan {
+  --card-w: 84px;
+  --gap: 10px;
+  --min-step: 30px;
+  --step: clamp(
+    var(--min-step),
+    (100cqw - var(--card-w) - 2px) / max(var(--count) - 1, 1),
+    var(--card-w) + var(--gap)
+  );
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  padding-top: 16px;
+  row-gap: 10px;
+  margin-right: calc(var(--card-w) - var(--step));
+}
+
+.hand.is-spread .hand-fan {
+  --min-step: calc(var(--card-w) + var(--gap));
+}
+
+.hand.is-overlap {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'head'
+    'row'
+    'button';
+}
+
+.hand.is-overlap .play-button {
+  justify-self: end;
 }
 
 .hand-card {
   position: relative;
   padding: 0;
   border: 0;
-  background: none;
+  background: var(--surface);
   border-radius: 10px;
   transition: transform 0.15s ease;
+}
+
+.hand-fan .hand-card {
+  margin-right: calc(var(--step) - var(--card-w));
 }
 
 .hand-card:disabled {
@@ -1058,7 +1414,25 @@ button:disabled {
 }
 
 .hand-card:not(:disabled):hover {
+  z-index: 2;
   transform: translateY(-6px);
+}
+
+.hand-card.is-selected {
+  z-index: 1;
+}
+
+.hand.is-overlap .hand-card .blocked-badge {
+  top: auto;
+  right: auto;
+  bottom: 4px;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+}
+
+.hand-card:not(:disabled):hover .playing-card {
+  box-shadow: var(--card-shadow), var(--card-lift);
 }
 
 .hand-card.is-selected,
@@ -1066,14 +1440,21 @@ button:disabled {
   transform: translateY(-16px);
 }
 
-.hand-card.is-selected .playing-card {
-  box-shadow: 0 0 0 3px var(--text);
+.hand-card.is-selected .playing-card,
+.hand-card.is-selected:hover .playing-card {
+  box-shadow:
+    0 0 0 3px var(--text),
+    var(--card-lift);
 }
 
 .hand-card.is-blocked .playing-card,
 .hand-card.is-blocked .card-slot {
   opacity: 0.35;
   filter: grayscale(1);
+}
+
+.hand-card.is-leaving {
+  opacity: 0;
 }
 
 .hand-card.is-sample {
@@ -1102,7 +1483,11 @@ button:disabled {
 }
 
 .play-button {
-  margin-left: auto;
+  grid-area: button;
+  width: 22rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .action-panel {
@@ -1126,8 +1511,14 @@ button:disabled {
 
 .bid-stepper {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.bid-stepper .primary-button {
+  width: 9rem;
+  padding: 0 12px;
 }
 
 .bid-stepper .step {
@@ -1162,6 +1553,8 @@ button:disabled {
 
 .score-sheet {
   width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
   border-collapse: separate;
   border-spacing: 0 4px;
   font-size: 14px;
@@ -1207,6 +1600,9 @@ button:disabled {
 
 .row-tag {
   display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-weight: 400;
   font-size: 12px;
   color: var(--muted);
@@ -1453,11 +1849,13 @@ button:disabled {
 }
 
 .unseen-chip.is-ace {
-  background: var(--gold);
+  background: var(--gold) var(--ace-face);
+  box-shadow: inset 0 0 0 1px var(--ace-edge);
 }
 
 .unseen-chip.is-joker {
-  background: var(--joker);
+  background: var(--joker) var(--joker-face);
+  box-shadow: inset 0 0 0 1px var(--joker-edge);
 }
 
 .site-footer {
@@ -1559,13 +1957,16 @@ button:disabled {
     flex-basis: 100%;
   }
 
-  .game-footer {
-    flex-wrap: wrap;
+  .hand {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'row'
+      'button';
   }
 
-  .hand,
-  .action-panel {
-    flex-basis: 100%;
+  .hand-row {
+    min-height: 108px;
   }
 
   .round-cards {
@@ -1602,6 +2003,26 @@ button:disabled {
     --h: 104px;
   }
 
+  .recap-points {
+    font-size: 22px;
+  }
+
+  .recap-tile {
+    gap: 4px;
+  }
+
+  .recap-detail {
+    font-size: 11px;
+  }
+
+  .table-stage {
+    min-height: 280px;
+  }
+
+  .table-action .action-panel {
+    padding: 16px;
+  }
+
   .playing-card.size-md {
     --w: 64px;
     --h: 92px;
@@ -1611,6 +2032,219 @@ button:disabled {
 
   .play-button {
     width: 100%;
+  }
+
+  .top-bar {
+    min-height: 0;
+    padding: 8px 12px;
+    gap: 8px 6px;
+  }
+
+  .top-bar-side {
+    gap: 6px;
+  }
+
+  .top-bar .ghost-button,
+  .top-bar .danger-button {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .top-bar .icon-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .wide-only {
+    display: none;
+  }
+
+  .round-number {
+    font-size: 26px;
+  }
+
+  .round-total {
+    font-size: 16px;
+  }
+
+  .lobby-body,
+  .game-body {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .game-main {
+    gap: 12px;
+  }
+
+  .lobby-players {
+    min-width: 0;
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .section-head {
+    flex-wrap: wrap;
+  }
+
+  .section-title {
+    font-size: 22px;
+  }
+
+  .player-row {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .player-row .ghost-button.small {
+    padding: 0 8px;
+  }
+
+  .player-row .status-chip {
+    padding: 8px;
+  }
+
+  .status-chip-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table-area {
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .trump-badge {
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+  }
+
+  .table-center {
+    gap: 12px;
+    padding: 8px 0 4px;
+  }
+
+  .trick-status {
+    box-sizing: border-box;
+    min-height: calc(2 * 1.4em + 18px);
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .table-stage {
+    min-height: 0;
+  }
+
+  .size-lg,
+  .card-slot.size-lg {
+    --w: 56px;
+    --h: 80px;
+    --radius: 8px;
+    --corner: 13px;
+    --symbol: 26px;
+  }
+
+  .slot-text {
+    font-size: 10px;
+  }
+
+  .slot-bid-value {
+    font-size: 24px;
+  }
+
+  .trick-row {
+    gap: 10px 6px;
+  }
+
+  .trick-row:has(> :nth-child(5)) {
+    max-width: calc(3 * 72px + 2 * 6px);
+  }
+
+  .trick-play {
+    width: 72px;
+    gap: 4px;
+  }
+
+  .trick-marker {
+    height: 24px;
+  }
+
+  .win-marker {
+    width: 24px;
+    height: 24px;
+  }
+
+  .trick-marker .turn-pill {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 10px;
+  }
+
+  .trick-name {
+    max-width: 72px;
+    font-size: 12px;
+  }
+
+  .seat-tally {
+    margin-top: -2px;
+    font-size: 11px;
+  }
+
+  .hand {
+    gap: 8px;
+    padding: 10px 12px 12px;
+  }
+
+  .hand-hint {
+    min-height: calc(2 * 1.35em);
+    line-height: 1.35;
+    font-size: 13px;
+  }
+
+  .hand-row {
+    min-height: 0;
+    padding-top: 12px;
+  }
+
+  .hand-fan,
+  .hand.is-spread .hand-fan {
+    --card-w: 56px;
+    --gap: 8px;
+    --min-step: 24px;
+    row-gap: 8px;
+  }
+
+  .hand-layout-toggle {
+    display: none;
+  }
+
+  .playing-card.size-md {
+    --w: 56px;
+    --h: 80px;
+    --radius: 8px;
+    --corner: 13px;
+    --symbol: 26px;
+  }
+
+  .hand-card {
+    border-radius: 8px;
+  }
+
+  .hand.is-overlap .hand-card .blocked-badge,
+  .hand-card .blocked-badge {
+    display: none;
   }
 }
 
@@ -1630,10 +2264,10 @@ button:disabled {
 }
 
 .trick-play.is-turn.is-self .card-slot {
-  border: 3px solid var(--ok-dot);
+  border: 2px solid var(--ok-dot);
   background: var(--ok-bg);
   color: var(--ok-ink);
-  box-shadow: 0 0 0 4px var(--ok-border);
+  box-shadow: 0 0 0 1px var(--ok-dot), 0 0 0 5px var(--ok-border);
   animation: turn-pulse 1.6s ease-in-out infinite;
 }
 
@@ -1660,7 +2294,7 @@ button:disabled {
 
 .trick-status.is-your-turn {
   background: var(--ok-bg);
-  border: 1px solid var(--ok-border);
+  border-color: var(--ok-border);
   color: var(--ok-ink);
   font-weight: 600;
 }
@@ -1671,7 +2305,7 @@ button:disabled {
 
 @keyframes turn-pulse {
   50% {
-    box-shadow: 0 0 0 8px transparent;
+    box-shadow: 0 0 0 1px var(--ok-dot), 0 0 0 8px transparent;
   }
 }
 
@@ -1682,8 +2316,6 @@ button:disabled {
 }
 
 .hand.is-turn {
-  padding: 12px 16px 16px;
-  border-radius: 16px;
   background: var(--ok-bg);
   box-shadow: inset 0 0 0 2px var(--ok-border);
 }

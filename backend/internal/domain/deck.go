@@ -22,20 +22,20 @@ func CreateDeck() []Card {
 		}
 	}
 
-	for i := 0; i < AcesPerDeck; i++ {
+	for i := range AcesPerDeck {
 		cards = append(cards, Card{ID: fmt.Sprintf("Ace-%d", i), Kind: Ace})
 	}
 
-	for i := 0; i < JokersPerDeck; i++ {
+	for i := range JokersPerDeck {
 		cards = append(cards, Card{ID: fmt.Sprintf("Joker-%d", i), Kind: Joker})
 	}
 
 	return cards
 }
 
-func Shuffle(cards []Card) []Card {
-	result := make([]Card, len(cards))
-	copy(result, cards)
+func Shuffle[T any](items []T) []T {
+	result := make([]T, len(items))
+	copy(result, items)
 	for i := len(result) - 1; i > 0; i-- {
 		j := rand.Intn(i + 1)
 		result[i], result[j] = result[j], result[i]

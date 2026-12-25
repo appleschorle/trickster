@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"log"
 	"log/slog"
 	"net/http"
@@ -74,6 +75,24 @@ func (s *Server) PublishState(playerID string, view application.View) {
 
 	if conn != nil {
 		conn.send(outgoingStateMessage{Type: "state", State: toStateDTO(view)})
+	}
+}
+
+func (s *Server) PublishReaction(playerID string, event application.ReactionEvent) {
+	s.mu.Lock()
+	var conn *connection
+	if sess, ok := s.seats[playerID]; ok {
+		conn = sess.conn
+	}
+	s.mu.Unlock()
+
+	if conn != nil {
+		conn.send(outgoingReactionMessage{
+			Type:     "reaction",
+			Seq:      event.Seq,
+			PlayerID: event.PlayerID,
+			Reaction: string(event.Reaction),
+		})
 	}
 }
 
@@ -284,6 +303,13 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		if err = json.Unmarshal(raw, &msg); err == nil {
 			err = s.hub.RemoveBot(gameID, playerID, msg.PlayerID)
 		}
+	case "moveSeat":
+		var msg moveSeatMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.MoveSeat(gameID, playerID, msg.PlayerID, msg.ToIndex)
+		}
+	case "shuffleSeats":
+		err = s.hub.ShuffleSeats(gameID, playerID)
 	case "placeBid":
 		var msg placeBidMessage
 		if err = json.Unmarshal(raw, &msg); err == nil {
@@ -298,6 +324,14 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		var msg chooseTrumpMessage
 		if err = json.Unmarshal(raw, &msg); err == nil {
 			err = s.hub.ChooseTrump(gameID, playerID, domain.Suit(msg.Suit))
+		}
+	case "sendReaction":
+		var msg sendReactionMessage
+		if err = json.Unmarshal(raw, &msg); err == nil {
+			err = s.hub.React(gameID, playerID, msg.Reaction)
+		}
+		if errors.Is(err, application.ErrReactionTooSoon) {
+			err = nil
 		}
 	default:
 		conn.writeError("unknown message type: " + envelope.Type)

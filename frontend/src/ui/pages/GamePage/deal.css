@@ -1,0 +1,52 @@
+.deal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.deal-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transform: translate(var(--fx), var(--fy));
+  animation-name: deal-fly;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+@keyframes deal-fly {
+  0% {
+    opacity: 1;
+    transform: translate(var(--fx), var(--fy)) rotate(0deg) scale(0.9);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--turn)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) rotate(var(--turn)) scale(1);
+  }
+}
+
+.hand-row {
+  transition: opacity 0.35s ease;
+}
+
+html[data-dealing] .hand-row {
+  opacity: 0;
+  transition: none;
+}
+
+.trump-badge .card-holder {
+  transition: transform 0.4s ease 0.1s;
+}
+
+html[data-dealing] .trump-badge .card-holder {
+  transform: rotateY(90deg);
+  transition: none;
+}
