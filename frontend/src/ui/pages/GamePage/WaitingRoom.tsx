@@ -44,6 +44,29 @@ function ChevronIcon({ direction }: { direction: "up" | "down" }) {
 
 type Direction = "up" | "down";
 
+function SeatMarker({
+  number,
+  chair,
+}: {
+  number: number;
+  chair?: "is-bot" | "is-empty";
+}) {
+  return (
+    <>
+      <span className="seat-number">
+        <span className="visually-hidden">Seat </span>
+        {number}
+      </span>
+      <span
+        className={`avatar seat-chair${chair ? ` ${chair}` : ""}`}
+        aria-hidden="true"
+      >
+        <ArmchairIcon />
+      </span>
+    </>
+  );
+}
+
 function useSeatFocus(players: Player[]) {
   const listRef = useRef<HTMLUListElement>(null);
   const pending = useRef<{ playerId: string; direction: Direction } | null>(
@@ -193,40 +216,30 @@ export function WaitingRoom({
                 <li key={player.id} className="player-row">
                   {isHost && (
                     <span className="seat-mover">
-                      <button
-                        type="button"
-                        className="seat-move-button"
-                        aria-label={`Move ${player.name} up`}
-                        data-seat-player={player.id}
-                        data-seat-direction="up"
-                        disabled={index === 0}
-                        onClick={() => move(player, index, "up")}
-                      >
-                        <ChevronIcon direction="up" />
-                      </button>
-                      <button
-                        type="button"
-                        className="seat-move-button"
-                        aria-label={`Move ${player.name} down`}
-                        data-seat-player={player.id}
-                        data-seat-direction="down"
-                        disabled={index === count - 1}
-                        onClick={() => move(player, index, "down")}
-                      >
-                        <ChevronIcon direction="down" />
-                      </button>
+                      {(["up", "down"] as const).map((direction) => (
+                        <button
+                          key={direction}
+                          type="button"
+                          className="seat-move-button"
+                          aria-label={`Move ${player.name} ${direction}`}
+                          data-seat-player={player.id}
+                          data-seat-direction={direction}
+                          disabled={
+                            direction === "up"
+                              ? index === 0
+                              : index === count - 1
+                          }
+                          onClick={() => move(player, index, direction)}
+                        >
+                          <ChevronIcon direction={direction} />
+                        </button>
+                      ))}
                     </span>
                   )}
-                  <span className="seat-number">
-                    <span className="visually-hidden">Seat </span>
-                    {index + 1}
-                  </span>
-                  <span
-                    className={`avatar seat-chair${player.bot ? " is-bot" : ""}`}
-                    aria-hidden="true"
-                  >
-                    <ArmchairIcon />
-                  </span>
+                  <SeatMarker
+                    number={index + 1}
+                    chair={player.bot ? "is-bot" : undefined}
+                  />
                   <span className="player-meta">
                     <span className="player-name">
                       {player.name}
@@ -260,16 +273,7 @@ export function WaitingRoom({
                       aria-hidden="true"
                     />
                   )}
-                  <span className="seat-number">
-                    <span className="visually-hidden">Seat </span>
-                    {count + i + 1}
-                  </span>
-                  <span
-                    className="avatar seat-chair is-empty"
-                    aria-hidden="true"
-                  >
-                    <ArmchairIcon />
-                  </span>
+                  <SeatMarker number={count + i + 1} chair="is-empty" />
                   <span className="player-meta">
                     <span className="player-name">Free seat</span>
                     <span className="muted small">Waiting for a player</span>
