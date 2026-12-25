@@ -1369,10 +1369,11 @@ button:disabled {
   --card-w: 84px;
   --gap: 10px;
   --min-step: 30px;
+  --max-step: calc(var(--card-w) + var(--gap));
   --step: clamp(
     var(--min-step),
     (100cqw - var(--card-w) - 2px) / max(var(--count) - 1, 1),
-    var(--card-w) + var(--gap)
+    var(--max-step)
   );
   display: flex;
   flex-wrap: wrap;
@@ -1382,6 +1383,10 @@ button:disabled {
 
 .hand.is-spread .hand-fan {
   --min-step: calc(var(--card-w) + var(--gap));
+}
+
+.hand.is-overlap .hand-fan {
+  --max-step: calc(var(--card-w) / 2);
 }
 
 .hand.is-overlap {
@@ -2219,10 +2224,12 @@ button:disabled {
   }
 
   .hand-fan,
-  .hand.is-spread .hand-fan {
+  .hand.is-spread .hand-fan,
+  .hand.is-overlap .hand-fan {
     --card-w: 56px;
     --gap: 8px;
     --min-step: 24px;
+    --max-step: calc(var(--card-w) + var(--gap));
     row-gap: 8px;
   }
 
