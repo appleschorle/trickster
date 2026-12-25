@@ -2,6 +2,7 @@ package bot
 
 import (
 	"fmt"
+	"maps"
 	"testing"
 
 	"trickster-backend/internal/domain"
@@ -144,4 +145,19 @@ func TestFastRoundAgreesWithTheDomainRules(t *testing.T) {
 			}
 		}
 	}
+}
+
+func (r *round) clone() *round {
+	c := *r
+	c.hands = make(map[string][]domain.Card, len(r.hands))
+	for id, hand := range r.hands {
+		c.hands[id] = append([]domain.Card(nil), hand...)
+	}
+	c.bids = make(map[string]int, len(r.bids))
+	maps.Copy(c.bids, r.bids)
+	c.won = make(map[string]int, len(r.won))
+	maps.Copy(c.won, r.won)
+	c.trick = domain.Trick{LeadSuit: r.trick.LeadSuit, Plays: r.trick.Plays[:len(r.trick.Plays):len(r.trick.Plays)]}
+	c.history = r.history[:len(r.history):len(r.history)]
+	return &c
 }

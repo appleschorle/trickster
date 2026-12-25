@@ -13,6 +13,8 @@ import (
 var (
 	errNoSuchTable = errors.New("no table with that code")
 	errNotSeated   = errors.New("not seated at that table")
+	errGameStarted = errors.New("game has already started")
+	errTableFull   = errors.New("table is full")
 )
 
 const (
@@ -67,20 +69,14 @@ func (h *Hub) Join(gameID, playerID, playerName string) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.Join(playerID, playerName)
+	return h.withGame(gameID, func(game *Game) error { return game.Join(playerID, playerName) })
 }
 
 func (h *Hub) Leave(gameID, playerID string) {
 	h.mu.Lock()
 	game, ok := h.games[gameID]
 	if ok && game.Leave(playerID) {
-		game.Close()
-		logTableClosed(game, "empty")
-		delete(h.games, gameID)
+		h.closeLocked(gameID, game, "empty")
 	}
 	h.mu.Unlock()
 
@@ -101,8 +97,7 @@ func (h *Hub) Cancel(gameID, playerID string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	delete(h.games, gameID)
-	logTableClosed(game, "cancelled")
+	h.closeLocked(gameID, game, "cancelled")
 	return players, nil
 }
 
@@ -128,9 +123,7 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 				var empty bool
 				removed, empty = game.RemoveIfStillDisconnected(playerID, at)
 				if empty {
-					game.Close()
-					logTableClosed(game, "lobby_timeout")
-					delete(h.games, gameID)
+					h.closeLocked(gameID, game, "lobby_timeout")
 				}
 			}
 			h.mu.Unlock()
@@ -148,9 +141,7 @@ func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
 		var released []string
 		if h.games[gameID] == game && game.Abandoned(abandonedAfter) {
 			released = game.HumanIDs()
-			game.Close()
-			logTableClosed(game, "abandoned")
-			delete(h.games, gameID)
+			h.closeLocked(gameID, game, "abandoned")
 		}
 		h.mu.Unlock()
 		if len(released) > 0 {
@@ -160,75 +151,53 @@ func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
 }
 
 func (h *Hub) AddBot(gameID, playerID string) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.AddBot(playerID)
+	return h.withGame(gameID, func(game *Game) error { return game.AddBot(playerID) })
 }
 
 func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.RemoveBot(playerID, botID)
+	return h.withGame(gameID, func(game *Game) error { return game.RemoveBot(playerID, botID) })
 }
 
 func (h *Hub) MoveSeat(gameID, requesterID, playerID string, toIndex int) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.MoveSeat(requesterID, playerID, toIndex)
+	return h.withGame(gameID, func(game *Game) error { return game.MoveSeat(requesterID, playerID, toIndex) })
 }
 
 func (h *Hub) ShuffleSeats(gameID, requesterID string) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.ShuffleSeats(requesterID)
+	return h.withGame(gameID, func(game *Game) error { return game.ShuffleSeats(requesterID) })
 }
 
 func (h *Hub) SetReady(gameID, playerID string, ready bool) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.SetReady(playerID, ready)
+	return h.withGame(gameID, func(game *Game) error { return game.SetReady(playerID, ready) })
 }
 
 func (h *Hub) Start(gameID, playerID string) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.Start(playerID)
+	return h.withGame(gameID, func(game *Game) error { return game.Start(playerID) })
 }
 
 func (h *Hub) ChooseTrump(gameID, playerID string, suit domain.Suit) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.ChooseTrump(playerID, suit)
+	return h.withGame(gameID, func(game *Game) error { return game.ChooseTrump(playerID, suit) })
 }
 
 func (h *Hub) PlaceBid(gameID, playerID string, bid int) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.PlaceBid(playerID, bid)
+	return h.withGame(gameID, func(game *Game) error { return game.PlaceBid(playerID, bid) })
 }
 
 func (h *Hub) PlayCard(gameID, playerID, cardID string) error {
+	return h.withGame(gameID, func(game *Game) error { return game.PlayCard(playerID, cardID) })
+}
+
+func (h *Hub) withGame(gameID string, f func(*Game) error) error {
 	game, ok := h.game(gameID)
 	if !ok {
 		return errNoSuchTable
 	}
-	return game.PlayCard(playerID, cardID)
+	return f(game)
+}
+
+func (h *Hub) closeLocked(gameID string, game *Game, reason string) {
+	game.Close()
+	logTableClosed(game, reason)
+	delete(h.games, gameID)
 }
 
 func (h *Hub) game(gameID string) (*Game, bool) {

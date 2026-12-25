@@ -151,16 +151,10 @@ func toCardDTO(card domain.Card) cardDTO {
 }
 
 func toTrickDTO(trick domain.Trick) trickDTO {
-	var leadSuit *string
-	if trick.LeadSuit != nil {
-		suit := string(*trick.LeadSuit)
-		leadSuit = &suit
+	return trickDTO{
+		LeadSuit: suitString(trick.LeadSuit),
+		Plays: mapSlice(trick.Plays, func(play domain.TrickPlay) trickPlayDTO {
+			return trickPlayDTO{PlayerID: play.PlayerID, Card: toCardDTO(play.Card)}
+		}),
 	}
-
-	plays := make([]trickPlayDTO, len(trick.Plays))
-	for i, play := range trick.Plays {
-		plays[i] = trickPlayDTO{PlayerID: play.PlayerID, Card: toCardDTO(play.Card)}
-	}
-
-	return trickDTO{LeadSuit: leadSuit, Plays: plays}
 }

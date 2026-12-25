@@ -1,8 +1,10 @@
 package domain
 
+import "slices"
+
 func LegalCardsToPlay(hand []Card, leadSuit *Suit) []Card {
 	if leadSuit == nil {
-		return append([]Card{}, hand...)
+		return slices.Clone(hand)
 	}
 
 	var followingSuit, alwaysLegal []Card
@@ -18,14 +20,20 @@ func LegalCardsToPlay(hand []Card, leadSuit *Suit) []Card {
 	if len(followingSuit) > 0 {
 		return append(followingSuit, alwaysLegal...)
 	}
-	return append([]Card{}, hand...)
+	return slices.Clone(hand)
 }
 
 func IsCardLegalToPlay(hand []Card, leadSuit *Suit, card Card) bool {
-	for _, legal := range LegalCardsToPlay(hand, leadSuit) {
-		if legal.ID == card.ID {
-			return true
-		}
+	return slices.ContainsFunc(LegalCardsToPlay(hand, leadSuit), func(legal Card) bool { return legal.ID == card.ID })
+}
+
+func RemoveCard(hand []Card, cardID string) []Card {
+	return slices.DeleteFunc(slices.Clone(hand), func(card Card) bool { return card.ID == cardID })
+}
+
+func LegalOrFirst(hand []Card, leadSuit *Suit, card Card) Card {
+	if IsCardLegalToPlay(hand, leadSuit, card) {
+		return card
 	}
-	return false
+	return LegalCardsToPlay(hand, leadSuit)[0]
 }

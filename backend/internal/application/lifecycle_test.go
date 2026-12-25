@@ -1,0 +1,135 @@
+package application
+
+import (
+	"slices"
+	"testing"
+)
+
+func seatThree(t *testing.T) (*Hub, *recordingPublisher) {
+	t.Helper()
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 0, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"p2", "p3"} {
+		if err := hub.Join("T", id, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return hub, publisher
+}
+
+func startThree(t *testing.T) (*Hub, *recordingPublisher) {
+	t.Helper()
+	hub, publisher := seatThree(t)
+	for _, id := range []string{"p2", "p3"} {
+		if err := hub.SetReady("T", id, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := hub.Start("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	return hub, publisher
+}
+
+func TestHostLeavingHandsTheTableToTheNextHuman(t *testing.T) {
+	hub, publisher := seatThree(t)
+	hub.Leave("T", "host")
+	if got := publisher.last("p2").HostPlayerID; got != "p2" {
+		t.Fatalf("host = %q, want p2", got)
+	}
+	hub.Leave("T", "p2")
+	hub.Leave("T", "p3")
+	if err := hub.Join("T", "late", "Late"); err != errNoSuchTable {
+		t.Fatalf("joining an emptied table: %v, want errNoSuchTable", err)
+	}
+}
+
+func TestRemoveBotOnlyRemovesBotsForTheHost(t *testing.T) {
+	hub, publisher := newTestHub(t)
+	if err := hub.Create("T", "host", "Host", 0, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Join("T", "p2", "Two"); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	botID := publisher.last("host").Players[2].ID
+
+	if err := hub.RemoveBot("T", "p2", botID); err == nil {
+		t.Fatal("a guest removed a bot")
+	}
+	if err := hub.RemoveBot("T", "host", "p2"); err == nil {
+		t.Fatal("the host removed a human through RemoveBot")
+	}
+	if err := hub.RemoveBot("T", "host", botID); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(publisher.last("host").Players); got != 2 {
+		t.Fatalf("%d players after removing the bot, want 2", got)
+	}
+}
+
+func TestCancelNeedsTheHostUnlessTheHostIsGone(t *testing.T) {
+	hub, _ := seatThree(t)
+	if _, err := hub.Cancel("T", "host"); err == nil {
+		t.Fatal("cancelled a game that hasn't started")
+	}
+
+	hub, _ = startThree(t)
+	if _, err := hub.Cancel("T", "p2"); err == nil {
+		t.Fatal("a guest cancelled while the host is connected")
+	}
+	hub.Disconnect("T", "host")
+	humans, err := hub.Cancel("T", "p2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	slices.Sort(humans)
+	if !slices.Equal(humans, []string{"host", "p2", "p3"}) {
+		t.Fatalf("cancel released %v", humans)
+	}
+	if err := hub.Start("T", "host"); err != errNoSuchTable {
+		t.Fatalf("table still reachable after cancel: %v", err)
+	}
+}
+
+func TestPlayCardRejectsOutOfTurnAndUnknownCards(t *testing.T) {
+	hub, publisher := startThree(t)
+	if view := publisher.last("host"); view.Phase == PhaseChoosingTrump {
+		if err := hub.ChooseTrump("T", *view.DealerPlayerID, "Spades"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range publisher.last("host").Players {
+		turn := *publisher.last("host").TurnPlayerID
+		if err := hub.PlaceBid("T", turn, 0); err != nil {
+			t.Fatalf("%s bidding: %v", turn, err)
+		}
+	}
+
+	view := publisher.last("host")
+	if view.Phase != PhasePlaying {
+		t.Fatalf("phase %s, want playing", view.Phase)
+	}
+	turn := *view.TurnPlayerID
+	other := "p2"
+	if turn == other {
+		other = "p3"
+	}
+	if err := hub.PlayCard("T", other, publisher.last(other).Hand[0].ID); err == nil {
+		t.Fatal("played out of turn")
+	}
+	if err := hub.PlayCard("T", turn, publisher.last(other).Hand[0].ID); err == nil {
+		t.Fatal("played a card from someone else's hand")
+	}
+	if err := hub.PlayCard("T", turn, publisher.last(turn).Hand[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(publisher.last(turn).Hand); got != 0 {
+		t.Fatalf("hand has %d cards after playing its only card", got)
+	}
+}

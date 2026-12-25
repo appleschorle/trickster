@@ -2,6 +2,7 @@ package bot
 
 import (
 	"math"
+	"slices"
 
 	"trickster-backend/internal/domain"
 )
@@ -196,18 +197,8 @@ func eagerness(v View, id string) float64 {
 }
 
 func laterPlayers(v View) []string {
-	n := len(v.Seats)
-	self := 0
-	for i, id := range v.Seats {
-		if id == v.Self {
-			self = i
-		}
-	}
-	later := make([]string, 0, n-1-len(v.Trick.Plays))
-	for i := 1; i < n-len(v.Trick.Plays); i++ {
-		later = append(later, v.Seats[(self+i)%n])
-	}
-	return later
+	self := max(slices.Index(v.Seats, v.Self), 0)
+	return domain.Rotate(v.Seats, self)[1 : len(v.Seats)-len(v.Trick.Plays)]
 }
 
 func winChance(v View, k knowledge, later []string, c domain.Card) float64 {
@@ -223,8 +214,7 @@ func winChance(v View, k knowledge, later []string, c domain.Card) float64 {
 	if c.Kind == domain.Ace {
 		return 1
 	}
-	plays := append(append([]domain.TrickPlay{}, v.Trick.Plays...), domain.TrickPlay{PlayerID: v.Self, Card: c})
-	lead := domain.LeadSuitOf(plays)
+	lead := v.Trick.With(v.Self, c).LeadSuit
 	p := 1.0
 	for _, id := range later {
 		pool, voids := k.pool(id)

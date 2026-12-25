@@ -14,7 +14,7 @@
   gap: 10px;
 }
 
-:root[data-theme='dark'] .score-race {
+:root[data-theme="dark"] .score-race {
   --race-1: #3987e5;
   --race-2: #d95926;
   --race-3: #199e70;
@@ -63,7 +63,12 @@
 
 .score-race-key.is-strip {
   height: 8px;
-  background: linear-gradient(90deg, var(--race-1) 0 45%, transparent 45% 55%, var(--race-2) 55%);
+  background: linear-gradient(
+    90deg,
+    var(--race-1) 0 45%,
+    transparent 45% 55%,
+    var(--race-2) 55%
+  );
 }
 
 .score-race-frame {

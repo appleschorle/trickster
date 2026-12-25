@@ -1,7 +1,9 @@
 package bot
 
 import (
+	"maps"
 	"math/rand"
+	"slices"
 	"sort"
 
 	"trickster-backend/internal/domain"
@@ -40,36 +42,29 @@ func (s *Sim) Bid(v View) int {
 	}
 
 	k := know(v)
-	self := indexOf(v.Seats, v.Self)
+	self := slices.Index(v.Seats, v.Self)
 	pending := v.BidOrder[len(v.Bids)+1:]
-	var scratch fastRound
-	buffers := make([][]domain.Card, len(v.Seats))
-	totals := make([]float64, len(candidates))
-	for range s.Samples {
-		deal := newFastRound(s.sample(v, k))
-		for i, bid := range candidates {
-			deal.copyInto(&scratch, buffers)
-			scratch.bids[self] = bid
-			total := bid
-			for _, other := range v.Bids {
-				total += other
-			}
-			for j, id := range pending {
-				seat := indexOf(v.Seats, id)
-				var forbidden *int
-				if v.NoMatchingBids && j == len(pending)-1 {
-					if f, ok := domain.ForbiddenLastBid(v.Round, total); ok {
-						forbidden = &f
-					}
-				}
-				scratch.bids[seat] = quickBid(scratch.hands[seat], v.Trump, v.Round, forbidden)
-				total += scratch.bids[seat]
-			}
-			scratch.rollout()
-			totals[i] += float64(domain.CalculateRoundScore(bid, scratch.won[self]))
+	totals := s.rollouts(v, k, len(candidates), func(i int, scratch *fastRound) int {
+		bid := candidates[i]
+		scratch.bids[self] = bid
+		total := bid
+		for _, other := range v.Bids {
+			total += other
 		}
-	}
-	return candidates[bestIndex(totals, indexOf(candidates, guess))]
+		for j, id := range pending {
+			seat := slices.Index(v.Seats, id)
+			var forbidden *int
+			if v.NoMatchingBids && j == len(pending)-1 {
+				if f, ok := domain.ForbiddenLastBid(v.Round, total); ok {
+					forbidden = &f
+				}
+			}
+			scratch.bids[seat] = quickBid(scratch.hands[seat], v.Trump, v.Round, forbidden)
+			total += scratch.bids[seat]
+		}
+		return bid
+	})
+	return candidates[bestIndex(totals, slices.Index(candidates, guess))]
 }
 
 func (s *Sim) Play(v View) domain.Card {
@@ -84,58 +79,44 @@ func (s *Sim) Play(v View) domain.Card {
 	}
 	preferred := Rules{}.Play(v)
 
-	self := indexOf(v.Seats, v.Self)
+	self := slices.Index(v.Seats, v.Self)
 	bid := v.Bids[v.Self]
+	totals := s.rollouts(v, k, len(candidates), func(i int, scratch *fastRound) int {
+		scratch.play(self, cardIndex(scratch.hands[self], candidates[i].ID))
+		return bid
+	})
+	return candidates[bestIndex(totals, cardIndex(candidates, preferred.ID))]
+}
+
+func (s *Sim) rollouts(v View, k knowledge, n int, setup func(i int, scratch *fastRound) int) []float64 {
+	self := slices.Index(v.Seats, v.Self)
 	var scratch fastRound
 	buffers := make([][]domain.Card, len(v.Seats))
-	totals := make([]float64, len(candidates))
+	totals := make([]float64, n)
 	for range s.Samples {
 		deal := newFastRound(s.sample(v, k))
-		for i, c := range candidates {
+		for i := range n {
 			deal.copyInto(&scratch, buffers)
-			scratch.play(self, cardIndex(scratch.hands[self], c.ID))
+			bid := setup(i, &scratch)
 			scratch.rollout()
 			totals[i] += float64(domain.CalculateRoundScore(bid, scratch.won[self]))
 		}
 	}
-	tie := -1
-	for i, c := range candidates {
-		if c.ID == preferred.ID {
-			tie = i
-		}
-	}
-	return candidates[bestIndex(totals, tie)]
+	return totals
 }
 
 func cardIndex(hand []domain.Card, id string) int {
-	for i, c := range hand {
-		if c.ID == id {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(hand, func(c domain.Card) bool { return c.ID == id })
 }
 
 func bestIndex(totals []float64, preferred int) int {
-	best := 0
-	if preferred >= 0 {
-		best = preferred
-	}
+	best := max(preferred, 0)
 	for i, total := range totals {
 		if total > totals[best] {
 			best = i
 		}
 	}
 	return best
-}
-
-func indexOf[T comparable](values []T, want T) int {
-	for i, v := range values {
-		if v == want {
-			return i
-		}
-	}
-	return -1
 }
 
 func distinct(legal []domain.Card, k knowledge) []domain.Card {
@@ -192,21 +173,15 @@ func (s *Sim) sample(v View, k knowledge) *round {
 	for attempt := 0; ; attempt++ {
 		s.rng.Shuffle(len(pool), func(i, j int) { pool[i], pool[j] = pool[j], pool[i] })
 		if dealt, ok := dealRespectingVoids(pool, others, k, attempt < 8); ok {
-			for id, hand := range dealt {
-				hands[id] = hand
-			}
+			maps.Copy(hands, dealt)
 			break
 		}
 	}
 
 	bids := make(map[string]int, len(v.Bids))
-	for id, bid := range v.Bids {
-		bids[id] = bid
-	}
+	maps.Copy(bids, v.Bids)
 	won := make(map[string]int, len(v.Seats))
-	for id, n := range v.Won {
-		won[id] = n
-	}
+	maps.Copy(won, v.Won)
 	leader := 0
 	first := v.Self
 	if len(v.Trick.Plays) > 0 {
@@ -257,23 +232,4 @@ func dealRespectingVoids(pool []domain.Card, players []string, k knowledge, stri
 		hands[id] = hand
 	}
 	return hands, true
-}
-
-func (r *round) clone() *round {
-	c := *r
-	c.hands = make(map[string][]domain.Card, len(r.hands))
-	for id, hand := range r.hands {
-		c.hands[id] = append([]domain.Card(nil), hand...)
-	}
-	c.bids = make(map[string]int, len(r.bids))
-	for id, bid := range r.bids {
-		c.bids[id] = bid
-	}
-	c.won = make(map[string]int, len(r.won))
-	for id, n := range r.won {
-		c.won[id] = n
-	}
-	c.trick = domain.Trick{LeadSuit: r.trick.LeadSuit, Plays: r.trick.Plays[:len(r.trick.Plays):len(r.trick.Plays)]}
-	c.history = r.history[:len(r.history):len(r.history)]
-	return &c
 }
