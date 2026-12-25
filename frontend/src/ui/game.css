@@ -290,6 +290,7 @@ button:disabled {
   align-items: baseline;
   gap: 6px;
   font-family: var(--display);
+  white-space: nowrap;
 }
 
 .round-label {
@@ -1922,6 +1923,35 @@ button:disabled {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--subtle);
+}
+
+@media (min-width: 761px) and (max-width: 967px) {
+  .top-bar {
+    padding: 12px;
+    gap: 6px;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .top-bar-side {
+    gap: 4px;
+  }
+
+  .round-cards {
+    margin-left: 6px;
+  }
+
+  .top-bar .wide-only {
+    display: none;
+  }
+
+  .top-bar .brand {
+    font-size: 18px;
+    gap: 6px;
+  }
+
+  .game-aside {
+    flex-basis: 100%;
+  }
 }
 
 @media (max-width: 760px) {
