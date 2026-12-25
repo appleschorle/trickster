@@ -13,6 +13,7 @@ import type { GameState, Player } from '../../../game/types'
 import { CopyButton } from './CopyButton'
 import { ArmchairIcon, BackIcon } from '../../components/Icons'
 import { Brand, TopBar } from '../../components/TopBar'
+import { MusicToggle } from './sound/SoundToggle'
 import './waitingRoom.css'
 
 function ClockIcon() {
@@ -125,7 +126,12 @@ export function WaitingRoom({ state, error }: { state: GameState; error: string 
           </button>
         }
         center={<Brand />}
-        end={<span className="muted">Lobby</span>}
+        end={
+          <>
+            <span className="muted">Lobby</span>
+            <MusicToggle />
+          </>
+        }
       />
 
       <div className="lobby-body">
