@@ -26,11 +26,11 @@ func (s *Sim) Seed(seed int64) {
 }
 
 func (s *Sim) ChooseTrump(v View) domain.Suit {
-	return Rules{}.ChooseTrump(v)
+	return Basic{}.ChooseTrump(v)
 }
 
 func (s *Sim) Bid(v View) int {
-	guess := Rules{}.Bid(v)
+	guess := quickBid(v.Hand, v.Trump, v.Round, v.Forbidden)
 	var candidates []int
 	for bid := max(0, guess-2); bid <= min(v.Round, guess+2); bid++ {
 		if v.Forbidden == nil || bid != *v.Forbidden {
@@ -77,7 +77,7 @@ func (s *Sim) Play(v View) domain.Card {
 	if len(candidates) == 1 {
 		return candidates[0]
 	}
-	preferred := Rules{}.Play(v)
+	preferred := Basic{}.Play(v)
 
 	self := slices.Index(v.Seats, v.Self)
 	bid := v.Bids[v.Self]
