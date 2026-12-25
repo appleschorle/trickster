@@ -10,6 +10,7 @@ import {
   startGame,
 } from "../../../game/connection";
 import type { GameState, Player } from "../../../game/types";
+import { listNames } from "../../../game/format";
 import { CopyButton } from "./CopyButton";
 import { ArmchairIcon, BackIcon, StrokeIcon } from "../../components/Icons";
 import { Brand, TopBar } from "../../components/TopBar";
@@ -85,13 +86,6 @@ function status(player: Player): { label: string; tone: "ok" | "idle" } {
     : { label: "Not ready", tone: "idle" };
 }
 
-function listNames(players: Player[]): string {
-  const names = players.map((player) => player.name);
-  return names.length <= 1
-    ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
 export function WaitingRoom({
   state,
   error,
@@ -131,9 +125,9 @@ export function WaitingRoom({
   const waitingText = !enough
     ? `At least ${state.minPlayers} players are needed${isHost ? " — invite friends or add bots" : ""}.`
     : offline.length > 0
-      ? `Waiting for ${listNames(offline)} to reconnect…`
+      ? `Waiting for ${listNames(offline.map((player) => player.name))} to reconnect…`
       : notReady.length > 0
-        ? `Waiting for ${listNames(notReady)} to get ready…`
+        ? `Waiting for ${listNames(notReady.map((player) => player.name))} to get ready…`
         : isHost
           ? "Everyone is ready. Start when you like."
           : `Everyone is ready. Waiting for ${hostName} to start the game…`;

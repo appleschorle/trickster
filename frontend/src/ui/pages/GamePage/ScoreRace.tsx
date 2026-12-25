@@ -3,7 +3,7 @@ import type { KeyboardEvent, PointerEvent } from "react";
 import type { GameState } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import "./scoreRace.css";
-import { signed } from "../../../game/format";
+import { listNames, signed } from "../../../game/format";
 
 interface Series {
   id: string;
@@ -30,12 +30,6 @@ const MAX_LABEL_CHARS = 10;
 
 function score(points: number): string {
   return points < 0 ? `−${-points}` : `${points}`;
-}
-
-function joinNames(names: string[]): string {
-  return names.length < 2
-    ? names.join("")
-    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 function roundRange(spell: LeadSpell): string {
@@ -76,10 +70,10 @@ function leadersAt(series: Series[], round: number): Series[] {
   return series.filter((s) => s.totals[round] === best);
 }
 
-function leadSpells(series: Series[], rounds: number): LeadSpell[] {
+function leadSpells(leadersByRound: Series[][]): LeadSpell[] {
   const spells: LeadSpell[] = [];
-  for (let round = 1; round <= rounds; round++) {
-    const leaders = leadersAt(series, round);
+  for (const [index, leaders] of leadersByRound.entries()) {
+    const round = index + 1;
     const last = spells[spells.length - 1];
     const same =
       last &&
@@ -92,7 +86,7 @@ function leadSpells(series: Series[], rounds: number): LeadSpell[] {
 }
 
 function spellSentence(spell: LeadSpell): string {
-  const names = joinNames(spell.leaders.map((s) => s.name));
+  const names = listNames(spell.leaders.map((s) => s.name));
   return spell.leaders.length > 1
     ? `${names} were tied for the lead after ${roundRange(spell)}.`
     : `${names} led after ${roundRange(spell)}.`;
@@ -164,7 +158,9 @@ export function ScoreRace({ state }: { state: GameState }) {
   const rounds = Math.max(0, ...series.map((s) => s.totals.length - 1));
   if (rounds === 0 || series.length === 0) return null;
 
-  const spells = leadSpells(series, rounds);
+  const roundNumbers = Array.from({ length: rounds }, (_, i) => i + 1);
+  const leadersByRound = roundNumbers.map((round) => leadersAt(series, round));
+  const spells = leadSpells(leadersByRound);
   const summary = `${headline(spells)}. ${spells.map(spellSentence).join(" ")}`;
 
   const all = series.flatMap((s) => s.totals);
@@ -210,10 +206,12 @@ export function ScoreRace({ state }: { state: GameState }) {
       )
       .join("");
 
+  const clampRound = (round: number) => Math.min(rounds, Math.max(0, round));
+
   const roundAt = (event: PointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const px = ((event.clientX - box.left) / box.width) * width;
-    setActive(Math.min(rounds, Math.max(0, Math.round((px - left) / spacing))));
+    setActive(clampRound(Math.round((px - left) / spacing)));
   };
 
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
@@ -230,7 +228,7 @@ export function ScoreRace({ state }: { state: GameState }) {
               : null;
     if (next === null) return;
     event.preventDefault();
-    setActive(Math.min(rounds, Math.max(0, next)));
+    setActive(clampRound(next));
   };
 
   const activeRows =
@@ -324,8 +322,8 @@ export function ScoreRace({ state }: { state: GameState }) {
               />
             ))}
 
-            {Array.from({ length: rounds }, (_, i) => i + 1).map((round) =>
-              leadersAt(series, round).map((s) => (
+            {roundNumbers.map((round) =>
+              leadersByRound[round - 1].map((s) => (
                 <circle
                   key={`${round}-${s.id}`}
                   className="score-race-dot"
@@ -362,8 +360,8 @@ export function ScoreRace({ state }: { state: GameState }) {
                 </text>
               ))}
 
-            {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => {
-              const leaders = leadersAt(series, round);
+            {roundNumbers.map((round) => {
+              const leaders = leadersByRound[round - 1];
               const band = STRIP_HEIGHT / leaders.length;
               return leaders.map((s, i) => (
                 <rect
@@ -463,13 +461,13 @@ export function ScoreRace({ state }: { state: GameState }) {
           </tr>
         </thead>
         <tbody>
-          {Array.from({ length: rounds }, (_, i) => i + 1).map((round) => (
+          {roundNumbers.map((round) => (
             <tr key={round}>
               <th scope="row">{round}</th>
               {series.map((s) => (
                 <td key={s.id}>{score(s.totals[round])}</td>
               ))}
-              <td>{joinNames(leadersAt(series, round).map((s) => s.name))}</td>
+              <td>{listNames(leadersByRound[round - 1].map((s) => s.name))}</td>
             </tr>
           ))}
         </tbody>
