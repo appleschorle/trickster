@@ -1,47 +1,90 @@
-import { useEffect, useState, type CSSProperties } from 'react'
-import { SUITS, type Card, type GameState, type Suit } from '../../../game/types'
-import { cardLabel, suitPlural } from '../../components/PlayingCard/cardLabel'
-import { BlockedBadge } from '../../components/Icons'
-import { CardFace } from '../../components/PlayingCard'
-import { setHandLayout, useHandLayout } from './handLayout'
+import { useEffect, useState, type CSSProperties } from "react";
+import {
+  SUITS,
+  type Card,
+  type GameState,
+  type Suit,
+} from "../../../game/types";
+import { cardLabel } from "../../components/PlayingCard/cardLabel";
+import { BlockedBadge } from "../../components/Icons";
+import { CardFace } from "../../components/PlayingCard";
+import { setHandLayout, useHandLayout } from "./handLayout";
 
 // If the server rejects a play the card must reappear, so the fade is undone after this long.
-const LEAVING_FALLBACK_MS = 2000
+const LEAVING_FALLBACK_MS = 2000;
 
 function suitOrder(trumpSuit: Suit | null): Suit[] {
-  if (!trumpSuit) return [...SUITS]
-  return [trumpSuit, ...SUITS.filter((suit) => suit !== trumpSuit)]
+  if (!trumpSuit) return [...SUITS];
+  return [trumpSuit, ...SUITS.filter((suit) => suit !== trumpSuit)];
 }
 
 function sortHand(hand: Card[], trumpSuit: Suit | null): Card[] {
-  const suits = suitOrder(trumpSuit)
+  const suits = suitOrder(trumpSuit);
   const group = ({ kind }: Card) => {
-    if (kind === 'Ace') return 0
-    if (kind === 'Joker') return suits.length + 1
-    return suits.indexOf(kind) + 1
-  }
-  return [...hand].sort((a, b) => group(a) - group(b) || b.rank - a.rank || a.id.localeCompare(b.id))
+    if (kind === "Ace") return 0;
+    if (kind === "Joker") return suits.length + 1;
+    return suits.indexOf(kind) + 1;
+  };
+  return [...hand].sort(
+    (a, b) =>
+      group(a) - group(b) || b.rank - a.rank || a.id.localeCompare(b.id),
+  );
 }
 
 function hint(state: GameState, allLegal: boolean): string {
-  const lead = state.currentTrick.leadSuit
-  if (allLegal || !lead) return 'Any card can be played'
-  return `Follow ${suitPlural(lead).toLowerCase()}, or play a Golden Ace or Joker`
+  const lead = state.currentTrick.leadSuit;
+  if (allLegal || !lead) return "Any card can be played";
+  return `Follow ${lead.toLowerCase()}, or play an Ace or Joker`;
 }
 
-function buttonText(isMyTurnToPlay: boolean, selectedLabel: string | null): string {
-  if (isMyTurnToPlay) return selectedLabel ? `Play ${selectedLabel}` : 'Pick a card'
-  return selectedLabel ? `${selectedLabel} ready — wait for your turn` : 'Wait for your turn'
+function buttonText(
+  isMyTurnToPlay: boolean,
+  selectedLabel: string | null,
+): string {
+  if (isMyTurnToPlay)
+    return selectedLabel ? `Play ${selectedLabel}` : "Pick a card";
+  return selectedLabel
+    ? `${selectedLabel} ready — wait for your turn`
+    : "Wait for your turn";
 }
 
 function LayoutIcon({ overlap }: { overlap: boolean }) {
   return (
-    <svg width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+    <svg
+      width="20"
+      height="16"
+      viewBox="0 0 20 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
       {overlap ? (
         <>
-          <rect x="1" y="2" width="8" height="12" rx="1.5" fill="var(--surface)" />
-          <rect x="6" y="2" width="8" height="12" rx="1.5" fill="var(--surface)" />
-          <rect x="11" y="2" width="8" height="12" rx="1.5" fill="var(--surface)" />
+          <rect
+            x="1"
+            y="2"
+            width="8"
+            height="12"
+            rx="1.5"
+            fill="var(--surface)"
+          />
+          <rect
+            x="6"
+            y="2"
+            width="8"
+            height="12"
+            rx="1.5"
+            fill="var(--surface)"
+          />
+          <rect
+            x="11"
+            y="2"
+            width="8"
+            height="12"
+            rx="1.5"
+            fill="var(--surface)"
+          />
         </>
       ) : (
         <>
@@ -51,68 +94,94 @@ function LayoutIcon({ overlap }: { overlap: boolean }) {
         </>
       )}
     </svg>
-  )
+  );
 }
 
-export function Hand({ state, onPlayCard }: { state: GameState; onPlayCard: (cardId: string) => void }) {
-  const [picked, setPicked] = useState<string | null>(null)
-  const [leaving, setLeaving] = useState<string | null>(null)
-  const layout = useHandLayout()
-  const isMyTurnToPlay = state.phase === 'playing' && state.turnPlayerId === state.selfPlayerId
-  const canSelect = state.phase === 'playing' || state.phase === 'trick-complete'
-  const legal = new Set(state.legalCardIds)
-  const isBlocked = (cardId: string) => isMyTurnToPlay && !legal.has(cardId)
-  const selected = canSelect ? state.hand.find((card) => card.id === picked && !isBlocked(card.id)) : undefined
-  const allLegal = state.hand.every((card) => legal.has(card.id))
-  const cards = sortHand(state.hand, state.trumpSuit)
-  const showPlayButton = canSelect && state.hand.length > 0
-  const overlap = layout === 'overlap'
-  const layoutLabel = overlap ? 'Spread cards out' : 'Overlap cards'
+export function Hand({
+  state,
+  onPlayCard,
+}: {
+  state: GameState;
+  onPlayCard: (cardId: string) => void;
+}) {
+  const [picked, setPicked] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const layout = useHandLayout();
+  const isMyTurnToPlay =
+    state.phase === "playing" && state.turnPlayerId === state.selfPlayerId;
+  const canSelect =
+    state.phase === "playing" || state.phase === "trick-complete";
+  const legal = new Set(state.legalCardIds);
+  const isBlocked = (cardId: string) => isMyTurnToPlay && !legal.has(cardId);
+  const selected = canSelect
+    ? state.hand.find((card) => card.id === picked && !isBlocked(card.id))
+    : undefined;
+  const allLegal = state.hand.every((card) => legal.has(card.id));
+  const cards = sortHand(state.hand, state.trumpSuit);
+  const showPlayButton = canSelect && state.hand.length > 0;
+  const overlap = layout === "overlap";
+  const layoutLabel = overlap ? "Spread cards out" : "Overlap cards";
 
   useEffect(() => {
-    if (!leaving) return
-    const timer = window.setTimeout(() => setLeaving(null), LEAVING_FALLBACK_MS)
-    return () => window.clearTimeout(timer)
-  }, [leaving])
+    if (!leaving) return;
+    const timer = window.setTimeout(
+      () => setLeaving(null),
+      LEAVING_FALLBACK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [leaving]);
 
   const play = (cardId: string) => {
-    setPicked(null)
-    setLeaving(cardId)
-    onPlayCard(cardId)
-  }
+    setPicked(null);
+    setLeaving(cardId);
+    onPlayCard(cardId);
+  };
 
   return (
-    <div className={`hand is-${layout}${isMyTurnToPlay ? ' is-turn' : ''}`}>
+    <div className={`hand is-${layout}${isMyTurnToPlay ? " is-turn" : ""}`}>
       <div className="hand-head">
         <div className="hand-title">
-          {isMyTurnToPlay ? <span className="turn-pill">Your turn</span> : <h2 className="card-title">Your hand</h2>}
+          {isMyTurnToPlay ? (
+            <span className="turn-pill">Your turn</span>
+          ) : (
+            <h2 className="card-title">Your hand</h2>
+          )}
           <button
             type="button"
             className="icon-button hand-layout-toggle"
             aria-pressed={overlap}
             aria-label={layoutLabel}
             title={layoutLabel}
-            onClick={() => setHandLayout(overlap ? 'spread' : 'overlap')}
+            onClick={() => setHandLayout(overlap ? "spread" : "overlap")}
           >
             <LayoutIcon overlap={overlap} />
           </button>
         </div>
         <span className="muted hand-hint">
-          {canSelect ? (isMyTurnToPlay ? hint(state, allLegal) : 'Select a card now to have it ready for your turn') : ' '}
+          {canSelect
+            ? isMyTurnToPlay
+              ? hint(state, allLegal)
+              : "Select a card now to have it ready for your turn"
+            : " "}
         </span>
       </div>
       <div className="hand-row">
-        <div className="hand-fan" style={{ '--count': cards.length } as CSSProperties}>
+        <div
+          className="hand-fan"
+          style={{ "--count": cards.length } as CSSProperties}
+        >
           {cards.map((card) => {
-            const blocked = isBlocked(card.id)
-            const isSelected = card.id === selected?.id
-            const isLeaving = card.id === leaving
-            const label = blocked ? `${cardLabel(card)}, cannot be played now` : cardLabel(card)
+            const blocked = isBlocked(card.id);
+            const isSelected = card.id === selected?.id;
+            const isLeaving = card.id === leaving;
+            const label = blocked
+              ? `${cardLabel(card)}, cannot be played now`
+              : cardLabel(card);
             return (
               <button
                 key={card.id}
                 type="button"
-                className={`hand-card${isSelected ? ' is-selected' : ''}${blocked ? ' is-blocked' : ''}${isLeaving ? ' is-leaving' : ''}`}
+                className={`hand-card${isSelected ? " is-selected" : ""}${blocked ? " is-blocked" : ""}${isLeaving ? " is-leaving" : ""}`}
                 aria-label={label}
                 aria-pressed={!canSelect || blocked ? undefined : isSelected}
                 title={label}
@@ -122,13 +191,13 @@ export function Hand({ state, onPlayCard }: { state: GameState; onPlayCard: (car
                 <CardFace card={card} size="md" />
                 {blocked && <BlockedBadge />}
               </button>
-            )
+            );
           })}
         </div>
       </div>
       <button
         type="button"
-        className={`primary-button play-button${showPlayButton ? '' : ' is-placeholder'}`}
+        className={`primary-button play-button${showPlayButton ? "" : " is-placeholder"}`}
         aria-hidden={!showPlayButton || undefined}
         disabled={!isMyTurnToPlay || !selected}
         onClick={() => selected && play(selected.id)}
@@ -136,5 +205,5 @@ export function Hand({ state, onPlayCard }: { state: GameState; onPlayCard: (car
         {buttonText(isMyTurnToPlay, selected ? cardLabel(selected) : null)}
       </button>
     </div>
-  )
+  );
 }

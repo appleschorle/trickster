@@ -17,8 +17,6 @@ func joker(n int) domain.Card { return domain.Card{ID: fmt.Sprintf("Joker-%d", n
 
 func newRand(seed int64) *rand.Rand { return rand.New(rand.NewSource(seed)) }
 
-func suitPtr(s domain.Suit) *domain.Suit { return &s }
-
 func playView(hand []domain.Card, trick domain.Trick, trump *domain.Suit, bid, won int) View {
 	seats := []string{"a", "bot", "c"}
 	return View{
@@ -65,10 +63,10 @@ func TestBasicWinsCheaplyOrDucks(t *testing.T) {
 
 func TestBasicBidCountsStrongCards(t *testing.T) {
 	hand := []domain.Card{ace(0), card(domain.Spades, 12), card(domain.Clubs, 3), card(domain.Diamonds, 13)}
-	if got := (Basic{}).Bid(View{Hand: hand, Round: 4, Trump: suitPtr(domain.Spades)}); got != 3 {
+	if got := (Basic{}).Bid(View{Hand: hand, Round: 4, Trump: new(domain.Spades)}); got != 3 {
 		t.Fatalf("bid %d, want 3 (ace, high trump, king)", got)
 	}
-	if got := (Basic{}).Bid(View{Hand: []domain.Card{card(domain.Clubs, 2)}, Round: 1, Trump: suitPtr(domain.Spades)}); got != 0 {
+	if got := (Basic{}).Bid(View{Hand: []domain.Card{card(domain.Clubs, 2)}, Round: 1, Trump: new(domain.Spades)}); got != 0 {
 		t.Fatalf("bid %d on a weak hand, want 0", got)
 	}
 }

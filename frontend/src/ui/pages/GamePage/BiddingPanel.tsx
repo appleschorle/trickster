@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useState } from "react";
 
 export function BiddingPanel({
   roundNumber,
@@ -6,15 +6,16 @@ export function BiddingPanel({
   bidsSoFar,
   onSubmitBid,
 }: {
-  roundNumber: number
-  forbiddenBid: number | null
-  bidsSoFar: { name: string; bid: number }[]
-  onSubmitBid: (bid: number) => void
+  roundNumber: number;
+  forbiddenBid: number | null;
+  bidsSoFar: { name: string; bid: number }[];
+  onSubmitBid: (bid: number) => void;
 }) {
-  const total = bidsSoFar.reduce((sum, entry) => sum + entry.bid, 0)
-  const [bid, setBid] = useState(forbiddenBid === 0 ? 1 : 0)
-  const forbidden = bid === forbiddenBid
-  const clamp = (value: number) => Math.min(roundNumber, Math.max(0, Math.trunc(value) || 0))
+  const total = bidsSoFar.reduce((sum, entry) => sum + entry.bid, 0);
+  const [bid, setBid] = useState(forbiddenBid === 0 ? 1 : 0);
+  const forbidden = bid === forbiddenBid;
+  const clamp = (value: number) =>
+    Math.min(roundNumber, Math.max(0, Math.trunc(value) || 0));
 
   return (
     <div className="action-panel">
@@ -22,17 +23,18 @@ export function BiddingPanel({
         <span className="card-title">How many tricks will you win?</span>
         <span className="muted small">
           Between 0 and {roundNumber}
-          {forbiddenBid !== null && ` — not ${forbiddenBid}, or the bids would match the tricks`}
+          {forbiddenBid !== null &&
+            ` — not ${forbiddenBid}, or the bids would match the tricks`}
         </span>
         <span className="small bids-so-far">
           {bidsSoFar.length === 0 ? (
-            'You bid first'
+            "You bid first"
           ) : (
             <>
-              Others bid {total} of {roundNumber} tricks:{' '}
+              Others bid {total} of {roundNumber} tricks:{" "}
               {bidsSoFar.map((entry, index) => (
                 <Fragment key={entry.name}>
-                  {index > 0 && ' · '}
+                  {index > 0 && " · "}
                   <span className="bid-entry">
                     {entry.name} {entry.bid}
                   </span>
@@ -43,7 +45,13 @@ export function BiddingPanel({
         </span>
       </div>
       <div className="bid-stepper">
-        <button type="button" className="ghost-button step" aria-label="Bid one less" onClick={() => setBid(clamp(bid - 1))} disabled={bid <= 0}>
+        <button
+          type="button"
+          className="ghost-button step"
+          aria-label="Bid one less"
+          onClick={() => setBid(clamp(bid - 1))}
+          disabled={bid <= 0}
+        >
           −
         </button>
         <input
@@ -56,13 +64,24 @@ export function BiddingPanel({
           value={bid}
           onChange={(event) => setBid(clamp(Number(event.target.value)))}
         />
-        <button type="button" className="ghost-button step" aria-label="Bid one more" onClick={() => setBid(clamp(bid + 1))} disabled={bid >= roundNumber}>
+        <button
+          type="button"
+          className="ghost-button step"
+          aria-label="Bid one more"
+          onClick={() => setBid(clamp(bid + 1))}
+          disabled={bid >= roundNumber}
+        >
           +
         </button>
-        <button type="button" className="primary-button" onClick={() => onSubmitBid(bid)} disabled={forbidden}>
+        <button
+          type="button"
+          className="primary-button"
+          onClick={() => onSubmitBid(bid)}
+          disabled={forbidden}
+        >
           {forbidden ? `Can't bid ${bid}` : `Bid ${bid}`}
         </button>
       </div>
     </div>
-  )
+  );
 }

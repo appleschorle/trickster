@@ -14,13 +14,10 @@ type TrumpResolution struct {
 }
 
 func ResolveTrumpFromFlip(flipped *Card) TrumpResolution {
-	if flipped == nil {
+	switch {
+	case flipped == nil || flipped.Kind == Joker:
 		return TrumpResolution{Type: TrumpNone}
-	}
-	if flipped.Kind == Joker {
-		return TrumpResolution{Type: TrumpNone}
-	}
-	if flipped.Kind == Ace {
+	case flipped.Kind == Ace:
 		return TrumpResolution{Type: TrumpDealerChoice}
 	}
 	return TrumpResolution{Type: TrumpFixed, Suit: flipped.Suit}

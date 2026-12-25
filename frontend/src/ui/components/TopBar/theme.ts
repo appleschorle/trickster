@@ -1,42 +1,22 @@
-import { useSyncExternalStore } from 'react'
+import { storedValue } from "../../storedValue";
 
-export type Theme = 'light' | 'dark'
+type Theme = "light" | "dark";
 
-const STORAGE_KEY = 'trickster-theme'
-const listeners = new Set<() => void>()
+const theme = storedValue<Theme>("trickster-theme", (raw) => {
+  if (raw === "light" || raw === "dark") return raw;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+});
 
-function savedTheme(): Theme | null {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return saved === 'light' || saved === 'dark' ? saved : null
-  } catch {
-    return null
-  }
-}
-
-function saveTheme(value: Theme): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, value)
-  } catch {
-    return
-  }
-}
-
-let theme: Theme = savedTheme() ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-document.documentElement.dataset.theme = theme
+const apply = () => {
+  document.documentElement.dataset.theme = theme.get();
+};
+apply();
 
 export function toggleTheme(): void {
-  theme = theme === 'dark' ? 'light' : 'dark'
-  document.documentElement.dataset.theme = theme
-  saveTheme(theme)
-  for (const listener of listeners) listener()
+  theme.set(theme.get() === "dark" ? "light" : "dark");
+  apply();
 }
 
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-export function useTheme(): Theme {
-  return useSyncExternalStore(subscribe, () => theme)
-}
+export const useTheme = theme.useValue;

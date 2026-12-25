@@ -73,7 +73,6 @@ func run(names []string, players int, noMatch bool, games int, seed int64, out m
 	var wg sync.WaitGroup
 	for range runtime.NumCPU() {
 		wg.Go(func() {
-			defer wg.Done()
 			for g := range jobs {
 				local := playOne(names, players, noMatch, g, seed)
 				mu.Lock()

@@ -47,10 +47,8 @@ func (g *Game) React(playerID, reaction string) error {
 
 	g.reactionSeq++
 	event := ReactionEvent{Seq: g.reactionSeq, PlayerID: playerID, Reaction: domain.Reaction(reaction)}
-	for _, player := range g.players {
-		if !player.Bot {
-			g.publisher.PublishReaction(player.ID, event)
-		}
+	for _, id := range g.humanIDsLocked() {
+		g.publisher.PublishReaction(id, event)
 	}
 	return nil
 }
@@ -70,9 +68,5 @@ func (g *Game) takeReactionTokenLocked(playerID string) bool {
 }
 
 func (h *Hub) React(gameID, playerID, reaction string) error {
-	game, ok := h.game(gameID)
-	if !ok {
-		return errNoSuchTable
-	}
-	return game.React(playerID, reaction)
+	return h.withGame(gameID, func(game *Game) error { return game.React(playerID, reaction) })
 }

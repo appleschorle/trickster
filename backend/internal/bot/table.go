@@ -2,6 +2,7 @@ package bot
 
 import (
 	"math/rand"
+	"slices"
 
 	"trickster-backend/internal/domain"
 )
@@ -76,7 +77,7 @@ func dealRound(seats []string, dealer, size int, deck []domain.Card, noMatchingB
 		hands:          dealt.Hands,
 		size:           size,
 		trumpCard:      dealt.FlippedCard,
-		bidOrder:       rotate(seats, first),
+		bidOrder:       domain.Rotate(seats, first),
 		bids:           map[string]int{},
 		won:            map[string]int{},
 		trick:          domain.EmptyTrick(),
@@ -86,8 +87,7 @@ func dealRound(seats []string, dealer, size int, deck []domain.Card, noMatchingB
 	resolution := domain.ResolveTrumpFromFlip(dealt.FlippedCard)
 	switch resolution.Type {
 	case domain.TrumpFixed:
-		suit := resolution.Suit
-		r.trump = &suit
+		r.trump = new(resolution.Suit)
 	case domain.TrumpDealerChoice:
 		dealerID := seats[dealer]
 		suit := strategies[dealerID].ChooseTrump(r.view(dealerID))
@@ -97,14 +97,6 @@ func dealRound(seats []string, dealer, size int, deck []domain.Card, noMatchingB
 		r.trump = &suit
 	}
 	return r
-}
-
-func rotate(seats []string, start int) []string {
-	order := make([]string, len(seats))
-	for i := range seats {
-		order[i] = seats[(start+i)%len(seats)]
-	}
-	return order
 }
 
 func (r *round) view(id string) View {
@@ -175,13 +167,7 @@ func (r *round) play(id string, card domain.Card) {
 	if !domain.IsCardLegalToPlay(hand, r.trick.LeadSuit, card) {
 		card = domain.LegalCardsToPlay(hand, r.trick.LeadSuit)[0]
 	}
-	remaining := make([]domain.Card, 0, len(hand)-1)
-	for _, c := range hand {
-		if c.ID != card.ID {
-			remaining = append(remaining, c)
-		}
-	}
-	r.hands[id] = remaining
+	r.hands[id] = domain.RemoveCard(hand, card.ID)
 
 	plays := append(r.trick.Plays[:len(r.trick.Plays):len(r.trick.Plays)], domain.TrickPlay{PlayerID: id, Card: card})
 	r.trick = domain.Trick{LeadSuit: domain.LeadSuitOf(plays), Plays: plays}
@@ -192,9 +178,5 @@ func (r *round) play(id string, card domain.Card) {
 	r.won[winner]++
 	r.history = append(r.history[:len(r.history):len(r.history)], r.trick)
 	r.trick = domain.EmptyTrick()
-	for i, seat := range r.seats {
-		if seat == winner {
-			r.leader = i
-		}
-	}
+	r.leader = slices.Index(r.seats, winner)
 }

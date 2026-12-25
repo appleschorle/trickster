@@ -1,6 +1,9 @@
 package domain
 
-import "errors"
+import (
+	"errors"
+	"slices"
+)
 
 func DetermineTrickWinner(trick Trick, trumpSuit *Suit) (string, error) {
 	plays := trick.Plays
@@ -8,20 +11,13 @@ func DetermineTrickWinner(trick Trick, trumpSuit *Suit) (string, error) {
 		return "", errors.New("cannot determine a winner for an empty trick")
 	}
 
-	for _, play := range plays {
-		if play.Card.Kind == Ace {
-			return play.PlayerID, nil
-		}
+	isKind := func(kind CardKind) func(TrickPlay) bool {
+		return func(play TrickPlay) bool { return play.Card.Kind == kind }
 	}
-
-	allJokers := true
-	for _, play := range plays {
-		if play.Card.Kind != Joker {
-			allJokers = false
-			break
-		}
+	if i := slices.IndexFunc(plays, isKind(Ace)); i >= 0 {
+		return plays[i].PlayerID, nil
 	}
-	if allJokers {
+	if !slices.ContainsFunc(plays, isKind(Standard)) {
 		return plays[0].PlayerID, nil
 	}
 
@@ -46,23 +42,5 @@ func DetermineTrickWinner(trick Trick, trumpSuit *Suit) (string, error) {
 		pool = leadSuitPlays
 	}
 
-	return highestRank(pool).PlayerID, nil
-}
-
-func highestRank(plays []TrickPlay) TrickPlay {
-	best := plays[0]
-	for _, play := range plays[1:] {
-		bestRank := 0
-		if best.Card.Kind == Standard {
-			bestRank = best.Card.Rank
-		}
-		playRank := 0
-		if play.Card.Kind == Standard {
-			playRank = play.Card.Rank
-		}
-		if playRank > bestRank {
-			best = play
-		}
-	}
-	return best
+	return slices.MaxFunc(pool, func(a, b TrickPlay) int { return a.Card.Rank - b.Card.Rank }).PlayerID, nil
 }
