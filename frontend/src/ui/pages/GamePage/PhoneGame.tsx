@@ -31,6 +31,34 @@ const PANELS = [
 const tabId = (index: number) => `phone-tab-${PANELS[index].id}`;
 const panelId = (index: number) => `phone-panel-${PANELS[index].id}`;
 
+const scrollToPanel = (el: HTMLElement, index: number) =>
+  el.scrollTo({
+    left: index * el.clientWidth,
+    behavior: prefersReducedMotion() ? "auto" : "smooth",
+  });
+
+function TabPanel({
+  index,
+  active,
+  children,
+}: {
+  index: number;
+  active: number;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      role="tabpanel"
+      id={panelId(index)}
+      aria-labelledby={tabId(index)}
+      inert={active !== index}
+      className={`phone-panel is-${PANELS[index].id}`}
+    >
+      {children}
+    </section>
+  );
+}
+
 interface PhoneGameProps {
   state: GameState;
   error: string | null;
@@ -68,10 +96,7 @@ export function PhoneGame(props: PhoneGameProps) {
     setActive(index);
     const el = strip.current;
     if (!el) return;
-    el.scrollTo({
-      left: index * el.clientWidth,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    scrollToPanel(el, index);
   };
 
   useEffect(() => {
@@ -79,11 +104,7 @@ export function PhoneGame(props: PhoneGameProps) {
     hadAction.current = myAction;
     if (!becameMyTurn || touching.current) return;
     const el = strip.current;
-    if (el && el.scrollLeft > 0)
-      el.scrollTo({
-        left: 0,
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-      });
+    if (el && el.scrollLeft > 0) scrollToPanel(el, 0);
   }, [myAction]);
 
   const onScroll = () => {
@@ -157,37 +178,19 @@ export function PhoneGame(props: PhoneGameProps) {
         onTouchEnd={stopTouch}
         onTouchCancel={stopTouch}
       >
-        <section
-          role="tabpanel"
-          id={panelId(0)}
-          aria-labelledby={tabId(0)}
-          inert={active !== 0}
-          className="phone-panel is-table"
-        >
+        <TabPanel index={0} active={active}>
           {error && <p className="error-text">{error}</p>}
           {finished ? (
             <GameOver state={state} />
           ) : (
             <TrickArea state={state} action={action} />
           )}
-        </section>
-        <section
-          role="tabpanel"
-          id={panelId(1)}
-          aria-labelledby={tabId(1)}
-          inert={active !== 1}
-          className="phone-panel is-scores"
-        >
+        </TabPanel>
+        <TabPanel index={1} active={active}>
           <Scoreboard state={state} />
           {!finished && <YourRound state={state} />}
-        </section>
-        <section
-          role="tabpanel"
-          id={panelId(2)}
-          aria-labelledby={tabId(2)}
-          inert={active !== 2}
-          className="phone-panel is-menu"
-        >
+        </TabPanel>
+        <TabPanel index={2} active={active}>
           <div className="surface phone-menu">
             <div className="phone-menu-row">
               <span>Sound and music</span>
@@ -216,7 +219,7 @@ export function PhoneGame(props: PhoneGameProps) {
               </button>
             )}
           </div>
-        </section>
+        </TabPanel>
       </div>
 
       {!finished && (
