@@ -7,6 +7,7 @@ import { GamePage } from './pages/GamePage'
 import { ImprintPage, PrivacyPage } from './pages/LegalPage'
 import { LobbyPage } from './pages/LobbyPage'
 import { RulesPage } from './pages/RulesPage'
+import { useBackgroundMusic } from './pages/GamePage/sound/useGameSounds'
 import { needsMyAction } from '../game/turn'
 import type { GameState } from '../game/types'
 import './wood.css'
@@ -25,6 +26,7 @@ export function App() {
   const { status, state } = useGame()
   const { overlay, open, close } = useOverlay()
   useTurnTitle(state)
+  useBackgroundMusic(state)
 
   useEffect(() => {
     void connect()

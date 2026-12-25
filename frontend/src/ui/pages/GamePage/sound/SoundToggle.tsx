@@ -22,10 +22,26 @@ function MusicIcon({ on }: { on: boolean }) {
   )
 }
 
+export function MusicToggle() {
+  const { music } = useSoundSettings()
+  const label = music ? 'Turn music off' : 'Turn music on'
+  return (
+    <button
+      type="button"
+      className={`icon-button sound-toggle${music ? '' : ' is-off'}`}
+      aria-pressed={music}
+      aria-label={label}
+      title={label}
+      onClick={() => updateSoundSettings({ music: !music })}
+    >
+      <MusicIcon on={music} />
+    </button>
+  )
+}
+
 export function SoundToggle() {
-  const { effects, music } = useSoundSettings()
+  const { effects } = useSoundSettings()
   const effectsLabel = effects ? 'Turn sound effects off' : 'Turn sound effects on'
-  const musicLabel = music ? 'Turn music off' : 'Turn music on'
 
   return (
     <>
@@ -42,16 +58,7 @@ export function SoundToggle() {
       >
         <SpeakerIcon on={effects} />
       </button>
-      <button
-        type="button"
-        className={`icon-button sound-toggle${music ? '' : ' is-off'}`}
-        aria-pressed={music}
-        aria-label={musicLabel}
-        title={musicLabel}
-        onClick={() => updateSoundSettings({ music: !music })}
-      >
-        <MusicIcon on={music} />
-      </button>
+      <MusicToggle />
     </>
   )
 }

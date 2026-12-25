@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { enterTable, useGame, type ConnectionStatus, type TableMode, type TableRequest } from '../../../game/connection'
 import { ThemeToggle } from '../../components/TopBar'
+import { MusicToggle } from '../GamePage/sound/SoundToggle'
 import { CardFan } from './CardFan'
 import { LobbyTabs } from './LobbyTabs'
 import { isLobbyTab, panelId, tabId, type LobbyTab } from './tabs'
@@ -103,6 +104,7 @@ export function LobbyView({ status, notice, onEnterTable, onShowRules }: LobbyVi
         <button type="button" className="ghost-button" onClick={onShowRules}>
           Rules
         </button>
+        <MusicToggle />
         <ThemeToggle />
       </div>
       <div className="home-hero">

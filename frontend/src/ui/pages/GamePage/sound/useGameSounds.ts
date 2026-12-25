@@ -28,8 +28,6 @@ function iWon(state: GameState): boolean {
 
 export function useGameSounds(state: GameState) {
   const previous = useRef<GameState | null>(null)
-  const { music } = useSoundSettings()
-  const atTable = state.phase !== 'lobby' && state.phase !== 'finished'
 
   useEffect(() => {
     const before = previous.current
@@ -48,10 +46,15 @@ export function useGameSounds(state: GameState) {
       buzzForTurn()
     }
   }, [state])
+}
+
+export function useBackgroundMusic(state: GameState | null) {
+  const { music } = useSoundSettings()
+  const playing = music && state?.phase !== 'finished'
 
   useEffect(() => {
-    if (!music || !atTable) return
+    if (!playing) return
     startMusic()
     return stopMusic
-  }, [music, atTable])
+  }, [playing])
 }
