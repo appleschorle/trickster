@@ -44,33 +44,26 @@ func (s *Sim) Bid(v View) int {
 	k := know(v)
 	self := slices.Index(v.Seats, v.Self)
 	pending := v.BidOrder[len(v.Bids)+1:]
-	var scratch fastRound
-	buffers := make([][]domain.Card, len(v.Seats))
-	totals := make([]float64, len(candidates))
-	for range s.Samples {
-		deal := newFastRound(s.sample(v, k))
-		for i, bid := range candidates {
-			deal.copyInto(&scratch, buffers)
-			scratch.bids[self] = bid
-			total := bid
-			for _, other := range v.Bids {
-				total += other
-			}
-			for j, id := range pending {
-				seat := slices.Index(v.Seats, id)
-				var forbidden *int
-				if v.NoMatchingBids && j == len(pending)-1 {
-					if f, ok := domain.ForbiddenLastBid(v.Round, total); ok {
-						forbidden = &f
-					}
-				}
-				scratch.bids[seat] = quickBid(scratch.hands[seat], v.Trump, v.Round, forbidden)
-				total += scratch.bids[seat]
-			}
-			scratch.rollout()
-			totals[i] += float64(domain.CalculateRoundScore(bid, scratch.won[self]))
+	totals := s.rollouts(v, k, len(candidates), func(i int, scratch *fastRound) int {
+		bid := candidates[i]
+		scratch.bids[self] = bid
+		total := bid
+		for _, other := range v.Bids {
+			total += other
 		}
-	}
+		for j, id := range pending {
+			seat := slices.Index(v.Seats, id)
+			var forbidden *int
+			if v.NoMatchingBids && j == len(pending)-1 {
+				if f, ok := domain.ForbiddenLastBid(v.Round, total); ok {
+					forbidden = &f
+				}
+			}
+			scratch.bids[seat] = quickBid(scratch.hands[seat], v.Trump, v.Round, forbidden)
+			total += scratch.bids[seat]
+		}
+		return bid
+	})
 	return candidates[bestIndex(totals, slices.Index(candidates, guess))]
 }
 
@@ -88,34 +81,32 @@ func (s *Sim) Play(v View) domain.Card {
 
 	self := slices.Index(v.Seats, v.Self)
 	bid := v.Bids[v.Self]
+	totals := s.rollouts(v, k, len(candidates), func(i int, scratch *fastRound) int {
+		scratch.play(self, cardIndex(scratch.hands[self], candidates[i].ID))
+		return bid
+	})
+	return candidates[bestIndex(totals, cardIndex(candidates, preferred.ID))]
+}
+
+func (s *Sim) rollouts(v View, k knowledge, n int, setup func(i int, scratch *fastRound) int) []float64 {
+	self := slices.Index(v.Seats, v.Self)
 	var scratch fastRound
 	buffers := make([][]domain.Card, len(v.Seats))
-	totals := make([]float64, len(candidates))
+	totals := make([]float64, n)
 	for range s.Samples {
 		deal := newFastRound(s.sample(v, k))
-		for i, c := range candidates {
+		for i := range n {
 			deal.copyInto(&scratch, buffers)
-			scratch.play(self, cardIndex(scratch.hands[self], c.ID))
+			bid := setup(i, &scratch)
 			scratch.rollout()
 			totals[i] += float64(domain.CalculateRoundScore(bid, scratch.won[self]))
 		}
 	}
-	tie := -1
-	for i, c := range candidates {
-		if c.ID == preferred.ID {
-			tie = i
-		}
-	}
-	return candidates[bestIndex(totals, tie)]
+	return totals
 }
 
 func cardIndex(hand []domain.Card, id string) int {
-	for i, c := range hand {
-		if c.ID == id {
-			return i
-		}
-	}
-	return -1
+	return slices.IndexFunc(hand, func(c domain.Card) bool { return c.ID == id })
 }
 
 func bestIndex(totals []float64, preferred int) int {
