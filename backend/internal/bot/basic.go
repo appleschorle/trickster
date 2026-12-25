@@ -83,8 +83,7 @@ func (Basic) Play(v View) domain.Card {
 }
 
 func winsNow(trick domain.Trick, trump *domain.Suit, playerID string, card domain.Card) bool {
-	plays := append(slices.Clone(trick.Plays), domain.TrickPlay{PlayerID: playerID, Card: card})
-	winner, _ := domain.DetermineTrickWinner(domain.Trick{LeadSuit: domain.LeadSuitOf(plays), Plays: plays}, trump)
+	winner, _ := domain.DetermineTrickWinner(trick.With(playerID, card), trump)
 	return winner == playerID
 }
 

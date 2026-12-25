@@ -164,14 +164,11 @@ func (r *round) runPlay(strategies map[string]Strategy) {
 
 func (r *round) play(id string, card domain.Card) {
 	hand := r.hands[id]
-	if !domain.IsCardLegalToPlay(hand, r.trick.LeadSuit, card) {
-		card = domain.LegalCardsToPlay(hand, r.trick.LeadSuit)[0]
-	}
+	card = domain.LegalOrFirst(hand, r.trick.LeadSuit, card)
 	r.hands[id] = domain.RemoveCard(hand, card.ID)
 
-	plays := append(r.trick.Plays[:len(r.trick.Plays):len(r.trick.Plays)], domain.TrickPlay{PlayerID: id, Card: card})
-	r.trick = domain.Trick{LeadSuit: domain.LeadSuitOf(plays), Plays: plays}
-	if len(plays) < len(r.seats) {
+	r.trick = r.trick.With(id, card)
+	if len(r.trick.Plays) < len(r.seats) {
 		return
 	}
 	winner, _ := domain.DetermineTrickWinner(r.trick, r.trump)

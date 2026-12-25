@@ -1,5 +1,7 @@
 package domain
 
+import "slices"
+
 type TrickPlay struct {
 	PlayerID string
 	Card     Card
@@ -25,4 +27,9 @@ func LeadSuitOf(plays []TrickPlay) *Suit {
 		}
 	}
 	return nil
+}
+
+func (t Trick) With(playerID string, card Card) Trick {
+	plays := append(slices.Clone(t.Plays), TrickPlay{PlayerID: playerID, Card: card})
+	return Trick{LeadSuit: LeadSuitOf(plays), Plays: plays}
 }

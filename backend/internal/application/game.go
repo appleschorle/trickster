@@ -568,9 +568,8 @@ func (g *Game) startPlayingLocked() {
 func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 	g.hands[playerID] = domain.RemoveCard(g.hands[playerID], card.ID)
 
-	g.currentTrick.Plays = append(g.currentTrick.Plays, domain.TrickPlay{PlayerID: playerID, Card: card})
+	g.currentTrick = g.currentTrick.With(playerID, card)
 	g.playedThisRound = append(g.playedThisRound, card)
-	g.currentTrick.LeadSuit = domain.LeadSuitOf(g.currentTrick.Plays)
 	g.turnPointer++
 
 	if len(g.currentTrick.Plays) == len(g.players) {
@@ -800,10 +799,7 @@ func (g *Game) playBotTurnLocked(player domain.Player) {
 		}
 		_ = g.placeBidLocked(player.ID, bid)
 	case PhasePlaying:
-		card := strategy.Play(view)
-		if !domain.IsCardLegalToPlay(view.Hand, g.currentTrick.LeadSuit, card) {
-			card = domain.LegalCardsToPlay(view.Hand, g.currentTrick.LeadSuit)[0]
-		}
+		card := domain.LegalOrFirst(view.Hand, g.currentTrick.LeadSuit, strategy.Play(view))
 		_ = g.playCardLocked(player.ID, card.ID)
 	}
 }

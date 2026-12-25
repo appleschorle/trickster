@@ -30,3 +30,10 @@ func IsCardLegalToPlay(hand []Card, leadSuit *Suit, card Card) bool {
 func RemoveCard(hand []Card, cardID string) []Card {
 	return slices.DeleteFunc(slices.Clone(hand), func(card Card) bool { return card.ID == cardID })
 }
+
+func LegalOrFirst(hand []Card, leadSuit *Suit, card Card) Card {
+	if IsCardLegalToPlay(hand, leadSuit, card) {
+		return card
+	}
+	return LegalCardsToPlay(hand, leadSuit)[0]
+}

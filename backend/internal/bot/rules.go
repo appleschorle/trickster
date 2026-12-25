@@ -214,8 +214,7 @@ func winChance(v View, k knowledge, later []string, c domain.Card) float64 {
 	if c.Kind == domain.Ace {
 		return 1
 	}
-	plays := append(append([]domain.TrickPlay{}, v.Trick.Plays...), domain.TrickPlay{PlayerID: v.Self, Card: c})
-	lead := domain.LeadSuitOf(plays)
+	lead := v.Trick.With(v.Self, c).LeadSuit
 	p := 1.0
 	for _, id := range later {
 		pool, voids := k.pool(id)
