@@ -2308,7 +2308,7 @@ button:disabled {
 }
 
 @media (min-width: 761px) and (max-height: 900px) {
-  .screen {
+  .screen:has(> .game-body) {
     flex: none;
     height: 100svh;
   }
