@@ -7,7 +7,7 @@ import { TrickArea } from "./TrickArea";
 import { TrumpChooser } from "./TrumpChooser";
 import { WaitingRoom } from "./WaitingRoom";
 import { YourRound } from "./YourRound";
-import { Reactions } from "./Reactions";
+import { ReactionLayer, ReactionTray } from "./Reactions";
 import { RoundCounter } from "./RoundCounter";
 import { PhoneGame } from "./PhoneGame";
 import { usePhoneLayout } from "./usePhoneLayout";
@@ -138,6 +138,7 @@ export function GameView({
                   </span>
                 </button>
               )}
+              {!finished && <ReactionTray />}
               <SoundToggle />
               <button
                 type="button"
@@ -175,7 +176,7 @@ export function GameView({
             </aside>
           )}
         </div>
-        <Reactions state={state} />
+        <ReactionLayer state={state} />
       </div>
     </fieldset>
   );

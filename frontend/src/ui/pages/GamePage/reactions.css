@@ -88,32 +88,23 @@
 }
 
 .reaction-tray {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  z-index: 50;
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .reaction-toggle {
-  width: 52px;
-  height: 52px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.15),
-    0 10px 22px -10px rgba(0, 0, 0, 0.45);
-  font-size: 24px;
-  line-height: 1;
-}
-
-.reaction-tray.is-open .reaction-toggle {
   font-size: 18px;
+  line-height: 1;
 }
 
 .reaction-options {
@@ -126,6 +117,10 @@
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.15),
     0 10px 22px -10px rgba(0, 0, 0, 0.45);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  max-width: calc(100vw - 24px);
   animation: reaction-tray-in 0.16s ease-out;
 }
 
@@ -164,23 +159,6 @@
 }
 
 @media (max-width: 760px) {
-  .reaction-tray {
-    right: 12px;
-    bottom: 12px;
-    gap: 6px;
-  }
-
-  .reaction-toggle {
-    width: 46px;
-    height: 46px;
-    font-size: 22px;
-  }
-
-  .reaction-options {
-    max-width: calc(100vw - 80px);
-    overflow-x: auto;
-  }
-
   .reaction-option {
     flex: none;
     width: 38px;
@@ -191,25 +169,4 @@
   .reaction-emoji {
     font-size: 34px;
   }
-}
-
-.reaction-tray.is-inline {
-  position: relative;
-  right: auto;
-  bottom: auto;
-  z-index: 30;
-}
-
-.reaction-tray.is-inline .reaction-toggle {
-  width: 36px;
-  height: 36px;
-  font-size: 18px;
-  box-shadow: none;
-}
-
-.reaction-tray.is-inline .reaction-options {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  max-width: calc(100vw - 24px);
 }
