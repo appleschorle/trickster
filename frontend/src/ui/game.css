@@ -340,12 +340,6 @@ button:disabled {
   transition: box-shadow 0.15s ease;
 }
 
-.size-xs {
-  --w: 32px;
-  --h: 44px;
-  --radius: 5px;
-}
-
 .size-sm {
   --w: 44px;
   --h: 62px;
@@ -394,7 +388,7 @@ button:disabled {
 
 .playing-card.is-ace::before,
 .playing-card.is-joker::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 3px;
   border: 1px solid var(--frame);
@@ -403,11 +397,15 @@ button:disabled {
 }
 
 .playing-card.is-joker::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.28), transparent 55%);
+  background: radial-gradient(
+    circle at 28% 18%,
+    rgba(255, 255, 255, 0.28),
+    transparent 55%
+  );
   pointer-events: none;
 }
 
@@ -464,8 +462,6 @@ button:disabled {
   border-color: color-mix(in srgb, var(--tint) 55%, #000);
 }
 
-.size-xs.is-ace::before,
-.size-xs.is-joker::before,
 .size-sm.is-ace::before,
 .size-sm.is-joker::before {
   inset: 2px;
@@ -510,10 +506,6 @@ button:disabled {
   width: var(--symbol);
   height: var(--symbol);
   fill: currentColor;
-}
-
-.card-holder {
-  display: inline-flex;
 }
 
 .card-slot {
@@ -1110,7 +1102,9 @@ button:disabled {
 .round-recap .trick-play.is-top .card-slot.recap-tile {
   background: var(--win-bg);
   border-color: var(--gold);
-  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--gold);
 }
 
 .round-recap .trick-play.is-top .trick-name {
@@ -1323,8 +1317,8 @@ button:disabled {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'head head'
-    'row button';
+    "head head"
+    "row button";
   align-items: end;
   gap: 10px 20px;
   padding: 12px 16px 16px;
@@ -1392,9 +1386,9 @@ button:disabled {
 .hand.is-overlap {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'head'
-    'row'
-    'button';
+    "head"
+    "row"
+    "button";
 }
 
 .hand.is-overlap .play-button {
@@ -1965,9 +1959,9 @@ button:disabled {
   .hand {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'head'
-      'row'
-      'button';
+      "head"
+      "row"
+      "button";
   }
 
   .hand-row {
@@ -2274,7 +2268,9 @@ button:disabled {
   border: 2px solid var(--ok-dot);
   background: var(--ok-bg);
   color: var(--ok-ink);
-  box-shadow: 0 0 0 1px var(--ok-dot), 0 0 0 5px var(--ok-border);
+  box-shadow:
+    0 0 0 1px var(--ok-dot),
+    0 0 0 5px var(--ok-border);
   animation: turn-pulse 1.6s ease-in-out infinite;
 }
 
@@ -2312,7 +2308,9 @@ button:disabled {
 
 @keyframes turn-pulse {
   50% {
-    box-shadow: 0 0 0 1px var(--ok-dot), 0 0 0 8px transparent;
+    box-shadow:
+      0 0 0 1px var(--ok-dot),
+      0 0 0 8px transparent;
   }
 }
 
@@ -2379,7 +2377,7 @@ button:disabled {
 }
 
 .switch-track::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 3px;
   left: 3px;
@@ -2390,10 +2388,10 @@ button:disabled {
   transition: transform 0.15s ease;
 }
 
-.option-switch[aria-checked='true'] .switch-track {
+.option-switch[aria-checked="true"] .switch-track {
   background: var(--ok-dot);
 }
 
-.option-switch[aria-checked='true'] .switch-track::after {
+.option-switch[aria-checked="true"] .switch-track::after {
   transform: translateX(16px);
 }

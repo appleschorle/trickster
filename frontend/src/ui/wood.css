@@ -318,7 +318,6 @@ body {
   pointer-events: none;
 }
 
-:root .size-xs:not(.is-ace):not(.is-joker)::before,
 :root .size-sm:not(.is-ace):not(.is-joker)::before {
   inset: 2px;
   border-radius: calc(var(--radius) - 2px);

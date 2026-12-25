@@ -1,51 +1,31 @@
-import { useSyncExternalStore } from 'react'
+import { storedValue } from "../../../storedValue";
 
-export interface SoundSettings {
-  effects: boolean
-  music: boolean
+interface SoundSettings {
+  effects: boolean;
+  music: boolean;
 }
 
-const STORAGE_KEY = 'trickster-sound'
-const DEFAULTS: SoundSettings = { effects: true, music: false }
-const listeners = new Set<() => void>()
+const DEFAULTS: SoundSettings = { effects: true, music: false };
 
-function load(): SoundSettings {
+function parse(raw: string | null): SoundSettings {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
-    if (saved && typeof saved.effects === 'boolean' && typeof saved.music === 'boolean') {
-      return { effects: saved.effects, music: saved.music }
-    }
+    const saved = JSON.parse(raw ?? "null");
+    if (
+      typeof saved?.effects === "boolean" &&
+      typeof saved?.music === "boolean"
+    )
+      return { effects: saved.effects, music: saved.music };
   } catch {
-    return DEFAULTS
+    return DEFAULTS;
   }
-  return DEFAULTS
+  return DEFAULTS;
 }
 
-function save(value: SoundSettings): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value))
-  } catch {
-    return
-  }
-}
+const settings = storedValue("trickster-sound", parse, JSON.stringify);
 
-let settings = load()
-
-export function soundSettings(): SoundSettings {
-  return settings
-}
+export const soundSettings = settings.get;
+export const useSoundSettings = settings.useValue;
 
 export function updateSoundSettings(patch: Partial<SoundSettings>): void {
-  settings = { ...settings, ...patch }
-  save(settings)
-  for (const listener of listeners) listener()
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-export function useSoundSettings(): SoundSettings {
-  return useSyncExternalStore(subscribe, () => settings)
+  settings.set({ ...settings.get(), ...patch });
 }

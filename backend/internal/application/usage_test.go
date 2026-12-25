@@ -24,7 +24,7 @@ func TestUsageTrackerLogsEachTransitionOnce(t *testing.T) {
 	tracker.closed("abandoned")
 
 	var events []map[string]any
-	for _, line := range bytes.Split(bytes.TrimSpace(out.Bytes()), []byte("\n")) {
+	for line := range bytes.SplitSeq(bytes.TrimSpace(out.Bytes()), []byte("\n")) {
 		var event map[string]any
 		if err := json.Unmarshal(line, &event); err != nil {
 			t.Fatal(err)

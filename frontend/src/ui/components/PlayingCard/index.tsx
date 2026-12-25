@@ -1,46 +1,56 @@
-import { SUITS, isSuit, type Card, type CardType, type Suit } from '../../../game/types'
-import { cardLabel } from './cardLabel'
-import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from './cardPaths'
-import './cardBack.css'
+import { SUITS, isSuit, type CardType, type Suit } from "../../../game/types";
+import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from "./cardPaths";
+import "./cardBack.css";
 
-export type CardSize = 'xs' | 'sm' | 'md' | 'lg'
+export type CardSize = "sm" | "md" | "lg";
+
+function labelProps(label: string | undefined) {
+  return label
+    ? { role: "img", "aria-label": label, title: label }
+    : { "aria-hidden": true };
+}
 
 function kindClass({ kind }: CardType): string {
-  if (kind === 'Ace') return 'is-ace'
-  if (kind === 'Joker') return 'is-joker'
-  return `suit-${kind.toLowerCase()}`
+  if (kind === "Ace") return "is-ace";
+  if (kind === "Joker") return "is-joker";
+  return `suit-${kind.toLowerCase()}`;
 }
 
 function corner({ kind, rank }: CardType): string {
-  if (kind === 'Ace') return 'A'
-  if (kind === 'Joker') return 'J'
-  return String(rank)
+  if (kind === "Ace") return "A";
+  if (kind === "Joker") return "J";
+  return String(rank);
 }
 
 function symbol({ kind }: CardType): string {
-  if (kind === 'Ace') return STAR_PATH
-  if (kind === 'Joker') return JOKER_PATH
-  return SUIT_PATHS[kind]
+  if (kind === "Ace") return STAR_PATH;
+  if (kind === "Joker") return JOKER_PATH;
+  return SUIT_PATHS[kind];
 }
 
 // Relies on the server's special-card ids ("Ace-0".."Ace-3", "Joker-0".."Joker-3", see backend domain/deck.go).
 function tintOf(card: CardType & { id?: string }): Suit | null {
-  if (isSuit(card.kind) || !card.id) return null
-  return SUITS[Number(card.id.split('-').at(-1))] ?? null
+  if (isSuit(card.kind) || !card.id) return null;
+  return SUITS[Number(card.id.split("-").at(-1))] ?? null;
 }
 
 export function CardFace({
   card,
-  size = 'md',
+  size = "md",
   corners = true,
+  label,
 }: {
-  card: CardType & { id?: string }
-  size?: CardSize
-  corners?: boolean
+  card: CardType & { id?: string };
+  size?: CardSize;
+  corners?: boolean;
+  label?: string;
 }) {
-  const tint = tintOf(card)
+  const tint = tintOf(card);
   return (
-    <span className={`playing-card size-${size} ${kindClass(card)}${tint ? ` has-tint tint-${tint.toLowerCase()}` : ''}`}>
+    <span
+      className={`playing-card size-${size} ${kindClass(card)}${tint ? ` has-tint tint-${tint.toLowerCase()}` : ""}`}
+      {...labelProps(label)}
+    >
       {corners && (
         <>
           <span className="card-corner is-top">{corner(card)}</span>
@@ -51,24 +61,28 @@ export function CardFace({
         <path d={symbol(card)} />
       </svg>
     </span>
-  )
+  );
 }
 
-export function CardBack({ size = 'sm' }: { size?: CardSize }) {
+export function CardBack({
+  size = "sm",
+  label,
+}: {
+  size?: CardSize;
+  label?: string;
+}) {
   return (
-    <span className={`playing-card card-back size-${size}`} aria-hidden="true">
-      <svg className="card-back-medallion" viewBox="0 0 24 24">
+    <span
+      className={`playing-card card-back size-${size}`}
+      {...labelProps(label)}
+    >
+      <svg
+        className="card-back-medallion"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
         <path d={STAR_PATH} />
       </svg>
     </span>
-  )
-}
-
-export function PlayingCard({ card, size, label }: { card: Card; size?: CardSize; label?: string }) {
-  const text = label ?? cardLabel(card)
-  return (
-    <span role="img" aria-label={text} title={text} className="card-holder">
-      <CardFace card={card} size={size} />
-    </span>
-  )
+  );
 }

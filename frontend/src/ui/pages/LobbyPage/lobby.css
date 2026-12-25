@@ -46,7 +46,7 @@
   gap: 22px;
 }
 
-:root[data-theme='dark'] .lobby-card {
+:root[data-theme="dark"] .lobby-card {
   --pill-bg: var(--border-strong);
 }
 
@@ -84,7 +84,7 @@
   color: var(--text);
 }
 
-.lobby-tab[aria-selected='true'],
+.lobby-tab[aria-selected="true"],
 .seat-picker button.is-picked {
   background: var(--pill-bg);
   border-color: var(--border-strong);
@@ -109,7 +109,7 @@
   line-height: 1.45;
 }
 
-.lobby-panel > button[type='submit'] {
+.lobby-panel > button[type="submit"] {
   width: 100%;
   margin-top: 4px;
 }

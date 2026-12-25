@@ -1,63 +1,78 @@
-import { useEffect } from 'react'
-import './game.css'
-import { connect, useGame } from '../game/connection'
-import { SiteFooter } from './components/SiteFooter'
-import { useOverlay } from './overlay'
-import { GamePage } from './pages/GamePage'
-import { ImprintPage, PrivacyPage } from './pages/LegalPage'
-import { LobbyPage } from './pages/LobbyPage'
-import { RulesPage } from './pages/RulesPage'
-import { useBackgroundMusic } from './pages/GamePage/sound/useGameSounds'
-import { needsMyAction } from '../game/turn'
-import type { GameState } from '../game/types'
-import './wood.css'
-import './lounge.css'
+import { useEffect } from "react";
+import "./game.css";
+import { connect, useGame } from "../game/connection";
+import { SiteFooter } from "./components/SiteFooter";
+import { useOverlay } from "./overlay";
+import { GamePage } from "./pages/GamePage";
+import { ImprintPage, PrivacyPage } from "./pages/LegalPage";
+import { LobbyPage } from "./pages/LobbyPage";
+import { RulesPage } from "./pages/RulesPage";
+import { useBackgroundMusic } from "./pages/GamePage/sound/useGameSounds";
+import { needsMyAction } from "../game/turn";
+import type { GameState } from "../game/types";
+import "./wood.css";
+import "./lounge.css";
 
-const TITLE = 'Trickster'
+const TITLE = "Trickster";
 
 function useTurnTitle(state: GameState | null) {
-  const myTurn = needsMyAction(state)
+  const myTurn = needsMyAction(state);
   useEffect(() => {
-    document.title = myTurn ? `● Your turn — ${TITLE}` : TITLE
-  }, [myTurn])
+    document.title = myTurn ? `● Your turn — ${TITLE}` : TITLE;
+  }, [myTurn]);
 }
 
 export function App() {
-  const { status, state } = useGame()
-  const { overlay, open, close } = useOverlay()
-  useTurnTitle(state)
-  useBackgroundMusic(state)
+  const { status, state } = useGame();
+  const { overlay, open, close } = useOverlay();
+  useTurnTitle(state);
+  useBackgroundMusic(state);
 
   useEffect(() => {
-    void connect()
-  }, [])
+    void connect();
+  }, []);
 
-  const openRules = () => open('rules')
-  let page
-  if (status === 'connecting' && !state) page = <p className="muted center-screen">Connecting to the game server…</p>
-  else if (state) page = <GamePage state={state} onShowRules={openRules} />
-  else page = <LobbyPage onShowRules={openRules} />
+  const openRules = () => open("rules");
+  let page;
+  if (status === "connecting" && !state)
+    page = (
+      <p className="muted center-screen">Connecting to the game server…</p>
+    );
+  else if (state) page = <GamePage state={state} onShowRules={openRules} />;
+  else page = <LobbyPage onShowRules={openRules} />;
 
-  const backLabel = state ? 'Back to game' : 'Back'
+  const backLabel = state ? "Back to game" : "Back";
 
   return (
     <div className="app-shell">
-      {status === 'reconnecting' && <p className="connection-banner">Connection lost — reconnecting…</p>}
-      {status === 'replaced' && (
+      {status === "reconnecting" && (
+        <p className="connection-banner">Connection lost — reconnecting…</p>
+      )}
+      {status === "replaced" && (
         <p className="connection-banner">
           This game is open in another tab.
-          <button type="button" className="ghost-button small" onClick={() => void connect()}>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={() => void connect()}
+          >
             Use it here
           </button>
         </p>
       )}
-      {overlay === 'rules' && <RulesPage onBack={close} backLabel={backLabel} />}
-      {overlay === 'privacy' && <PrivacyPage onBack={close} backLabel={backLabel} />}
-      {overlay === 'imprint' && <ImprintPage onBack={close} backLabel={backLabel} />}
+      {overlay === "rules" && (
+        <RulesPage onBack={close} backLabel={backLabel} />
+      )}
+      {overlay === "privacy" && (
+        <PrivacyPage onBack={close} backLabel={backLabel} />
+      )}
+      {overlay === "imprint" && (
+        <ImprintPage onBack={close} backLabel={backLabel} />
+      )}
       <div className="page-slot" hidden={overlay !== null}>
         {page}
       </div>
       <SiteFooter onOpen={open} />
     </div>
-  )
+  );
 }

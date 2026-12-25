@@ -69,7 +69,7 @@ func TestReactionsAreRateLimitedPerPlayer(t *testing.T) {
 	if err := hub.Start("T", "host"); err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < reactionBurst; i++ {
+	for i := range reactionBurst {
 		if err := hub.React("T", "host", "clap"); err != nil {
 			t.Fatalf("reaction %d within the burst: %v", i+1, err)
 		}

@@ -1,0 +1,78 @@
+import type { ReactNode } from "react";
+import { SUITS } from "../../game/types";
+import { CopyButton } from "../pages/GamePage/CopyButton";
+import {
+  AllSuitsIcon,
+  ArmchairIcon,
+  BackIcon,
+  BlockedBadge,
+  CrownIcon,
+  SuitIcon,
+} from "./Icons";
+
+function Tile({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <figure
+      style={{
+        display: "grid",
+        justifyItems: "center",
+        gap: 8,
+        margin: 0,
+        padding: 12,
+        position: "relative",
+      }}
+    >
+      {children}
+      <figcaption className="muted small">{label}</figcaption>
+    </figure>
+  );
+}
+
+export const Gallery = () => (
+  <div
+    className="surface"
+    style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fill, minmax(110px, 1fr))",
+      padding: 16,
+    }}
+  >
+    {SUITS.map((suit) => (
+      <Tile key={suit} label={suit}>
+        <SuitIcon suit={suit} size={28} />
+      </Tile>
+    ))}
+    <Tile label="All suits">
+      <AllSuitsIcon size={14} />
+    </Tile>
+    <Tile label="Crown">
+      <CrownIcon size={28} />
+    </Tile>
+    <Tile label="Crown, filled">
+      <CrownIcon size={28} filled />
+    </Tile>
+    <Tile label="Back">
+      <BackIcon />
+    </Tile>
+    <Tile label="Blocked badge">
+      <span style={{ position: "relative", width: 28, height: 28 }}>
+        <BlockedBadge />
+      </span>
+    </Tile>
+    {[
+      ["", "Armchair"],
+      ["is-bot", "Bot armchair"],
+      ["is-empty", "Empty seat"],
+    ].map(([variant, label]) => (
+      <Tile key={label} label={label}>
+        <span className="guest-list">
+          <span className={`seat-chair ${variant}`}>
+            <ArmchairIcon />
+          </span>
+        </span>
+      </Tile>
+    ))}
+  </div>
+);
+
+export const Copy = () => <CopyButton text="K7QX-92HM" label="Copy code" />;

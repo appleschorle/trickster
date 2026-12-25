@@ -66,33 +66,31 @@ func (s *Server) Register(mux *http.ServeMux) {
 }
 
 func (s *Server) PublishState(playerID string, view application.View) {
-	s.mu.Lock()
-	var conn *connection
-	if sess, ok := s.seats[playerID]; ok {
-		conn = sess.conn
-	}
-	s.mu.Unlock()
-
-	if conn != nil {
-		conn.send(outgoingStateMessage{Type: "state", State: toStateDTO(view)})
-	}
+	s.sendTo(playerID, outgoingStateMessage{Type: "state", State: toStateDTO(view)})
 }
 
 func (s *Server) PublishReaction(playerID string, event application.ReactionEvent) {
-	s.mu.Lock()
-	var conn *connection
-	if sess, ok := s.seats[playerID]; ok {
-		conn = sess.conn
-	}
-	s.mu.Unlock()
+	s.sendTo(playerID, outgoingReactionMessage{
+		Type:     "reaction",
+		Seq:      event.Seq,
+		PlayerID: event.PlayerID,
+		Reaction: string(event.Reaction),
+	})
+}
 
-	if conn != nil {
-		conn.send(outgoingReactionMessage{
-			Type:     "reaction",
-			Seq:      event.Seq,
-			PlayerID: event.PlayerID,
-			Reaction: string(event.Reaction),
-		})
+func (s *Server) seated(playerID string) (*session, *connection, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	sess, ok := s.seats[playerID]
+	if !ok {
+		return nil, nil, false
+	}
+	return sess, sess.conn, true
+}
+
+func (s *Server) sendTo(playerID string, msg any) {
+	if _, conn, _ := s.seated(playerID); conn != nil {
+		conn.send(msg)
 	}
 }
 
@@ -225,14 +223,7 @@ func (s *Server) ReleaseSeats(playerIDs []string) {
 }
 
 func (s *Server) unseat(playerID, reason string) {
-	s.mu.Lock()
-	sess, ok := s.seats[playerID]
-	var conn *connection
-	if ok {
-		conn = sess.conn
-	}
-	s.mu.Unlock()
-
+	sess, conn, ok := s.seated(playerID)
 	if !ok {
 		return
 	}
@@ -292,44 +283,23 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	case "startGame":
 		err = s.hub.Start(gameID, playerID)
 	case "setReady":
-		var msg setReadyMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.SetReady(gameID, playerID, msg.Ready)
-		}
+		err = decode(raw, func(msg setReadyMessage) error { return s.hub.SetReady(gameID, playerID, msg.Ready) })
 	case "addBot":
 		err = s.hub.AddBot(gameID, playerID)
 	case "removeBot":
-		var msg removeBotMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.RemoveBot(gameID, playerID, msg.PlayerID)
-		}
+		err = decode(raw, func(msg removeBotMessage) error { return s.hub.RemoveBot(gameID, playerID, msg.PlayerID) })
 	case "moveSeat":
-		var msg moveSeatMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.MoveSeat(gameID, playerID, msg.PlayerID, msg.ToIndex)
-		}
+		err = decode(raw, func(msg moveSeatMessage) error { return s.hub.MoveSeat(gameID, playerID, msg.PlayerID, msg.ToIndex) })
 	case "shuffleSeats":
 		err = s.hub.ShuffleSeats(gameID, playerID)
 	case "placeBid":
-		var msg placeBidMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.PlaceBid(gameID, playerID, msg.Bid)
-		}
+		err = decode(raw, func(msg placeBidMessage) error { return s.hub.PlaceBid(gameID, playerID, msg.Bid) })
 	case "playCard":
-		var msg playCardMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.PlayCard(gameID, playerID, msg.CardID)
-		}
+		err = decode(raw, func(msg playCardMessage) error { return s.hub.PlayCard(gameID, playerID, msg.CardID) })
 	case "chooseTrump":
-		var msg chooseTrumpMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.ChooseTrump(gameID, playerID, domain.Suit(msg.Suit))
-		}
+		err = decode(raw, func(msg chooseTrumpMessage) error { return s.hub.ChooseTrump(gameID, playerID, domain.Suit(msg.Suit)) })
 	case "sendReaction":
-		var msg sendReactionMessage
-		if err = json.Unmarshal(raw, &msg); err == nil {
-			err = s.hub.React(gameID, playerID, msg.Reaction)
-		}
+		err = decode(raw, func(msg sendReactionMessage) error { return s.hub.React(gameID, playerID, msg.Reaction) })
 		if errors.Is(err, application.ErrReactionTooSoon) {
 			err = nil
 		}
@@ -377,6 +347,14 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 		s.releaseSeat(sess, playerID)
 		conn.writeError(err.Error())
 	}
+}
+
+func decode[T any](raw []byte, handle func(T) error) error {
+	var msg T
+	if err := json.Unmarshal(raw, &msg); err != nil {
+		return err
+	}
+	return handle(msg)
 }
 
 func sessionID(r *http.Request) (string, bool) {
