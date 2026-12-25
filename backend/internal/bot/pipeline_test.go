@@ -168,8 +168,9 @@ func TestBotIsDeterministicForASeed(t *testing.T) {
 		t.Fatalf("same seed chose %s then %s", first.ID, second.ID)
 	}
 	b := biddingView(4, 8, 5)
-	if NewBot(DefaultSamples, 9).Bid(b) != NewBot(DefaultSamples, 9).Bid(b) {
-		t.Fatalf("same seed bid differently")
+	firstBid, secondBid := NewBot(DefaultSamples, 9).Bid(b), NewBot(DefaultSamples, 9).Bid(b)
+	if firstBid != secondBid {
+		t.Fatalf("same seed bid %d then %d", firstBid, secondBid)
 	}
 }
 
