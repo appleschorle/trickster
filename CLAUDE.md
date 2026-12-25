@@ -26,3 +26,33 @@ lint-disable directives).
 
 When editing existing code, remove comments that violate these rules in the
 lines you touch.
+
+# Replies
+
+Keep replies, PR descriptions and issue comments short: state the result and
+the evidence, without restating the request or narrating steps.
+
+# Evidence
+
+Never call work done without evidence. Every PR description includes the
+commands that ran (at least `./check.sh`) and whether they passed. For a
+visible UI change, also include a screenshot when one can be taken, or say
+that none could be.
+
+# Pull requests
+
+Each PR is one small, independently reviewable change, ideally under ~200
+changed lines. Split larger work into a sequence of PRs, each of which leaves
+`main` working on its own.
+
+# Supervising larger tasks
+
+When a task needs more than one PR (for example a GitHub issue asking for a
+feature), act as the supervisor:
+
+1. Break the work into small tasks, one PR each, and post the plan as a short
+   checklist on the issue.
+2. Hand each task to the `implementer` subagent with its scope, branch name
+   and acceptance criteria. Run tasks that depend on each other in order.
+3. Review each result against the plan, then open its PR with
+   `gh pr create`, linking the issue.
