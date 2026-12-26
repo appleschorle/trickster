@@ -8,7 +8,8 @@ import {
 } from "react";
 import type { GameState, Suit } from "../../game/types";
 import { prefersReducedMotion } from "../a11y";
-import { Brand, TopBar } from "../components/TopBar";
+import { Toolbar } from "../components/Toolbar";
+import { Brand, LanguagePicker, TopBar } from "../components/TopBar";
 import { Hand } from "../pages/GamePage/Hand";
 import { tableAction } from "../pages/GamePage/tableAction";
 import { PhoneGame } from "../pages/GamePage/PhoneGame";
@@ -87,6 +88,7 @@ function Table({
     <div
       className="tutorial-stage"
       data-focus={focus}
+      data-phase={state.phase}
       ref={stage}
       inert={phone && !interactive}
     >
@@ -135,6 +137,7 @@ export function Tutorial({
   initialDone?: boolean;
 }) {
   const lang = useLocale();
+  const phone = usePhoneLayout();
   const [reduced] = useState(prefersReducedMotion);
   const [done, setDone] = useState(initialDone);
   const [position, setPosition] = useState(() => at(initialStep));
@@ -255,6 +258,11 @@ export function Tutorial({
           value={done ? LAST : index}
         />
         <footer className="tutorial-controls">
+          {phone && (
+            <Toolbar label={t("language.label")}>
+              <LanguagePicker />
+            </Toolbar>
+          )}
           <button
             type="button"
             className="icon-button"

@@ -33,6 +33,7 @@ test("tutorial plays through to the closing screen and returns to the lobby", as
 
   await expect(dialog.getByText("You're ready to play!")).toBeVisible();
   await expect(done).toBeFocused();
+  await expect(dialog.getByText("Round over")).toBeHidden();
   await expect(dialog.getByRole("button", { name: "Restart" })).toBeEnabled();
   await done.click();
   await expect(dialog).toBeHidden();
@@ -47,4 +48,15 @@ test("tutorial follows the saved language", async ({ page }) => {
   await page.getByRole("button", { name: "Mokymas" }).click();
   await expect(page.getByText("Žingsnis 1/18")).toBeVisible();
   await expect(page.getByText("Tikslas")).toBeVisible();
+});
+
+test("tutorial language can be switched from inside the tutorial", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tutorial" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Language" }).click();
+  await dialog.getByRole("menuitemradio", { name: "Lietuvių" }).click();
+  await expect(dialog.getByText("Tikslas")).toBeVisible();
 });

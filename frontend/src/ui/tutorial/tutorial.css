@@ -102,6 +102,10 @@ html:has(.tutorial[open]) {
   display: none;
 }
 
+.tutorial-stage[data-phase="round-scored"] .trick-status {
+  visibility: hidden;
+}
+
 .tutorial .tutorial-stage[data-focus="hand"] .hand,
 .tutorial .tutorial-stage[data-focus="blocked"] .hand-card.is-blocked,
 .tutorial .tutorial-stage[data-focus="trick"] .trick-row,
