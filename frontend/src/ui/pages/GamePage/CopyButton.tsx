@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../../../i18n";
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -23,9 +24,9 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   return (
     <button type="button" className="ghost-button" onClick={() => void copy()}>
       {state === "copied"
-        ? "Copied!"
+        ? t("waiting.copied")
         : state === "failed"
-          ? "Copy failed"
+          ? t("waiting.copyFailed")
           : label}
     </button>
   );

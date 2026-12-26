@@ -26,6 +26,7 @@ import type { ReactNode } from "react";
 import { SoundToggle } from "./sound/SoundToggle";
 import { useGameSounds } from "./sound/useGameSounds";
 import type { GameState } from "../../../game/types";
+import { t } from "../../../i18n";
 
 function tableAction(state: GameState): ReactNode {
   const isDealer = state.dealerPlayerId === state.selfPlayerId;
@@ -97,12 +98,12 @@ export function GameView({
 
   const cancelLabel =
     state.hostPlayerId === state.selfPlayerId
-      ? "Cancel game"
-      : "Cancel game (host offline)";
+      ? t("game.cancelFull")
+      : t("game.cancelFullOffline");
   const finished = state.phase === "finished";
   const action = finished ? null : tableAction(state);
   const confirmCancel = () => {
-    if (window.confirm("Cancel the game for everyone?")) cancelGame();
+    if (window.confirm(t("game.cancelConfirm"))) cancelGame();
   };
 
   if (phone) {
@@ -130,8 +131,8 @@ export function GameView({
           end={
             <>
               {!finished && <ReactionTray />}
-              <Toolbar label="Game">
-                <ToolbarButton label="Rules" onClick={onShowRules}>
+              <Toolbar label={t("toolbar.game")}>
+                <ToolbarButton label={t("app.rules")} onClick={onShowRules}>
                   <RulesIcon />
                 </ToolbarButton>
                 {!finished && state.canCancel && (

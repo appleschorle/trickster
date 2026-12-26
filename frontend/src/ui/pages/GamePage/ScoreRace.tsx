@@ -4,6 +4,7 @@ import type { GameState } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import "./scoreRace.css";
 import { listNames, signed } from "../../../game/format";
+import { t } from "../../../i18n";
 
 interface Series {
   id: string;
@@ -34,8 +35,8 @@ function score(points: number): string {
 
 function roundRange(spell: LeadSpell): string {
   return spell.from === spell.to
-    ? `round ${spell.from}`
-    : `rounds ${spell.from}–${spell.to}`;
+    ? t("race.roundSingle", { from: spell.from })
+    : t("race.roundRange", { from: spell.from, to: spell.to });
 }
 
 function shortName(name: string): string {
@@ -87,18 +88,19 @@ function leadSpells(leadersByRound: Series[][]): LeadSpell[] {
 
 function spellSentence(spell: LeadSpell): string {
   const names = listNames(spell.leaders.map((s) => s.name));
-  return spell.leaders.length > 1
-    ? `${names} were tied for the lead after ${roundRange(spell)}.`
-    : `${names} led after ${roundRange(spell)}.`;
+  return t(spell.leaders.length > 1 ? "race.tied" : "race.led", {
+    names,
+    range: roundRange(spell),
+  });
 }
 
 function headline(spells: LeadSpell[]): string {
   if (spells.length === 1 && spells[0].leaders.length === 1)
-    return `${spells[0].leaders[0].name} led from start to finish`;
+    return t("race.soleLeader", { name: spells[0].leaders[0].name });
   const changes = spells.length - 1;
   return changes === 1
-    ? "The lead changed once"
-    : `The lead changed ${changes} times`;
+    ? t("race.changedOnce")
+    : t("race.changed", { count: changes });
 }
 
 function niceTicks(lo: number, hi: number, count: number): number[] {
@@ -238,13 +240,13 @@ export function ScoreRace({ state }: { state: GameState }) {
   const activeText =
     active === null
       ? ""
-      : `${active === 0 ? "Start" : `Round ${active}`}: ${activeRows.map((s) => `${s.name} ${score(s.totals[active])}`).join(", ")}`;
+      : `${active === 0 ? t("race.start") : t("race.roundN", { round: active })}: ${activeRows.map((s) => `${s.name} ${score(s.totals[active])}`).join(", ")}`;
 
   return (
     <figure className="score-race">
       <header className="score-race-head">
         <h2 id={titleId} className="card-title">
-          Score race
+          {t("race.title")}
         </h2>
         <p className="muted small">{headline(spells)}</p>
       </header>
@@ -261,7 +263,7 @@ export function ScoreRace({ state }: { state: GameState }) {
         ))}
         <li className="score-race-legend-lead">
           <span className="score-race-key is-strip" />
-          Leader after each round
+          {t("race.legend")}
         </li>
       </ul>
 
@@ -383,7 +385,7 @@ export function ScoreRace({ state }: { state: GameState }) {
               dy="0.32em"
               textAnchor="end"
             >
-              Lead
+              {t("race.lead")}
             </text>
             <text
               className="score-race-axis-name"
@@ -391,7 +393,7 @@ export function ScoreRace({ state }: { state: GameState }) {
               y={labelBaseline}
               textAnchor="end"
             >
-              Round
+              {t("race.round")}
             </text>
             {xTicks(rounds, spacing).map((round) => (
               <text
@@ -414,7 +416,9 @@ export function ScoreRace({ state }: { state: GameState }) {
             aria-hidden="true"
           >
             <p className="score-race-tooltip-title">
-              {active === 0 ? "Start" : `After round ${active}`}
+              {active === 0
+                ? t("race.start")
+                : t("race.afterRound", { round: active })}
             </p>
             <ul>
               {activeRows.map((s) => (
@@ -445,19 +449,16 @@ export function ScoreRace({ state }: { state: GameState }) {
       <p className="score-race-sr" aria-live="polite">
         {activeText}
       </p>
-      <table
-        className="score-race-sr"
-        aria-label="Total score after each round"
-      >
+      <table className="score-race-sr" aria-label={t("race.aria")}>
         <thead>
           <tr>
-            <th scope="col">Round</th>
+            <th scope="col">{t("race.round")}</th>
             {series.map((s) => (
               <th key={s.id} scope="col">
                 {s.name}
               </th>
             ))}
-            <th scope="col">Leader</th>
+            <th scope="col">{t("race.leader")}</th>
           </tr>
         </thead>
         <tbody>

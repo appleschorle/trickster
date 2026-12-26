@@ -9,6 +9,7 @@ import { cardLabel } from "../../components/PlayingCard/cardLabel";
 import { BlockedBadge } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
 import { setHandLayout, useHandLayout } from "./handLayout";
+import { t } from "../../../i18n";
 
 // If the server rejects a play the card must reappear, so the fade is undone after this long.
 const LEAVING_FALLBACK_MS = 2000;
@@ -33,8 +34,8 @@ function sortHand(hand: Card[], trumpSuit: Suit | null): Card[] {
 
 function hint(state: GameState, allLegal: boolean): string {
   const lead = state.currentTrick.leadSuit;
-  if (allLegal || !lead) return "Any card can be played";
-  return `Follow ${lead.toLowerCase()}, or play an Ace or Joker`;
+  if (allLegal || !lead) return t("hand.anyCard");
+  return t("hand.follow", { suit: t(`suit.${lead}`) });
 }
 
 function buttonText(
@@ -42,10 +43,12 @@ function buttonText(
   selectedLabel: string | null,
 ): string {
   if (isMyTurnToPlay)
-    return selectedLabel ? `Play ${selectedLabel}` : "Pick a card";
+    return selectedLabel
+      ? t("hand.play", { card: selectedLabel })
+      : t("hand.pick");
   return selectedLabel
-    ? `${selectedLabel} ready — wait for your turn`
-    : "Wait for your turn";
+    ? t("hand.readyWait", { card: selectedLabel })
+    : t("hand.wait");
 }
 
 function LayoutIcon({ overlap }: { overlap: boolean }) {
@@ -120,7 +123,7 @@ export function Hand({
   const cards = sortHand(state.hand, state.trumpSuit);
   const showPlayButton = canSelect && state.hand.length > 0;
   const overlap = layout === "overlap";
-  const layoutLabel = overlap ? "Spread cards out" : "Overlap cards";
+  const layoutLabel = overlap ? t("hand.spread") : t("hand.overlap");
 
   useEffect(() => {
     if (!leaving) return;
@@ -145,9 +148,9 @@ export function Hand({
       <div className="hand-head">
         <div className="hand-title">
           {isMyTurnToPlay ? (
-            <span className="turn-pill">Your turn</span>
+            <span className="turn-pill">{t("hand.yourTurn")}</span>
           ) : (
-            <h2 className="card-title">Your hand</h2>
+            <h2 className="card-title">{t("hand.title")}</h2>
           )}
           <button
             type="button"
@@ -164,7 +167,7 @@ export function Hand({
           {canSelect
             ? isMyTurnToPlay
               ? hint(state, allLegal)
-              : "Select a card now to have it ready for your turn"
+              : t("hand.preselect")
             : " "}
         </span>
       </div>
@@ -175,7 +178,7 @@ export function Hand({
             const isSelected = card.id === selected?.id;
             const isLeaving = card.id === leaving;
             const label = blocked
-              ? `${cardLabel(card)}, cannot be played now`
+              ? t("hand.blocked", { card: cardLabel(card) })
               : cardLabel(card);
             return (
               <button

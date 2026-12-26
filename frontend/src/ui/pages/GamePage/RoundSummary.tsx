@@ -2,6 +2,7 @@ import type { GameState } from "../../../game/types";
 import { CrownIcon } from "../../components/Icons";
 import { nameFor } from "./roundStats";
 import { signed } from "../../../game/format";
+import { t } from "../../../i18n";
 
 export function RoundSummary({ state }: { state: GameState }) {
   const results = state.players.map((player) => ({
@@ -15,7 +16,7 @@ export function RoundSummary({ state }: { state: GameState }) {
   return (
     <ol
       className="trick-row round-recap"
-      aria-label={`Round ${state.roundNumber} results`}
+      aria-label={t("summary.aria", { round: state.roundNumber })}
     >
       {results.map(({ playerId, result }) => {
         const who = nameFor(state, playerId);
@@ -23,8 +24,13 @@ export function RoundSummary({ state }: { state: GameState }) {
         const isTop = !!result && best > 0 && result.points === best;
         const made = !!result && result.bid === result.tricksWon;
         const label = result
-          ? `${who}: bid ${result.bid}, won ${result.tricksWon}, ${signed(result.points)} points${isTop ? ", best this round" : ""}`
-          : `${who}: no result`;
+          ? t(isTop ? "summary.labelBest" : "summary.label", {
+              name: who,
+              bid: result.bid,
+              won: result.tricksWon,
+              points: signed(result.points),
+            })
+          : t("summary.none", { name: who });
         const classes = ["trick-play", isSelf && "is-self", isTop && "is-top"];
         return (
           <li key={playerId} className={classes.filter(Boolean).join(" ")}>
@@ -46,8 +52,8 @@ export function RoundSummary({ state }: { state: GameState }) {
                 </span>
                 {result && (
                   <span className="recap-detail">
-                    <span>bid {result.bid}</span>
-                    <span>won {result.tricksWon}</span>
+                    <span>{t("summary.bid", { bid: result.bid })}</span>
+                    <span>{t("summary.won", { won: result.tricksWon })}</span>
                   </span>
                 )}
               </span>

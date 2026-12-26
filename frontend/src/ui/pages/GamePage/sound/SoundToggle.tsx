@@ -2,6 +2,7 @@ import { StrokeIcon } from "../../../components/Icons";
 import { Toolbar, ToolbarButton } from "../../../components/Toolbar";
 import { skipTrack, sounds } from "./engine";
 import { updateSoundSettings, useSoundSettings } from "./settings";
+import { t } from "../../../../i18n";
 
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
@@ -42,12 +43,12 @@ function MusicButtons() {
     <>
       {/* Before the toggle, so the toggle stays put in right-aligned rows. */}
       {music && (
-        <ToolbarButton label="Next track" onClick={skipTrack}>
+        <ToolbarButton label={t("music.next")} onClick={skipTrack}>
           <SkipIcon />
         </ToolbarButton>
       )}
       <ToolbarButton
-        label={music ? "Turn music off" : "Turn music on"}
+        label={music ? t("music.off") : t("music.on")}
         pressed={music}
         onClick={() => updateSoundSettings({ music: !music })}
       >
@@ -59,7 +60,7 @@ function MusicButtons() {
 
 export function MusicToggle() {
   return (
-    <Toolbar label="Audio">
+    <Toolbar label={t("toolbar.audio")}>
       <MusicButtons />
     </Toolbar>
   );
@@ -68,9 +69,9 @@ export function MusicToggle() {
 export function SoundToggle() {
   const { effects } = useSoundSettings();
   return (
-    <Toolbar label="Audio">
+    <Toolbar label={t("toolbar.audio")}>
       <ToolbarButton
-        label={effects ? "Turn sound effects off" : "Turn sound effects on"}
+        label={effects ? t("sound.off") : t("sound.on")}
         pressed={effects}
         onClick={() => {
           updateSoundSettings({ effects: !effects });

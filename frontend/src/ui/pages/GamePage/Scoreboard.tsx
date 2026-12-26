@@ -1,24 +1,25 @@
 import type { GameState, PlayerStanding } from "../../../game/types";
 import { nameFor, roundStats } from "./roundStats";
 import "./scoreboard.css";
-import { plural, signed } from "../../../game/format";
+import { signed } from "../../../game/format";
 import { roundPoints } from "../../../game/scoring";
+import { t } from "../../../i18n";
 
 type Status = "online" | "offline" | "bot";
 
-const STATUS_LABEL: Record<Status, string> = {
-  online: "Online",
-  offline: "Offline",
-  bot: "Bot",
-};
+const STATUS_LABEL = {
+  online: "score.online",
+  offline: "score.offline",
+  bot: "score.bot",
+} as const;
 
 function StatusMark({ status }: { status: Status }) {
   return (
     <span
       className={`status-mark is-${status}`}
       role="img"
-      aria-label={STATUS_LABEL[status]}
-      title={STATUS_LABEL[status]}
+      aria-label={t(STATUS_LABEL[status])}
+      title={t(STATUS_LABEL[status])}
     >
       {status === "bot" ? (
         <svg
@@ -56,8 +57,8 @@ function LiveChip({ standing }: { standing: PlayerStanding }) {
     <span
       key={text}
       className={`round-delta ${points > 0 ? "is-hit" : "is-miss"}`}
-      title={`This round so far: ${text}`}
-      aria-label={`This round so far ${text}`}
+      title={t("score.soFar", { points: text })}
+      aria-label={t("score.soFarAria", { points: text })}
     >
       {text}
     </span>
@@ -71,7 +72,7 @@ function firstToAct(state: GameState): {
   if (state.phase === "playing" || state.phase === "trick-complete") {
     return {
       playerId: state.currentTrick.plays[0]?.playerId ?? state.turnPlayerId,
-      label: "leads",
+      label: t("score.leads"),
     };
   }
   if (state.phase === "bidding" || state.phase === "choosing-trump") {
@@ -82,14 +83,14 @@ function firstToAct(state: GameState): {
       dealer < 0
         ? undefined
         : state.players[(dealer + 1) % state.players.length];
-    return { playerId: next?.id ?? null, label: "bids first" };
+    return { playerId: next?.id ?? null, label: t("score.bidsFirst") };
   }
   return { playerId: null, label: "" };
 }
 
 function tagFor(state: GameState, playerId: string): string {
   const tags: string[] = [];
-  if (playerId === state.dealerPlayerId) tags.push("dealer");
+  if (playerId === state.dealerPlayerId) tags.push(t("score.dealer"));
   const first = firstToAct(state);
   if (playerId === first.playerId) tags.push(first.label);
   return tags.join(" · ");
@@ -100,10 +101,10 @@ function BidBalance({ state, hidden }: { state: GameState; hidden: boolean }) {
   const diff = totalBid - state.roundNumber;
   const title =
     diff > 0
-      ? `Overbid by ${diff}`
+      ? t("score.overbid", { count: diff })
       : diff < 0
-        ? `Underbid by ${-diff}`
-        : "Bids match the tricks";
+        ? t("score.underbid", { count: -diff })
+        : t("score.matched");
   return (
     <div
       className={`sheet-foot${hidden ? " is-placeholder" : ""}`}
@@ -112,7 +113,7 @@ function BidBalance({ state, hidden }: { state: GameState; hidden: boolean }) {
       <span className="stack">
         <span className="strong">{title}</span>
         <span className="muted small">
-          {plural(totalBid, "trick")} bid · {tricksLeft} to play
+          {t("score.bidToPlay", { count: totalBid, left: tricksLeft })}
         </span>
       </span>
       <span
@@ -129,15 +130,15 @@ export function Scoreboard({ state }: { state: GameState }) {
 
   return (
     <div className="surface aside-card note">
-      <h2 className="card-title">Score sheet</h2>
+      <h2 className="card-title">{t("score.title")}</h2>
       <table className="score-sheet">
         <thead>
           <tr>
-            <th scope="col">Player</th>
-            <th scope="col">Bid</th>
-            <th scope="col">Won</th>
+            <th scope="col">{t("score.player")}</th>
+            <th scope="col">{t("score.bid")}</th>
+            <th scope="col">{t("score.won")}</th>
             <th scope="col" className="num pts-col">
-              Pts
+              {t("score.pts")}
             </th>
           </tr>
         </thead>

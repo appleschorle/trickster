@@ -1,9 +1,16 @@
-import type { ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
-import { StrokeIcon } from "../Icons";
+import { Flag, StrokeIcon } from "../Icons";
 import { Toolbar, ToolbarButton } from "../Toolbar";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
+import { LOCALES, LOCALE_NAMES, setLocale, t, useLocale } from "../../../i18n";
 
 function StarIcon({ size = 24 }: { size?: number }) {
   return (
@@ -32,8 +39,7 @@ function SunIcon() {
 
 export function ThemeToggle() {
   const theme = useTheme();
-  const label =
-    theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  const label = theme === "dark" ? t("theme.toLight") : t("theme.toDark");
   return (
     <ToolbarButton label={label} onClick={toggleTheme}>
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
@@ -44,11 +50,7 @@ export function ThemeToggle() {
 export function ZenToggle() {
   const zen = useZen();
   return (
-    <ToolbarButton
-      label="Zen mode: calmer table and plain cards"
-      onClick={toggleZen}
-      pressed={zen}
-    >
+    <ToolbarButton label={t("zen.label")} onClick={toggleZen} pressed={zen}>
       <StrokeIcon>
         <path
           d="M12 21V9M12 13c-4 0-7-2.5-7-7 4 0 7 2.5 7 7zM12 16c0-3.5 2.5-6 7-6 0 4-3 6-7 6z"
@@ -61,10 +63,98 @@ export function ZenToggle() {
 
 export function DisplayToolbar() {
   return (
-    <Toolbar label="Display">
+    <Toolbar label={t("toolbar.display")}>
+      <LanguagePicker />
       <ZenToggle />
       <ThemeToggle />
     </Toolbar>
+  );
+}
+
+function LanguagePicker() {
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    items.current[LOCALES.indexOf(locale)]?.focus();
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    return () => window.removeEventListener("pointerdown", onPointer);
+  }, [open, locale]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      root.current?.querySelector("button")?.focus();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    const at = items.current.findIndex((el) => el === document.activeElement);
+    items.current[(at + step + LOCALES.length) % LOCALES.length]?.focus();
+  };
+
+  return (
+    <div className="language-menu" ref={root} onKeyDown={onKeyDown}>
+      <ToolbarButton
+        label={t("language.label")}
+        onClick={() => setOpen(!open)}
+        popup={open}
+      >
+        <Flag locale={locale} />
+      </ToolbarButton>
+      {open && (
+        <div className="language-options" role="menu">
+          {LOCALES.map((option, index) => (
+            <button
+              key={option}
+              ref={(el) => {
+                items.current[index] = el;
+              }}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option === locale}
+              aria-label={LOCALE_NAMES[option]}
+              title={LOCALE_NAMES[option]}
+              lang={option}
+              onClick={() => {
+                setLocale(option);
+                setOpen(false);
+                root.current?.querySelector("button")?.focus();
+              }}
+            >
+              <Flag locale={option} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function LanguageSegments() {
+  const locale = useLocale();
+  return (
+    <>
+      {LOCALES.map((option) => (
+        <ToolbarButton
+          key={option}
+          label={LOCALE_NAMES[option]}
+          pressed={option === locale}
+          onClick={() => setLocale(option)}
+        >
+          <Flag locale={option} />
+        </ToolbarButton>
+      ))}
+    </>
   );
 }
 

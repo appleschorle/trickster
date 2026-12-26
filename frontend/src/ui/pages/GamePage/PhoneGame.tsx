@@ -11,7 +11,13 @@ import type { GameState } from "../../../game/types";
 import { playCard } from "../../../game/connection";
 import { ExitIcon, RulesIcon } from "../../components/Icons";
 import { Toolbar } from "../../components/Toolbar";
-import { Brand, ThemeToggle, TopBar, ZenToggle } from "../../components/TopBar";
+import {
+  Brand,
+  LanguageSegments,
+  ThemeToggle,
+  TopBar,
+  ZenToggle,
+} from "../../components/TopBar";
 import { DealAnimation } from "./DealAnimation";
 import { GameOver } from "./GameOver";
 import { Hand } from "./Hand";
@@ -23,11 +29,12 @@ import { TrickArea } from "./TrickArea";
 import { YourRound } from "./YourRound";
 import { prefersReducedMotion, tabKeyTarget } from "../../a11y";
 import "./phone.css";
+import { t } from "../../../i18n";
 
 const PANELS = [
-  { id: "table", label: "Table" },
-  { id: "scores", label: "Scores" },
-  { id: "menu", label: "Menu" },
+  { id: "table", label: "phone.table" },
+  { id: "scores", label: "phone.scores" },
+  { id: "menu", label: "phone.menu" },
 ] as const;
 
 const tabId = (index: number) => `phone-tab-${PANELS[index].id}`;
@@ -142,7 +149,7 @@ export function PhoneGame(props: PhoneGameProps) {
       <div
         className="phone-tabs"
         role="tablist"
-        aria-label="Game views"
+        aria-label={t("phone.views")}
         onKeyDown={onTabKey}
       >
         {PANELS.map((panel, index) => (
@@ -160,10 +167,10 @@ export function PhoneGame(props: PhoneGameProps) {
             className="phone-tab"
             onClick={() => goTo(index)}
           >
-            {panel.label}
+            {t(panel.label)}
             {index === 0 && myAction && active !== 0 && (
               <span className="phone-tab-badge">
-                <span className="visually-hidden">, your turn</span>
+                <span className="visually-hidden">{t("phone.yourTurn")}</span>
               </span>
             )}
           </button>
@@ -195,21 +202,27 @@ export function PhoneGame(props: PhoneGameProps) {
         <TabPanel index={2} active={active}>
           <div className="surface phone-menu">
             <div className="phone-menu-row">
-              <span>Sound and music</span>
+              <span>{t("sound.label")}</span>
               <span className="phone-menu-controls">
                 <SoundToggle />
               </span>
             </div>
             <div className="phone-menu-row">
-              <span>Light or dark</span>
-              <Toolbar label="Theme">
+              <span>{t("theme.label")}</span>
+              <Toolbar label={t("theme.label")}>
                 <ThemeToggle />
               </Toolbar>
             </div>
             <div className="phone-menu-row">
-              <span>Zen mode</span>
-              <Toolbar label="Zen">
+              <span>{t("zen.menu")}</span>
+              <Toolbar label={t("zen.menu")}>
                 <ZenToggle />
+              </Toolbar>
+            </div>
+            <div className="phone-menu-row">
+              <span>{t("language.label")}</span>
+              <Toolbar label={t("language.label")}>
+                <LanguageSegments />
               </Toolbar>
             </div>
             <button
@@ -218,7 +231,7 @@ export function PhoneGame(props: PhoneGameProps) {
               onClick={onShowRules}
             >
               <RulesIcon />
-              Rules
+              {t("app.rules")}
             </button>
             {onCancel && (
               <button

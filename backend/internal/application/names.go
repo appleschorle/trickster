@@ -3,7 +3,6 @@ package application
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"math/big"
 	"strings"
@@ -18,7 +17,7 @@ const (
 	tableCodeLength   = 8
 )
 
-var errBadTableCode = errors.New("that doesn't look like a table code")
+var errBadTableCode = newError("badTableCode", "that doesn't look like a table code")
 
 func NewTableCode() string {
 	max := big.NewInt(int64(len(tableCodeAlphabet)))
@@ -64,14 +63,14 @@ func formatTableCode(code string) string {
 
 func validatePlayerName(name string) error {
 	if name == "" {
-		return errors.New("player name is required")
+		return newError("nameRequired", "player name is required")
 	}
 	if utf8.RuneCountInString(name) > MaxPlayerNameLength {
-		return fmt.Errorf("player name must be at most %d characters", MaxPlayerNameLength)
+		return newError("nameTooLong", fmt.Sprintf("player name must be at most %d characters", MaxPlayerNameLength))
 	}
 	for _, r := range name {
 		if unicode.IsControl(r) {
-			return errors.New("player name contains invalid characters")
+			return newError("nameInvalid", "player name contains invalid characters")
 		}
 	}
 	return nil

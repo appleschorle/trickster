@@ -18,12 +18,14 @@ export function ToolbarButton({
   label,
   onClick,
   pressed,
+  popup,
   danger,
   children,
 }: {
   label: string;
   onClick: () => void;
   pressed?: boolean;
+  popup?: boolean;
   danger?: boolean;
   children: ReactNode;
 }) {
@@ -34,6 +36,8 @@ export function ToolbarButton({
       aria-label={label}
       title={label}
       aria-pressed={pressed}
+      aria-haspopup={popup === undefined ? undefined : "menu"}
+      aria-expanded={popup}
       onClick={onClick}
     >
       {children}

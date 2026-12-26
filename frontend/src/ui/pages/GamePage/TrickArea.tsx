@@ -6,39 +6,40 @@ import { AllSuitsIcon, CrownIcon, SuitIcon } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
 import { RoundSummary } from "./RoundSummary";
 import { useEnteringCards, useTrickCollection } from "./useTrickMotion";
+import { t } from "../../../i18n";
 
 function TrumpBadge({ state }: { state: GameState }) {
   const { trumpCard, trumpSuit } = state;
   const flippedSuit = trumpCard !== null && isSuit(trumpCard.kind);
   const description = trumpSuit
-    ? trumpSuit
+    ? t(`suit.${trumpSuit}`)
     : trumpCard?.kind === "Ace"
-      ? "Dealer's choice"
-      : "No trump";
+      ? t("trump.dealersChoice")
+      : t("trump.none");
   const detail =
     trumpCard?.kind === "Ace"
       ? trumpSuit
-        ? `Dealer chose ${trumpSuit}`
-        : "Ace flipped"
+        ? t("trump.dealerChose", { suit: t(`suit.${trumpSuit}`) })
+        : t("trump.aceFlipped")
       : trumpCard?.kind === "Joker"
-        ? "Joker flipped"
+        ? t("trump.jokerFlipped")
         : trumpCard
           ? cardLabel(trumpCard)
-          : "Last round";
+          : t("trump.lastRound");
 
   return (
-    <div className="trump-badge" aria-label={`Trump: ${description}`}>
+    <div className="trump-badge" aria-label={t("trump.aria", { description })}>
       {trumpCard ? (
         <CardFace
           card={trumpCard}
           size="sm"
-          label={`Trump card: ${cardLabel(trumpCard)}`}
+          label={t("trump.cardAria", { card: cardLabel(trumpCard) })}
         />
       ) : (
         <span className="card-slot size-sm" aria-hidden="true" />
       )}
       <span className="trump-text">
-        <span className="eyebrow">Trump</span>
+        <span className="eyebrow">{t("trump.label")}</span>
         <span className="trump-name">
           {trumpSuit && !flippedSuit && <SuitIcon suit={trumpSuit} size={14} />}
           {trumpCard && flippedSuit ? cardLabel(trumpCard) : description}
@@ -55,29 +56,44 @@ function Status({ state }: { state: GameState }) {
   const turn = state.turnPlayerId ? nameFor(state, state.turnPlayerId) : null;
 
   let text: React.ReactNode = null;
-  if (state.phase === "round-scored") text = "Round over — next round soon…";
+  if (state.phase === "round-scored") text = t("status.roundOver");
   else if (state.phase === "choosing-trump")
-    text = `${state.dealerPlayerId ? nameFor(state, state.dealerPlayerId) : "The dealer"} ${state.dealerPlayerId === state.selfPlayerId ? "choose" : "chooses"} trump`;
+    text = !state.dealerPlayerId
+      ? t("status.chooseTrumpDealer")
+      : state.dealerPlayerId === state.selfPlayerId
+        ? t("status.chooseTrumpYou")
+        : t("status.chooseTrump", {
+            name: nameFor(state, state.dealerPlayerId),
+          });
   else if (state.phase === "bidding")
     text =
-      turn === "You" ? "Your bid" : turn ? `${turn} is bidding` : "Bidding";
+      state.turnPlayerId === state.selfPlayerId
+        ? t("status.yourBid")
+        : turn
+          ? t("status.bidding", { name: turn })
+          : t("status.biddingShort");
   else if (winner) {
     const who = nameFor(state, winner.playerId);
-    const verb =
+    const you = winner.playerId === state.selfPlayerId;
+    const headline =
       state.phase === "trick-complete"
-        ? (who === "You" ? "win" : "wins") + " the trick"
-        : who === "You"
-          ? "are winning"
-          : "is winning";
+        ? you
+          ? t("status.youWinTrick")
+          : t("status.winsTrick", { name: who })
+        : you
+          ? t("status.youWinning")
+          : t("status.winning", { name: who });
     text = (
       <>
-        <b>
-          {who} {verb}
-        </b>{" "}
-        with {cardLabel(winner.card)}
+        <b>{headline}</b>{" "}
+        {t("status.withCard", { card: cardLabel(winner.card) })}
       </>
     );
-  } else if (turn) text = turn === "You" ? "Your lead" : `${turn} leads`;
+  } else if (turn)
+    text =
+      state.turnPlayerId === state.selfPlayerId
+        ? t("status.yourLead")
+        : t("status.leads", { name: turn });
 
   const highlight = !!winner && state.phase !== "round-scored";
   const yourTurn = !highlight && state.turnPlayerId === state.selfPlayerId;
@@ -115,20 +131,24 @@ function SeatTally({
         : "";
   const label =
     bid === null
-      ? "No bid yet"
+      ? t("tally.none")
       : playing
-        ? `Won ${won} of ${bid} bid`
-        : `Bid ${bid}`;
+        ? t("tally.wonOfBidAria", { won, bid })
+        : t("tally.bid", { bid });
   return (
     <span className={`seat-tally${tone}`} aria-label={label} title={label}>
-      {bid === null ? "–" : playing ? `Won ${won} of ${bid}` : `Bid ${bid}`}
+      {bid === null
+        ? "–"
+        : playing
+          ? t("tally.wonOf", { won, bid })
+          : t("tally.bid", { bid })}
     </span>
   );
 }
 
-function bidText(bid: number | null, isTurn: boolean): string {
-  if (bid !== null) return `bid ${bid}`;
-  return isTurn ? "bidding" : "yet to bid";
+function bidText(who: string, bid: number | null, isTurn: boolean): string {
+  if (bid !== null) return t("table.bidAria", { name: who, bid });
+  return t(isTurn ? "table.biddingAria" : "table.yetToBid", { name: who });
 }
 
 export function TrickArea({
@@ -148,7 +168,11 @@ export function TrickArea({
   const showBids = state.phase === "bidding" && !action;
   const rowVisible = trickInProgress || showBids;
   const led = trickInProgress && plays.length > 0;
-  const follow = !led ? "" : leadSuit ? `, follow ${leadSuit}` : ", any suit";
+  const follow = !led
+    ? ""
+    : leadSuit
+      ? t("table.followSuit", { suit: t(`suit.${leadSuit}`) })
+      : t("table.anySuit");
   const entering = useEnteringCards(
     trickInProgress ? plays.map((play) => play.card.id) : [],
   );
@@ -165,10 +189,13 @@ export function TrickArea({
       <div className="table-head">
         <span className="eyebrow">
           {state.phase === "choosing-trump"
-            ? "Choosing trump"
+            ? t("table.choosingTrump")
             : beforeFirstTrick
-              ? "Bidding"
-              : `Trick ${trickNumber} of ${state.roundNumber}`}
+              ? t("table.bidding")
+              : t("table.trick", {
+                  number: trickNumber,
+                  total: state.roundNumber,
+                })}
         </span>
         <TrumpBadge state={state} />
       </div>
@@ -220,15 +247,19 @@ export function TrickArea({
                       <span
                         className="win-marker"
                         role="img"
-                        aria-label="Winning this trick"
-                        title="Winning this trick"
+                        aria-label={t("table.winningTrick")}
+                        title={t("table.winningTrick")}
                       >
                         <CrownIcon size={17} filled />
                       </span>
                     )}
                     {isTurn && (
                       <span className={`turn-pill${isSelf ? "" : " is-other"}`}>
-                        {isSelf ? "Your turn" : showBids ? "Bidding" : "Turn"}
+                        {isSelf
+                          ? t("table.yourTurn")
+                          : showBids
+                            ? t("table.bidding")
+                            : t("table.turn")}
                       </span>
                     )}
                   </div>
@@ -245,27 +276,30 @@ export function TrickArea({
                         <CardFace
                           card={card}
                           size="lg"
-                          label={`${who}: ${cardLabel(card)}`}
+                          label={t("table.cardAria", {
+                            name: who,
+                            card: cardLabel(card),
+                          })}
                         />
                       </div>
                     ) : showBids ? (
                       <span
                         className="card-slot size-lg"
                         role="img"
-                        aria-label={`${who}: ${bidText(bid, isTurn)}`}
+                        aria-label={bidText(who, bid, isTurn)}
                       >
                         <span className="slot-bid">
                           <span className="slot-bid-value">
                             {bid ?? (isTurn ? "…" : "–")}
                           </span>
-                          <span className="eyebrow tiny">Bid</span>
+                          <span className="eyebrow tiny">{t("bid.label")}</span>
                         </span>
                       </span>
                     ) : (
                       <span
                         className="card-slot size-lg"
                         role="img"
-                        aria-label={`${who}: ${isTurn ? "to play" : "waiting"}${follow}`}
+                        aria-label={`${t(isTurn ? "table.toPlay" : "table.waiting", { name: who })}${follow}`}
                       >
                         {led && (
                           <span className="slot-lead" aria-hidden="true">
@@ -278,9 +312,9 @@ export function TrickArea({
                         )}
                         {isSelf && (
                           <span className="slot-text">
-                            Your
+                            {t("table.yourCard")}
                             <br />
-                            card
+                            {t("table.yourCard2")}
                           </span>
                         )}
                       </span>
