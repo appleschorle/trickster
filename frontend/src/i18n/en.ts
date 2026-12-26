@@ -251,7 +251,10 @@ export const en = {
   "race.led": "{names} led after {range}.",
   "race.soleLeader": "{name} led from start to finish",
   "race.changedOnce": "The lead changed once",
-  "race.changed": "The lead changed {count} times",
+  "race.changed": {
+    one: "The lead changed {count} time",
+    other: "The lead changed {count} times",
+  },
 
   "waiting.leave": "Leave",
   "waiting.lobby": "Lobby",

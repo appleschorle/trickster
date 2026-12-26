@@ -55,6 +55,24 @@ it("picks plural forms per locale", () => {
     "noch 1 Stich",
     "noch 2 Stiche",
   ]);
+  expect([1, 2, 9, 10, 11, 20, 21, 22, 100].map((n) => left("lt", n))).toEqual([
+    "liko 1 kirtis",
+    "liko 2 kirčiai",
+    "liko 9 kirčiai",
+    "liko 10 kirčių",
+    "liko 11 kirčių",
+    "liko 20 kirčių",
+    "liko 21 kirtis",
+    "liko 22 kirčiai",
+    "liko 100 kirčių",
+  ]);
+});
+
+it("uses the other form when a locale has no specific one", () => {
+  expect(translate("lt", "count.cards", { count: 1.5 })).toBe("1.5 kortų");
+  expect(translate("de", "race.changed", { count: 1 })).toBe(
+    "Die Führung wechselte 1 Mal",
+  );
 });
 
 it("detects the language from the browser preferences", () => {

@@ -251,7 +251,7 @@ export const de: Dictionary = {
   "race.led": "{names} führte nach {range}.",
   "race.soleLeader": "{name} führte von Anfang bis Ende",
   "race.changedOnce": "Die Führung wechselte einmal",
-  "race.changed": "Die Führung wechselte {count} Mal",
+  "race.changed": { other: "Die Führung wechselte {count} Mal" },
 
   "waiting.leave": "Verlassen",
   "waiting.lobby": "Lobby",
