@@ -444,6 +444,51 @@ html:has(.phone-game) .site-footer {
   }
 }
 
+@media (orientation: portrait) and (max-height: 600px) {
+  .phone-game .bid-stepper {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .phone-game .bid-stepper .primary-button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .phone-game .bid-input,
+  .phone-game .bid-stepper .step,
+  .phone-game .bid-stepper .primary-button {
+    height: 44px;
+    min-height: 0;
+  }
+
+  .phone-game .bid-input {
+    width: 52px;
+  }
+
+  .phone-game .table-action .card-title {
+    font-size: 17px;
+  }
+
+  .phone-game .table-action .action-panel {
+    gap: 6px;
+  }
+
+  .phone-game .hand {
+    gap: 2px;
+    padding: 6px 10px 8px;
+  }
+
+  .phone-game .hand-row {
+    padding-top: 4px;
+  }
+
+  .phone-game .hand .play-button {
+    height: 38px;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 500px) {
   .phone-game {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 44%);
