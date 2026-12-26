@@ -39,6 +39,10 @@ gofmt, go vet and the Go tests, then Prettier, oxlint, Vitest and the
 TypeScript build. CI additionally runs staticcheck, deadcode, knip and the
 race detector.
 
+Run `npm run e2e` in `frontend/` after UI changes: it builds the binary and
+plays a smoke game in Chromium, Firefox and WebKit (desktop and phone). Run
+`npx playwright install` once first.
+
 The backend simulation tests (`TestSimulation`) play whole games from fixed
 seeds as part of `./check.sh`. After changing game rules, game flow or the
 bots, also run the soak before calling the work done, and include its result
