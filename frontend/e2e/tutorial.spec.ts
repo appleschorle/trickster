@@ -11,23 +11,25 @@ test("tutorial plays through to the closing screen and returns to the lobby", as
   const done = dialog.getByRole("button", { name: "Start playing" });
   const next = dialog.getByRole("button", { name: "Next step" });
   const spades = dialog.getByRole("button", { name: "Spades", exact: true });
-  const bid = dialog.getByRole("spinbutton");
-  const card = dialog.locator(".hand-card:enabled").first();
+  const plays: Record<number, string> = {
+    11: "4 of Hearts",
+    13: "6 of Spades",
+    15: "Joker",
+  };
 
-  await expect(async () => {
-    if (await done.isVisible()) return;
-    const fast = { timeout: 500 };
-    if (await next.isVisible()) await next.click(fast);
-    else if (await spades.isVisible()) await spades.click(fast);
-    else if (await bid.isVisible()) {
-      await bid.fill("1", fast);
-      await dialog.getByRole("button", { name: "Bid 1" }).click(fast);
-    } else {
-      await card.click(fast);
-      await dialog.getByRole("button", { name: /^Play / }).click(fast);
-    }
-    await expect(done).toBeVisible({ timeout: 300 });
-  }).toPass({ timeout: 45_000 });
+  for (let step = 1; step <= 18; step++) {
+    await expect(dialog.getByText(`Step ${step} of 18`)).toBeVisible();
+    if (step === 7) await spades.click();
+    else if (step === 8) {
+      await dialog.getByRole("spinbutton").fill("1");
+      await dialog.getByRole("button", { name: "Bid 1" }).click();
+    } else if (plays[step]) {
+      await dialog
+        .getByRole("button", { name: plays[step], exact: true })
+        .click();
+      await dialog.getByRole("button", { name: /^Play / }).click();
+    } else await next.click();
+  }
 
   await expect(dialog.getByText("You're ready to play!")).toBeVisible();
   await expect(done).toBeFocused();
