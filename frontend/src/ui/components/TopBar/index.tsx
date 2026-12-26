@@ -3,7 +3,14 @@ import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
 import { StrokeIcon } from "../Icons";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
-import { t } from "../../../i18n";
+import {
+  LOCALES,
+  LOCALE_NAMES,
+  isLocale,
+  setLocale,
+  t,
+  useLocale,
+} from "../../../i18n";
 
 function StarIcon({ size = 24 }: { size?: number }) {
   return (
@@ -65,6 +72,27 @@ export function ZenToggle() {
   );
 }
 
+export function LanguagePicker() {
+  const locale = useLocale();
+  return (
+    <select
+      className="language-select"
+      value={locale}
+      aria-label={t("language.label")}
+      title={t("language.label")}
+      onChange={(event) => {
+        if (isLocale(event.target.value)) setLocale(event.target.value);
+      }}
+    >
+      {LOCALES.map((option) => (
+        <option key={option} value={option} lang={option}>
+          {LOCALE_NAMES[option]}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function Brand({ title = "TRICKSTER" }: { title?: string }) {
   return (
     <div className="brand">
@@ -88,6 +116,7 @@ export function TopBar({ start, center, end }: TopBarProps) {
       <div className="top-bar-side is-end">
         {end}
         <ZenToggle />
+        <LanguagePicker />
         <ThemeToggle />
       </div>
     </header>

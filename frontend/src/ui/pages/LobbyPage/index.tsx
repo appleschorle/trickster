@@ -6,7 +6,11 @@ import {
   type TableMode,
   type TableRequest,
 } from "../../../game/connection";
-import { ThemeToggle, ZenToggle } from "../../components/TopBar";
+import {
+  LanguagePicker,
+  ThemeToggle,
+  ZenToggle,
+} from "../../components/TopBar";
 import { MusicToggle } from "../GamePage/sound/SoundToggle";
 import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
@@ -129,6 +133,7 @@ export function LobbyView({
         </button>
         <MusicToggle />
         <ZenToggle />
+        <LanguagePicker />
         <ThemeToggle />
       </div>
       <div className="home-hero">

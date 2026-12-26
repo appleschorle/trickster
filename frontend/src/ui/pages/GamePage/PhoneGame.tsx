@@ -9,7 +9,13 @@ import {
 import { needsMyAction } from "../../../game/turn";
 import type { GameState } from "../../../game/types";
 import { playCard } from "../../../game/connection";
-import { Brand, ThemeToggle, TopBar, ZenToggle } from "../../components/TopBar";
+import {
+  Brand,
+  LanguagePicker,
+  ThemeToggle,
+  TopBar,
+  ZenToggle,
+} from "../../components/TopBar";
 import { DealAnimation } from "./DealAnimation";
 import { GameOver } from "./GameOver";
 import { Hand } from "./Hand";
@@ -206,6 +212,10 @@ export function PhoneGame(props: PhoneGameProps) {
             <div className="phone-menu-row">
               <span>Zen mode</span>
               <ZenToggle />
+            </div>
+            <div className="phone-menu-row">
+              <span>{t("language.label")}</span>
+              <LanguagePicker />
             </div>
             <button
               type="button"
