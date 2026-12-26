@@ -134,7 +134,7 @@ export function PhoneGame(props: PhoneGameProps) {
       <TopBar
         start={<Brand />}
         center={<RoundCounter state={state} />}
-        end={!finished && <ReactionTray inline />}
+        end={!finished && <ReactionTray />}
       />
 
       <div
