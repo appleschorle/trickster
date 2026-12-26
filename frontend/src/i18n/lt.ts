@@ -154,7 +154,7 @@ export const lt: Dictionary = {
   "table.cardAria": "{name}: {card}",
   "tally.none": "Dar neskelbta",
   "tally.wonOfBidAria": "Paimta {won} iš {bid} paskelbtų",
-  "tally.wonOf": "Paimta {won} iš {bid}",
+  "tally.wonOf": "{won} iš {bid}",
   "tally.bid": "Skelbimas {bid}",
 
   "hand.yourTurn": "Tavo eilė",
