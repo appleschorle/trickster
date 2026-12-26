@@ -31,8 +31,7 @@ export const de: Dictionary = {
   "theme.label": "Hell oder dunkel",
   "zen.label": "Zen-Modus: ruhigerer Tisch und schlichte Karten",
   "zen.menu": "Zen-Modus",
-  "skin.christmas":
-    "Weihnachts-Design: festlicher Tisch, Kartenrücken und Musik",
+  "skin.christmas": "Weihnachts-Design: festlicher Tisch, Karten und Musik",
   "skin.menu": "Weihnachts-Design",
   "music.off": "Musik ausschalten",
   "music.on": "Musik einschalten",
