@@ -1,7 +1,6 @@
 package application
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"sync"
@@ -77,7 +76,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 		newDeck:        func() []domain.Card { return domain.Shuffle(domain.CreateDeck()) },
-		strategy:       simStrategy(clock),
+		strategy:       simStrategy(clock.Now().UnixNano()),
 	}
 }
 
@@ -122,7 +121,7 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 		return err
 	}
 	if player, ok := g.playerLocked(botID); !ok || !player.Bot {
-		return errors.New("no such bot at this table")
+		return newError("noSuchBot", "no such bot at this table")
 	}
 	g.removeLocked(botID)
 	return nil
@@ -167,7 +166,7 @@ func (g *Game) SetReady(playerID string, ready bool) error {
 		return errGameStarted
 	}
 	if playerID == g.hostID {
-		return errors.New("the host is ready by starting the game")
+		return newError("hostAlwaysReady", "the host is ready by starting the game")
 	}
 	g.ready[playerID] = ready
 	g.emitAllLocked()
@@ -192,7 +191,7 @@ func (g *Game) checkHostInLobbyLocked(requesterID, action string) error {
 		return errNoSuchTable
 	}
 	if requesterID != g.hostID {
-		return errors.New("only the host can " + action)
+		return newError("hostOnly", "only the host can "+action)
 	}
 	if g.phase != PhaseLobby {
 		return errGameStarted
@@ -315,16 +314,16 @@ func (g *Game) Start(playerID string) error {
 		return errGameStarted
 	}
 	if playerID != g.hostID {
-		return errors.New("only the host can start the game")
+		return newError("hostOnly", "only the host can start the game")
 	}
 	if len(g.players) < domain.MinPlayers {
-		return fmt.Errorf("need at least %d players to start", domain.MinPlayers)
+		return newError("needPlayers", fmt.Sprintf("need at least %d players to start", domain.MinPlayers))
 	}
 	if !g.allConnectedLocked() {
-		return errors.New("waiting for everyone to reconnect")
+		return newError("waitReconnect", "waiting for everyone to reconnect")
 	}
 	if !g.allReadyLocked() {
-		return errors.New("waiting for everyone to get ready")
+		return newError("waitReady", "waiting for everyone to get ready")
 	}
 
 	g.dealerIndex = len(g.players) - 1
@@ -341,10 +340,10 @@ func (g *Game) Cancel(requesterID string) ([]string, error) {
 		return nil, errNoSuchTable
 	}
 	if g.phase == PhaseLobby {
-		return nil, errors.New("the game hasn't started - leave the table instead")
+		return nil, newError("notStarted", "the game hasn't started - leave the table instead")
 	}
 	if !g.canCancelLocked(requesterID) {
-		return nil, errors.New("only the host can cancel the game")
+		return nil, newError("hostOnly", "only the host can cancel the game")
 	}
 
 	g.closeLocked()
@@ -401,13 +400,13 @@ func (g *Game) ChooseTrump(playerID string, suit domain.Suit) error {
 
 func (g *Game) chooseTrumpLocked(playerID string, suit domain.Suit) error {
 	if g.phase != PhaseChoosingTrump {
-		return errors.New("trump is not being chosen right now")
+		return newError("trumpClosed", "trump is not being chosen right now")
 	}
 	if g.players[g.dealerIndex].ID != playerID {
-		return errors.New("only the dealer may choose trump")
+		return newError("dealerOnly", "only the dealer may choose trump")
 	}
 	if !suit.Valid() {
-		return errors.New("not a valid suit")
+		return newError("badSuit", "not a valid suit")
 	}
 
 	g.trumpSuit = &suit
@@ -423,16 +422,16 @@ func (g *Game) PlaceBid(playerID string, bid int) error {
 
 func (g *Game) placeBidLocked(playerID string, bid int) error {
 	if g.phase != PhaseBidding {
-		return errors.New("bidding is not open right now")
+		return newError("bidClosed", "bidding is not open right now")
 	}
 	if !g.isTurnLocked(playerID) {
-		return errors.New("it is not your turn to bid")
+		return newError("notYourTurn", "it is not your turn to bid")
 	}
 	if bid < 0 || bid > g.roundNumber {
-		return fmt.Errorf("bid must be between 0 and %d", g.roundNumber)
+		return newError("bidRange", fmt.Sprintf("bid must be between 0 and %d", g.roundNumber))
 	}
 	if forbidden, ok := g.forbiddenBidLocked(); ok && bid == forbidden {
-		return fmt.Errorf("the last bid cannot make the total %d - bid anything but %d", g.roundNumber, forbidden)
+		return newError("bidForbidden", fmt.Sprintf("the last bid cannot make the total %d - bid anything but %d", g.roundNumber, forbidden))
 	}
 
 	standing := g.standings[playerID]
@@ -469,21 +468,21 @@ func (g *Game) PlayCard(playerID string, cardID string) error {
 
 func (g *Game) playCardLocked(playerID string, cardID string) error {
 	if g.phase != PhasePlaying {
-		return errors.New("play is not open right now")
+		return newError("playClosed", "play is not open right now")
 	}
 	if !g.isTurnLocked(playerID) {
-		return errors.New("it is not your turn to play")
+		return newError("notYourTurn", "it is not your turn to play")
 	}
 
 	hand := g.hands[playerID]
 	index := slices.IndexFunc(hand, func(card domain.Card) bool { return card.ID == cardID })
 	if index == -1 {
-		return errors.New("that card is not in your hand")
+		return newError("cardNotInHand", "that card is not in your hand")
 	}
 
 	card := hand[index]
 	if !domain.IsCardLegalToPlay(hand, g.currentTrick.LeadSuit, card) {
-		return errors.New("that card is not legal to play right now")
+		return newError("cardIllegal", "that card is not legal to play right now")
 	}
 
 	g.applyCardPlayLocked(playerID, card)

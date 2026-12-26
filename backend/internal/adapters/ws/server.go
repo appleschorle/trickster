@@ -239,20 +239,20 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		return
 	}
 	if !conn.limit.take(messagesPerSecond, messagesBurst) {
-		conn.writeError("too many messages - slow down")
+		conn.writeError("rateLimited", "too many messages - slow down")
 		return
 	}
 
 	var envelope incomingEnvelope
 	if err := json.Unmarshal(raw, &envelope); err != nil {
-		conn.writeError("malformed message")
+		conn.writeError("malformed", "malformed message")
 		return
 	}
 
 	switch envelope.Type {
 	case "createTable":
 		if playerID == "" && !s.tableLimit.allow(conn.ip) {
-			conn.writeError("too many new tables - try again in a minute")
+			conn.writeError("tooManyTables", "too many new tables - try again in a minute")
 			return
 		}
 		s.handleTable(sess, conn, playerID, raw, true)
@@ -263,7 +263,7 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	}
 
 	if playerID == "" {
-		conn.writeError("join a table first")
+		conn.writeError("joinFirst", "join a table first")
 		return
 	}
 
@@ -304,21 +304,21 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 			err = nil
 		}
 	default:
-		conn.writeError("unknown message type: " + envelope.Type)
+		conn.writeError("unknownType", "unknown message type: "+envelope.Type)
 	}
 	if err != nil {
-		conn.writeError(err.Error())
+		conn.writeAppError(err)
 	}
 }
 
 func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID string, raw []byte, create bool) {
 	if currentPlayerID != "" {
-		conn.writeError("already seated at a table")
+		conn.writeError("alreadySeated", "already seated at a table")
 		return
 	}
 	var msg tableMessage
 	if err := json.Unmarshal(raw, &msg); err != nil {
-		conn.writeError("malformed table message")
+		conn.writeError("malformed", "malformed table message")
 		return
 	}
 	playerName := strings.TrimSpace(msg.PlayerName)
@@ -330,7 +330,7 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 	if !create {
 		code, err := application.NormalizeTableCode(msg.GameID)
 		if err != nil {
-			conn.writeError(err.Error())
+			conn.writeAppError(err)
 			return
 		}
 		gameID, enter = code, s.hub.Join
@@ -345,7 +345,7 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 
 	if err := enter(gameID, playerID, playerName); err != nil {
 		s.releaseSeat(sess, playerID)
-		conn.writeError(err.Error())
+		conn.writeAppError(err)
 	}
 }
 

@@ -1,18 +1,22 @@
-export type ReactionId = "clap" | "phew" | "cards" | "fire" | "wow" | "thumbs";
+import type { Key } from "../i18n/en";
+
+export type ReactionId =
+  "clap" | "phew" | "cards" | "fire" | "wow" | "hurry" | "yellow";
 
 interface ReactionDef {
   id: ReactionId;
   emoji: string;
-  label: string;
+  label: Key;
 }
 
 export const REACTIONS: readonly ReactionDef[] = [
-  { id: "clap", emoji: "👏", label: "Applause" },
-  { id: "phew", emoji: "😅", label: "Phew" },
-  { id: "cards", emoji: "🃏", label: "Nice card" },
-  { id: "fire", emoji: "🔥", label: "On fire" },
-  { id: "wow", emoji: "😮", label: "Wow" },
-  { id: "thumbs", emoji: "👍", label: "Thumbs up" },
+  { id: "clap", emoji: "👏", label: "reaction.clap" },
+  { id: "phew", emoji: "😅", label: "reaction.phew" },
+  { id: "cards", emoji: "🃏", label: "reaction.cards" },
+  { id: "fire", emoji: "🔥", label: "reaction.fire" },
+  { id: "wow", emoji: "😮", label: "reaction.wow" },
+  { id: "hurry", emoji: "⏳", label: "reaction.hurry" },
+  { id: "yellow", emoji: "🟨", label: "reaction.yellow" },
 ];
 
 export function reactionById(id: string): ReactionDef | undefined {

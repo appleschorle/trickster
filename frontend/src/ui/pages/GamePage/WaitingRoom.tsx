@@ -12,11 +12,18 @@ import {
 import type { GameState, Player } from "../../../game/types";
 import { listNames } from "../../../game/format";
 import { CopyButton } from "./CopyButton";
-import { ArmchairIcon, BackIcon, StrokeIcon } from "../../components/Icons";
+import {
+  ArmchairIcon,
+  BackIcon,
+  StrokeIcon,
+  TutorialIcon,
+} from "../../components/Icons";
+import { Toolbar, ToolbarButton } from "../../components/Toolbar";
 import { Brand, TopBar } from "../../components/TopBar";
 import { openTutorial } from "../../tutorial/openState";
 import { MusicToggle } from "./sound/SoundToggle";
 import "./waitingRoom.css";
+import { t } from "../../../i18n";
 
 function ClockIcon() {
   return (
@@ -55,7 +62,7 @@ function SeatMarker({
   return (
     <>
       <span className="seat-number">
-        <span className="visually-hidden">Seat </span>
+        <span className="visually-hidden">{t("waiting.seat")}</span>
         {number}
       </span>
       <span
@@ -104,10 +111,10 @@ const DECK_SIZE = 60;
 
 function status(player: Player): { label: string; tone: "ok" | "idle" } {
   if (!player.connected && !player.bot)
-    return { label: "Offline", tone: "idle" };
+    return { label: t("waiting.offline"), tone: "idle" };
   return player.ready
-    ? { label: "Ready", tone: "ok" }
-    : { label: "Not ready", tone: "idle" };
+    ? { label: t("waiting.ready"), tone: "ok" }
+    : { label: t("waiting.notReady"), tone: "idle" };
 }
 
 export function WaitingRoom({
@@ -120,7 +127,7 @@ export function WaitingRoom({
   const isHost = state.hostPlayerId === state.selfPlayerId;
   const hostName =
     state.players.find((player) => player.id === state.hostPlayerId)?.name ??
-    "the host";
+    t("waiting.theHost");
   const count = state.players.length;
   const full = count >= state.maxPlayers;
   const enough = count >= state.minPlayers;
@@ -137,24 +144,32 @@ export function WaitingRoom({
   const move = (player: Player, index: number, direction: Direction) => {
     const toIndex = direction === "up" ? index - 1 : index + 1;
     rememberFocus(player.id, direction);
-    setAnnouncement(`${player.name} moved to seat ${toIndex + 1} of ${count}`);
+    setAnnouncement(
+      t("waiting.moved", { name: player.name, seat: toIndex + 1, count }),
+    );
     moveSeat(player.id, toIndex);
   };
 
   const shuffle = () => {
-    setAnnouncement("Seats shuffled");
+    setAnnouncement(t("waiting.shuffled"));
     shuffleSeats();
   };
 
   const waitingText = !enough
-    ? `At least ${state.minPlayers} players are needed${isHost ? " — invite friends or add bots" : ""}.`
+    ? t(isHost ? "waiting.needPlayersHost" : "waiting.needPlayers", {
+        min: state.minPlayers,
+      })
     : offline.length > 0
-      ? `Waiting for ${listNames(offline.map((player) => player.name))} to reconnect…`
+      ? t("waiting.reconnect", {
+          names: listNames(offline.map((player) => player.name)),
+        })
       : notReady.length > 0
-        ? `Waiting for ${listNames(notReady.map((player) => player.name))} to get ready…`
+        ? t("waiting.getReady", {
+            names: listNames(notReady.map((player) => player.name)),
+          })
         : isHost
-          ? "Everyone is ready. Start when you like."
-          : `Everyone is ready. Waiting for ${hostName} to start the game…`;
+          ? t("waiting.allReadyHost")
+          : t("waiting.allReady", { host: hostName });
 
   return (
     <div className="screen lounge">
@@ -162,20 +177,18 @@ export function WaitingRoom({
         start={
           <button type="button" className="ghost-button" onClick={leaveTable}>
             <BackIcon />
-            Leave
+            {t("waiting.leave")}
           </button>
         }
         center={<Brand />}
         end={
           <>
-            <span className="muted">Lobby</span>
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={openTutorial}
-            >
-              Tutorial
-            </button>
+            <span className="muted">{t("waiting.lobby")}</span>
+            <Toolbar label={t("toolbar.game")}>
+              <ToolbarButton label={t("tutorial.open")} onClick={openTutorial}>
+                <TutorialIcon />
+              </ToolbarButton>
+            </Toolbar>
             <MusicToggle />
           </>
         }
@@ -184,17 +197,19 @@ export function WaitingRoom({
       <div className="lobby-body">
         <section className="surface lobby-players guest-list">
           <div className="section-head">
-            <h1 className="section-title">Players</h1>
+            <h1 className="section-title">{t("waiting.players")}</h1>
             <span className="muted">
-              {count} of {state.maxPlayers} joined · {readyCount} ready
-              {state.noMatchingBids && " · Bids can't match tricks"}
+              {t("waiting.joined", {
+                count,
+                max: state.maxPlayers,
+                ready: readyCount,
+              })}
+              {state.noMatchingBids && t("waiting.noMatching")}
             </span>
           </div>
           {isHost && (
             <div className="seat-toolbar">
-              <span className="muted small">
-                Seat 1 deals first; play passes down the list.
-              </span>
+              <span className="muted small">{t("waiting.seatOrder")}</span>
               <button
                 type="button"
                 className="ghost-button small"
@@ -202,7 +217,7 @@ export function WaitingRoom({
                 disabled={count < 2}
               >
                 <ShuffleIcon />
-                Shuffle seats
+                {t("waiting.shuffle")}
               </button>
             </div>
           )}
@@ -216,10 +231,10 @@ export function WaitingRoom({
               const isSelf = player.id === state.selfPlayerId;
               const role =
                 player.id === state.hostPlayerId
-                  ? "Host"
+                  ? t("waiting.host")
                   : player.bot
-                    ? "Bot"
-                    : "Player";
+                    ? t("waiting.bot")
+                    : t("waiting.player");
               return (
                 <li key={player.id} className="player-row">
                   {isHost && (
@@ -229,7 +244,12 @@ export function WaitingRoom({
                           key={direction}
                           type="button"
                           className="seat-move-button"
-                          aria-label={`Move ${player.name} ${direction}`}
+                          aria-label={t(
+                            direction === "up"
+                              ? "waiting.moveUp"
+                              : "waiting.moveDown",
+                            { name: player.name },
+                          )}
                           data-seat-player={player.id}
                           data-seat-direction={direction}
                           disabled={
@@ -251,7 +271,7 @@ export function WaitingRoom({
                   <span className="player-meta">
                     <span className="player-name">
                       {player.name}
-                      {isSelf && " (you)"}
+                      {isSelf && t("waiting.you")}
                     </span>
                     <span className="muted small">{role}</span>
                   </span>
@@ -261,7 +281,7 @@ export function WaitingRoom({
                       className="ghost-button small"
                       onClick={() => removeBot(player.id)}
                     >
-                      Remove
+                      {t("waiting.remove")}
                     </button>
                   )}
                   <span className={`status-chip is-${chip.tone}`}>
@@ -283,8 +303,8 @@ export function WaitingRoom({
                   )}
                   <SeatMarker number={count + i + 1} chair="is-empty" />
                   <span className="player-meta">
-                    <span className="player-name">Free seat</span>
-                    <span className="muted small">Waiting for a player</span>
+                    <span className="player-name">{t("waiting.free")}</span>
+                    <span className="muted small">{t("waiting.freeHint")}</span>
                   </span>
                 </li>
               ),
@@ -299,31 +319,33 @@ export function WaitingRoom({
         <aside className="lobby-aside">
           <div className="surface aside-card key-card">
             <div className="key-tag">
-              <span className="eyebrow">Game code</span>
+              <span className="eyebrow">{t("waiting.code")}</span>
               <span className="game-code">{state.gameId}</span>
             </div>
             <div className="button-pair">
-              <CopyButton text={state.gameId} label="Copy code" />
+              <CopyButton text={state.gameId} label={t("waiting.copyCode")} />
               <CopyButton
                 text={inviteLink(state.gameId)}
-                label="Copy invite link"
+                label={t("waiting.copyLink")}
               />
             </div>
           </div>
 
           <div className="surface aside-card table-card">
-            <h2 className="card-title">Game settings</h2>
+            <h2 className="card-title">{t("waiting.settings")}</h2>
             <div className="kv">
-              <span className="muted">Players</span>
+              <span className="muted">{t("waiting.players")}</span>
               <span className="strong">{count}</span>
             </div>
             <div className="kv">
-              <span className="muted">Rounds</span>
+              <span className="muted">{t("waiting.rounds")}</span>
               <span className="strong">{enough ? state.totalRounds : "—"}</span>
             </div>
             <div className="kv">
-              <span className="muted">Deck</span>
-              <span className="strong">{DECK_SIZE} cards</span>
+              <span className="muted">{t("waiting.deck")}</span>
+              <span className="strong">
+                {t("count.cards", { count: DECK_SIZE })}
+              </span>
             </div>
           </div>
 
@@ -335,7 +357,7 @@ export function WaitingRoom({
                 onClick={addBot}
                 disabled={full}
               >
-                {full ? "Table is full" : "Add bot"}
+                {full ? t("waiting.full") : t("waiting.addBot")}
               </button>
               <button
                 type="button"
@@ -343,7 +365,7 @@ export function WaitingRoom({
                 onClick={startGame}
                 disabled={!state.canStart}
               >
-                Start game
+                {t("waiting.start")}
               </button>
             </>
           ) : (
@@ -353,12 +375,10 @@ export function WaitingRoom({
               aria-pressed={selfReady}
               onClick={() => setReady(!selfReady)}
             >
-              {selfReady ? "Ready — tap to undo" : "I'm ready"}
+              {selfReady ? t("waiting.undo") : t("waiting.imReady")}
             </button>
           )}
-          <span className="muted small center">
-            Only the host can start once everyone is ready.
-          </span>
+          <span className="muted small center">{t("waiting.hostStarts")}</span>
         </aside>
       </div>
     </div>

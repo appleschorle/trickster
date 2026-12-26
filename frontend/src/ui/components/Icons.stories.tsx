@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LOCALES } from "../../i18n";
 import { SUITS } from "../../game/types";
 import { CopyButton } from "../pages/GamePage/CopyButton";
 import {
@@ -11,6 +12,10 @@ import {
   NextStepIcon,
   PrevStepIcon,
   RestartIcon,
+  ExitIcon,
+  Flag,
+  RulesIcon,
+  TutorialIcon,
   SuitIcon,
 } from "./Icons";
 import { ZenToggle } from "./TopBar";
@@ -66,6 +71,20 @@ export const Gallery = () => (
     <Tile label="Back">
       <BackIcon />
     </Tile>
+    <Tile label="Rules">
+      <RulesIcon />
+    </Tile>
+    <Tile label="Tutorial">
+      <TutorialIcon />
+    </Tile>
+    <Tile label="Exit">
+      <ExitIcon />
+    </Tile>
+    {LOCALES.map((locale) => (
+      <Tile key={locale} label={`Flag ${locale}`}>
+        <Flag locale={locale} size={36} />
+      </Tile>
+    ))}
     {CONTROLS.map(([label, Icon]) => (
       <Tile key={label} label={label}>
         <Icon />

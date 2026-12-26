@@ -2,6 +2,6 @@ package application
 
 import "trickster-backend/internal/bot"
 
-func simStrategy(clock Clock) func() bot.Strategy {
-	return func() bot.Strategy { return bot.NewSim(bot.DefaultSamples, clock.Now().UnixNano()) }
+func simStrategy(seed int64) func() bot.Strategy {
+	return func() bot.Strategy { return bot.NewBot(bot.DefaultSamples, seed) }
 }

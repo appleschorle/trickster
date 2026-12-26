@@ -1,7 +1,6 @@
 package application
 
 import (
-	"errors"
 	"time"
 
 	"trickster-backend/internal/domain"
@@ -13,9 +12,9 @@ const (
 )
 
 var (
-	ErrReactionTooSoon = errors.New("slow down with the reactions")
-	errUnknownReaction = errors.New("unknown reaction")
-	errReactionInLobby = errors.New("reactions are only available during a game")
+	ErrReactionTooSoon = newError("reactionTooSoon", "slow down with the reactions")
+	errUnknownReaction = newError("unknownReaction", "unknown reaction")
+	errReactionInLobby = newError("reactionInLobby", "reactions are only available during a game")
 )
 
 type ReactionEvent struct {

@@ -10,6 +10,8 @@ import { ReactionLayer, ReactionTray } from "./Reactions";
 import { RoundCounter } from "./RoundCounter";
 import { PhoneGame } from "./PhoneGame";
 import { usePhoneLayout } from "./usePhoneLayout";
+import { ExitIcon, RulesIcon } from "../../components/Icons";
+import { Toolbar, ToolbarButton } from "../../components/Toolbar";
 import { Brand, TopBar } from "../../components/TopBar";
 import {
   cancelGame,
@@ -22,6 +24,7 @@ import {
 import { SoundToggle } from "./sound/SoundToggle";
 import { useGameSounds } from "./sound/useGameSounds";
 import type { GameState } from "../../../game/types";
+import { t } from "../../../i18n";
 
 export function GamePage({
   state,
@@ -68,11 +71,14 @@ export function GameView({
     );
   }
 
-  const isHost = state.hostPlayerId === state.selfPlayerId;
+  const cancelLabel =
+    state.hostPlayerId === state.selfPlayerId
+      ? t("game.cancelFull")
+      : t("game.cancelFullOffline");
   const finished = state.phase === "finished";
   const action = finished ? null : tableAction(state, chooseTrump, placeBid);
   const confirmCancel = () => {
-    if (window.confirm("Cancel the game for everyone?")) cancelGame();
+    if (window.confirm(t("game.cancelConfirm"))) cancelGame();
   };
 
   if (phone) {
@@ -85,7 +91,7 @@ export function GameView({
           onPlayCard={playCard}
           onShowRules={onShowRules}
           onCancel={!finished && state.canCancel ? confirmCancel : null}
-          cancelLabel={isHost ? "Cancel game" : "Cancel game (host offline)"}
+          cancelLabel={cancelLabel}
           initialPanel={phonePanel}
         />
       </fieldset>
@@ -100,29 +106,22 @@ export function GameView({
           center={<RoundCounter state={state} />}
           end={
             <>
-              {!finished && state.canCancel && (
-                <button
-                  type="button"
-                  className="danger-button"
-                  onClick={confirmCancel}
-                >
-                  <span>
-                    Cancel
-                    <span className="wide-only">
-                      {isHost ? " game" : " (host offline)"}
-                    </span>
-                  </span>
-                </button>
-              )}
               {!finished && <ReactionTray />}
+              <Toolbar label={t("toolbar.game")}>
+                <ToolbarButton label={t("app.rules")} onClick={onShowRules}>
+                  <RulesIcon />
+                </ToolbarButton>
+                {!finished && state.canCancel && (
+                  <ToolbarButton
+                    label={cancelLabel}
+                    onClick={confirmCancel}
+                    danger
+                  >
+                    <ExitIcon />
+                  </ToolbarButton>
+                )}
+              </Toolbar>
               <SoundToggle />
-              <button
-                type="button"
-                className="ghost-button"
-                onClick={onShowRules}
-              >
-                Rules
-              </button>
             </>
           }
         />

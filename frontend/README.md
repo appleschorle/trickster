@@ -26,6 +26,12 @@ backoff (0.5s up to 10s) while the last state stays on screen with controls
 disabled. Opening the game in a second tab takes the session over; the first
 tab stops retrying and offers to take it back.
 
+## Translations
+
+UI text lives in `src/i18n/`: `en.ts` is the source of truth and `de.ts` / `lt.ts` are typed against it, so a missing key fails `tsc`. Use `t("key", { param })` in components; plural entries are `{ one, few, other }` objects chosen by `Intl.PluralRules` from the `count` param. Server errors arrive as `error.<code>` keys.
+
+To add a language: create `xx.ts` typed as `Dictionary`, register it in `LOCALE_NAMES` and `DICTIONARIES` in `src/i18n/index.ts`, and add its `latin-ext` fonts if it needs more than basic Latin. In Ladle, append `?lang=xx` to view stories in it.
+
 ## Layout
 
 ```

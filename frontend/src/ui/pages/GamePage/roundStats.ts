@@ -1,4 +1,5 @@
 import type { GameState } from "../../../game/types";
+import { t } from "../../../i18n";
 
 interface RoundStats {
   tricksPlayed: number;
@@ -28,8 +29,8 @@ export function roundStats(state: GameState): RoundStats {
 }
 
 export function nameFor(state: GameState, playerId: string): string {
-  if (playerId === state.selfPlayerId) return "You";
+  if (playerId === state.selfPlayerId) return t("you");
   return (
-    state.players.find((player) => player.id === playerId)?.name ?? "Someone"
+    state.players.find((player) => player.id === playerId)?.name ?? t("someone")
   );
 }

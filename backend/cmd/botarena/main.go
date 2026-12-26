@@ -39,7 +39,7 @@ func main() {
 
 	names := []string{*a, *b}
 	for _, name := range names {
-		if _, err := bot.ByName(name); err != nil {
+		if _, err := bot.ByName(name, 0); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(2)
 		}
@@ -106,10 +106,7 @@ func playOne(names []string, players int, noMatch bool, game int, seed int64) ma
 		if g == "B" {
 			name = names[1]
 		}
-		strategy, _ := bot.ByName(name)
-		if seeded, ok := strategy.(interface{ Seed(int64) }); ok {
-			seeded.Seed(gameSeed*31 + int64(i))
-		}
+		strategy, _ := bot.ByName(name, gameSeed)
 		id := fmt.Sprintf("p%d", i)
 		seats[i] = bot.Seat{ID: id, Strategy: strategy}
 		group[id] = g

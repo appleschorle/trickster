@@ -1,16 +1,16 @@
 import type { GameState } from "../../../game/types";
-import { plural } from "../../../game/format";
+import { t } from "../../../i18n";
 
 export function RoundCounter({ state }: { state: GameState }) {
   if (state.phase === "finished")
-    return <span className="round-label">Game over</span>;
+    return <span className="round-label">{t("game.over")}</span>;
   return (
     <div className="round-counter">
-      <span className="round-label">Round</span>
+      <span className="round-label">{t("round.label")}</span>
       <span className="round-number">{state.roundNumber}</span>
       <span className="round-total">/ {state.totalRounds}</span>
       <span className="muted small round-cards">
-        {plural(state.roundNumber, "card")} each this round
+        {t("round.cardsEachThisRound", { count: state.roundNumber })}
       </span>
     </div>
   );

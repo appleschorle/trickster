@@ -15,20 +15,23 @@ import type { GameState } from "../game/types";
 import "./wood.css";
 import "./lounge.css";
 import "./zen.css";
+import { t, useLocale } from "../i18n";
 
 const TITLE = "Trickster";
 
 function useTurnTitle(state: GameState | null) {
+  const language = useLocale();
   const myTurn = needsMyAction(state);
   useEffect(() => {
-    document.title = myTurn ? `● Your turn — ${TITLE}` : TITLE;
-  }, [myTurn]);
+    document.title = myTurn ? t("app.yourTurnTitle", { title: TITLE }) : TITLE;
+  }, [myTurn, language]);
 }
 
 export function App() {
   const { status, state } = useGame();
   const { overlay, open, close } = useOverlay();
   const tutorialOpen = useTutorialOpen();
+  useLocale();
   useTurnTitle(state);
   useBackgroundMusic(state);
 
@@ -39,28 +42,26 @@ export function App() {
   const openRules = () => open("rules");
   let page;
   if (status === "connecting" && !state)
-    page = (
-      <p className="muted center-screen">Connecting to the game server…</p>
-    );
+    page = <p className="muted center-screen">{t("app.connecting")}</p>;
   else if (state) page = <GamePage state={state} onShowRules={openRules} />;
   else page = <LobbyPage onShowRules={openRules} />;
 
-  const backLabel = state ? "Back to game" : "Back";
+  const backLabel = state ? t("app.backToGame") : t("app.back");
 
   return (
     <div className="app-shell">
       {status === "reconnecting" && (
-        <p className="connection-banner">Connection lost — reconnecting…</p>
+        <p className="connection-banner">{t("app.reconnecting")}</p>
       )}
       {status === "replaced" && (
         <p className="connection-banner">
-          This game is open in another tab.
+          {t("app.replaced")}
           <button
             type="button"
             className="ghost-button small"
             onClick={() => void connect()}
           >
-            Use it here
+            {t("app.useHere")}
           </button>
         </p>
       )}

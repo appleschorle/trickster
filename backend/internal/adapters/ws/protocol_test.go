@@ -97,7 +97,7 @@ func TestCreateJoinAndPlayOverTheProtocol(t *testing.T) {
 	host.expect("unseated")
 
 	host.send(map[string]any{"type": "startGame"})
-	if got := host.expect("error")["message"]; got != "join a table first" {
+	if got := host.expect("error"); got["code"] != "joinFirst" || got["message"] != "join a table first" {
 		t.Fatalf("unseated startGame: %v", got)
 	}
 
@@ -115,7 +115,7 @@ func TestCreateJoinAndPlayOverTheProtocol(t *testing.T) {
 
 	host.send(map[string]any{"type": "addBot"})
 	host.send(map[string]any{"type": "startGame"})
-	if got := host.expect("error")["message"]; got != "waiting for everyone to get ready" {
+	if got := host.expect("error"); got["code"] != "waitReady" || got["message"] != "waiting for everyone to get ready" {
 		t.Fatalf("start before ready: %v", got)
 	}
 	guest.send(map[string]any{"type": "setReady", "ready": true})
@@ -126,7 +126,7 @@ func TestCreateJoinAndPlayOverTheProtocol(t *testing.T) {
 	host.send(map[string]any{"type": "placeBid", "bid": "two"})
 	host.expect("error")
 	host.send(map[string]any{"type": "noSuchThing"})
-	if got := host.expect("error")["message"]; got != "unknown message type: noSuchThing" {
+	if got := host.expect("error"); got["code"] != "unknownType" || got["message"] != "unknown message type: noSuchThing" {
 		t.Fatalf("unknown type: %v", got)
 	}
 }

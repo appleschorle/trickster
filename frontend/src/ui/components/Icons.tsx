@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Suit } from "../../game/types";
 import { SUIT_PATHS } from "./PlayingCard/cardPaths";
+import type { Locale } from "../../i18n";
 
 const CROWN_PATH = "M3 18h18l-2-10-5 4-2-7-2 7-5-4z";
 
@@ -82,34 +83,26 @@ export function BackIcon() {
   );
 }
 
-export function PrevStepIcon() {
+export function RulesIcon() {
   return (
-    <StrokeIcon size={22}>
-      <path d="M18 5L8 12l10 7zM5 5v14" />
+    <StrokeIcon>
+      <path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5a2.5 2.5 0 0 0-2.5 2.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H19v-4M9 8h6" />
     </StrokeIcon>
   );
 }
 
-export function NextStepIcon() {
+export function TutorialIcon() {
   return (
-    <StrokeIcon size={22}>
-      <path d="M6 5l10 7-10 7zM19 5v14" />
+    <StrokeIcon>
+      <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01" />
     </StrokeIcon>
   );
 }
 
-export function RestartIcon() {
+export function ExitIcon() {
   return (
-    <StrokeIcon size={22}>
-      <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" />
-    </StrokeIcon>
-  );
-}
-
-export function CloseIcon() {
-  return (
-    <StrokeIcon size={22}>
-      <path d="M6 6l12 12M18 6L6 18" />
+    <StrokeIcon>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
     </StrokeIcon>
   );
 }
@@ -241,5 +234,77 @@ export function ArmchairIcon() {
         ))}
       </g>
     </svg>
+  );
+}
+
+const FLAGS: Record<Locale, ReactNode> = {
+  en: (
+    <>
+      <rect width="60" height="40" fill="#012169" />
+      <path d="M0 0l60 40M60 0L0 40" stroke="#fff" strokeWidth="8" />
+      <path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" strokeWidth="3" />
+      <path d="M30 0v40M0 20h60" stroke="#fff" strokeWidth="13" />
+      <path d="M30 0v40M0 20h60" stroke="#c8102e" strokeWidth="7" />
+    </>
+  ),
+  de: (
+    <>
+      <rect width="60" height="13.4" fill="#000" />
+      <rect y="13.3" width="60" height="13.4" fill="#d00" />
+      <rect y="26.6" width="60" height="13.4" fill="#ffce00" />
+    </>
+  ),
+  lt: (
+    <>
+      <rect width="60" height="13.4" fill="#fdb913" />
+      <rect y="13.3" width="60" height="13.4" fill="#006a44" />
+      <rect y="26.6" width="60" height="13.4" fill="#c1272d" />
+    </>
+  ),
+};
+
+export function Flag({ locale, size = 24 }: { locale: Locale; size?: number }) {
+  return (
+    <svg
+      className="flag"
+      width={size}
+      height={(size * 2) / 3}
+      viewBox="0 0 60 40"
+      aria-hidden="true"
+    >
+      {FLAGS[locale]}
+    </svg>
+  );
+}
+
+export function PrevStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M18 5L8 12l10 7zM5 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function NextStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 5l10 7-10 7zM19 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function RestartIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" />
+    </StrokeIcon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </StrokeIcon>
   );
 }

@@ -1,5 +1,6 @@
 import { SUITS, type Suit } from "../../../game/types";
 import { SuitIcon } from "../../components/Icons";
+import { t } from "../../../i18n";
 
 export function TrumpChooser({
   onChooseTrump,
@@ -9,8 +10,8 @@ export function TrumpChooser({
   return (
     <div className="action-panel">
       <div className="action-text">
-        <span className="card-title">An Ace was flipped</span>
-        <span className="muted small">You're the dealer — choose trump</span>
+        <span className="card-title">{t("trump.flipped")}</span>
+        <span className="muted small">{t("trump.dealerChoose")}</span>
       </div>
       <div className="suit-options">
         {SUITS.map((suit) => (
@@ -21,7 +22,7 @@ export function TrumpChooser({
             onClick={() => onChooseTrump(suit)}
           >
             <SuitIcon suit={suit} />
-            {suit}
+            {t(`suit.${suit}`)}
           </button>
         ))}
       </div>

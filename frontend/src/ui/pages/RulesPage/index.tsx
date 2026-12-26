@@ -8,41 +8,18 @@ import {
 } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
 import { Brand, TopBar } from "../../components/TopBar";
+import { t } from "../../../i18n";
+import type { Key } from "../../../i18n/en";
 
-const STEPS: [string, string][] = [
-  [
-    "Deal",
-    "In round 1 everyone gets one card, in round 2 two cards, and so on. The game ends with the round that uses up the deck, so the number of rounds is 60 divided by the number of players.",
-  ],
-  [
-    "Trump",
-    "The next card from the deck sets the trump suit. An Ace lets the dealer pick trump; a Joker means no trump. The last round has no trump.",
-  ],
-  [
-    "Bid",
-    "Look at your hand and say how many tricks you'll win this round — exactly. With the \"Bids can't match tricks\" table option, the last bidder may not make the total of all bids equal the number of tricks, so someone always misses.",
-  ],
-  [
-    "Play tricks",
-    "The first card played sets the suit. Everyone must follow that suit if they can. An Ace or Joker can always be played.",
-  ],
-  [
-    "Who takes the trick",
-    "The first Ace wins. Otherwise the highest trump wins, otherwise the highest card of the suit that was led. Jokers always lose, unless only Jokers were played.",
-  ],
-  [
-    "Scoring",
-    "Hit your bid exactly: 20 points plus 10 per trick. Miss it: lose 10 points for every trick you were off. Highest score after the last round wins.",
-  ],
-];
+const STEPS = ["deal", "trump", "bid", "play", "winner", "scoring"] as const;
 
-const SYMBOLS: { card: CardType; name: string }[] = [
-  { card: { kind: "Clubs", rank: 7 }, name: "Clover" },
-  { card: { kind: "Diamonds", rank: 7 }, name: "Diamond" },
-  { card: { kind: "Hearts", rank: 7 }, name: "Heart" },
-  { card: { kind: "Spades", rank: 7 }, name: "Spade" },
-  { card: { kind: "Ace", rank: ACE_RANK }, name: "Ace" },
-  { card: { kind: "Joker", rank: JOKER_RANK }, name: "Joker" },
+const SYMBOLS: { card: CardType; name: Key }[] = [
+  { card: { kind: "Clubs", rank: 7 }, name: "rules.clover" },
+  { card: { kind: "Diamonds", rank: 7 }, name: "rules.diamond" },
+  { card: { kind: "Hearts", rank: 7 }, name: "rules.heart" },
+  { card: { kind: "Spades", rank: 7 }, name: "rules.spade" },
+  { card: { kind: "Ace", rank: ACE_RANK }, name: "rules.ace" },
+  { card: { kind: "Joker", rank: JOKER_RANK }, name: "rules.joker" },
 ];
 
 export function RulesPage({
@@ -61,19 +38,19 @@ export function RulesPage({
             {backLabel}
           </button>
         }
-        center={<Brand title="RULES" />}
+        center={<Brand title={t("rules.title").toUpperCase()} />}
       />
 
       <div className="rules-body">
         <section className="surface rules-card">
-          <h1 className="section-title">How to play</h1>
+          <h1 className="section-title">{t("rules.howTo")}</h1>
           <ol className="steps">
-            {STEPS.map(([title, text], index) => (
-              <li key={title}>
+            {STEPS.map((step, index) => (
+              <li key={step}>
                 <span className="step-number">{index + 1}</span>
                 <span className="stack">
-                  <span className="strong">{title}</span>
-                  <span className="muted">{text}</span>
+                  <span className="strong">{t(`rules.${step}.title`)}</span>
+                  <span className="muted">{t(`rules.${step}.text`)}</span>
                 </span>
               </li>
             ))}
@@ -81,22 +58,19 @@ export function RulesPage({
         </section>
 
         <section className="surface rules-card rules-symbols">
-          <h2 className="section-title">Symbols</h2>
-          <span className="eyebrow">Cards</span>
+          <h2 className="section-title">{t("rules.symbols")}</h2>
+          <span className="eyebrow">{t("rules.cards")}</span>
           <div className="symbol-grid">
             {SYMBOLS.map(({ card, name }) => (
               <span key={card.kind} className="symbol-item">
                 <CardFace card={card} size="sm" corners={false} />
-                <span className="small">{name}</span>
+                <span className="small">{t(name)}</span>
               </span>
             ))}
           </div>
-          <span className="muted small">
-            Suits are numbered 1–13. The Ace always wins the trick; the Joker
-            always loses it.
-          </span>
+          <span className="muted small">{t("rules.suitsNote")}</span>
 
-          <span className="eyebrow">On the table</span>
+          <span className="eyebrow">{t("rules.onTable")}</span>
           <ul className="legend">
             <li>
               <span className="legend-icon">
@@ -105,9 +79,8 @@ export function RulesPage({
                 </span>
               </span>
               <span>
-                <b>Suit to follow</b> — once a trick has started, the empty card
-                spots show the suit that was led, which everyone must follow if
-                they can.
+                <b>{t("rules.followLabel")}</b>
+                {t("rules.followText")}
               </span>
             </li>
             <li>
@@ -117,8 +90,8 @@ export function RulesPage({
                 </span>
               </span>
               <span>
-                <b>Winning</b> — this card takes the trick so far. It also gets
-                a gold outline.
+                <b>{t("rules.winningLabel")}</b>
+                {t("rules.winningText")}
               </span>
             </li>
             <li>
@@ -128,8 +101,8 @@ export function RulesPage({
                 </span>
               </span>
               <span>
-                <b>Trump</b> — the trump card for the round, shown in full. Its
-                suit beats every other suit.
+                <b>{t("rules.trumpLabel")}</b>
+                {t("rules.trumpText")}
               </span>
             </li>
             <li>
@@ -140,8 +113,8 @@ export function RulesPage({
                 </span>
               </span>
               <span>
-                <b>Blocked card</b> — greyed out with a no-entry badge: you
-                can't play it right now.
+                <b>{t("rules.blockedLabel")}</b>
+                {t("rules.blockedText")}
               </span>
             </li>
           </ul>

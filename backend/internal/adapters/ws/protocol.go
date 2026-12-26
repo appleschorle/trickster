@@ -131,6 +131,7 @@ type outgoingUnseatedMessage struct {
 
 type outgoingErrorMessage struct {
 	Type    string `json:"type"`
+	Code    string `json:"code,omitempty"`
 	Message string `json:"message"`
 }
 
