@@ -1,21 +1,16 @@
 :root .whiteboard {
-  --board: #fbfcfd;
-  --marker-black: #1f2329;
-  --marker-blue: #1f4fb5;
-  --marker-red: #c22a2a;
-  --marker-green: #1d7a3e;
-  --frame: #c5cad1;
-  --frame-light: #eef0f3;
-  --frame-dark: #8f969f;
+  --frame: var(--board-frame);
+  --frame-light: var(--board-frame-light);
+  --frame-dark: var(--board-frame-dark);
   --text: var(--marker-black);
-  --muted: #4c5563;
-  --divider: rgba(30, 40, 60, 0.16);
-  --border: rgba(30, 40, 60, 0.16);
-  --subtle: rgba(30, 40, 60, 0.04);
+  --muted: var(--board-muted);
+  --divider: var(--board-line);
+  --border: var(--board-line);
+  --subtle: var(--board-wash);
   --ok-ink: var(--marker-green);
   --danger-ink: var(--marker-red);
-  --win-bg: rgba(31, 79, 181, 0.08);
-  --win-border: rgba(31, 79, 181, 0.45);
+  --win-bg: var(--board-win-bg);
+  --win-border: var(--board-win-border);
   --win-ink: var(--marker-blue);
   position: relative;
   margin-bottom: 30px;
@@ -23,75 +18,8 @@
   border: 0;
   border-radius: 4px;
   background-color: var(--board);
-  background-image:
-    linear-gradient(
-      118deg,
-      transparent 32%,
-      rgba(255, 255, 255, 0.9) 42%,
-      transparent 54%
-    ),
-    radial-gradient(
-      ellipse 22% 9% at 24% 18%,
-      rgba(110, 125, 150, 0.06),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 18% 7% at 72% 62%,
-      rgba(110, 125, 150, 0.05),
-      transparent 70%
-    ),
-    linear-gradient(180deg, #ffffff, #f1f4f7);
-  box-shadow:
-    inset 0 0 0 1px rgba(30, 40, 60, 0.12),
-    inset 0 2px 6px rgba(30, 40, 60, 0.06),
-    0 0 0 6px var(--frame),
-    0 -1px 0 6px var(--frame-light),
-    0 1px 0 6px var(--frame-dark),
-    0 0 0 7px rgba(30, 40, 60, 0.25),
-    0 22px 34px -16px rgba(20, 30, 45, 0.45);
-}
-
-:root[data-theme="dark"] .whiteboard {
-  --board: #26332d;
-  --marker-black: #f1efe8;
-  --marker-blue: #a9c8f5;
-  --marker-red: #f4a3a3;
-  --marker-green: #a8deb2;
-  --frame: #7a5638;
-  --frame-light: #a37a54;
-  --frame-dark: #4a321f;
-  --muted: #c3c9c4;
-  --divider: rgba(240, 238, 230, 0.2);
-  --border: rgba(240, 238, 230, 0.2);
-  --subtle: rgba(240, 238, 230, 0.05);
-  --win-bg: rgba(169, 200, 245, 0.1);
-  --win-border: rgba(169, 200, 245, 0.55);
-  background-image:
-    radial-gradient(
-      ellipse 30% 12% at 22% 20%,
-      rgba(235, 240, 235, 0.07),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 26% 10% at 70% 58%,
-      rgba(235, 240, 235, 0.06),
-      transparent 70%
-    ),
-    radial-gradient(
-      ellipse 34% 9% at 40% 86%,
-      rgba(235, 240, 235, 0.05),
-      transparent 70%
-    ),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.5 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    linear-gradient(180deg, #2a3832, #212c27);
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
-    inset 0 2px 10px rgba(0, 0, 0, 0.45),
-    0 0 0 8px var(--frame),
-    0 -1px 0 8px var(--frame-light),
-    0 1px 0 8px var(--frame-dark),
-    0 0 0 9px rgba(0, 0, 0, 0.55),
-    0 22px 34px -16px rgba(0, 0, 0, 0.8);
+  background-image: var(--board-image);
+  box-shadow: var(--board-shadow);
 }
 
 :root[data-theme="dark"] .whiteboard .card-title,
@@ -106,21 +34,8 @@
     0 0 5px color-mix(in srgb, currentColor 14%, transparent);
 }
 
-:root[data-theme="dark"] .whiteboard .card-title {
-  color: #f3e08a;
-}
-
 :root[data-theme="dark"] .whiteboard .final-row.is-winner {
   border-style: dashed;
-}
-
-:root[data-theme="dark"] .whiteboard .marker-tray {
-  background: linear-gradient(
-    180deg,
-    var(--frame-light),
-    var(--frame) 50%,
-    var(--frame-dark)
-  );
 }
 
 :root[data-theme="dark"] .whiteboard .marker {
@@ -130,18 +45,18 @@
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.35) 0 20%,
-      rgba(255, 255, 255, 0) 50%,
-      rgba(0, 0, 0, 0.18) 100%
+      color-mix(in srgb, white 35%, transparent) 0 20%,
+      color-mix(in srgb, white 0%, transparent) 50%,
+      color-mix(in srgb, black 18%, transparent) 100%
     ),
     linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.1) 0 8%,
+      color-mix(in srgb, black 10%, transparent) 0 8%,
       transparent 8% 92%,
-      rgba(255, 255, 255, 0.25) 92%
+      color-mix(in srgb, white 25%, transparent) 92%
     ),
     var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 2px color-mix(in srgb, black 50%, transparent);
 }
 
 :root[data-theme="dark"] .whiteboard .marker::before,
@@ -150,14 +65,14 @@
 }
 
 :root[data-theme="dark"] .whiteboard .marker.is-blue {
-  --ink: #f3e08a;
+  --ink: var(--board-title);
   width: 32px;
 }
 
 :root[data-theme="dark"] .whiteboard .marker-eraser {
   background:
-    linear-gradient(180deg, transparent 58%, #6e6a63 58%),
-    linear-gradient(180deg, #b08a62, #7d5c3c);
+    linear-gradient(180deg, transparent 58%, var(--eraser-felt) 58%),
+    linear-gradient(180deg, var(--eraser-wood-light), var(--eraser-wood-dark));
 }
 
 :root .whiteboard .card-title,
@@ -170,7 +85,7 @@
 
 :root .whiteboard .card-title {
   font-size: 30px;
-  color: var(--marker-blue);
+  color: var(--board-title);
 }
 
 :root .whiteboard .game-over-title {
@@ -212,11 +127,7 @@
 
 @media (max-width: 760px) {
   :root .whiteboard {
-    box-shadow:
-      inset 0 0 0 1px rgba(30, 40, 60, 0.12),
-      0 0 0 4px var(--frame),
-      0 1px 0 4px var(--frame-dark),
-      0 16px 26px -14px rgba(20, 30, 45, 0.45);
+    box-shadow: var(--board-shadow-narrow);
   }
 }
 
@@ -239,31 +150,31 @@
   background:
     radial-gradient(
       circle at 34% 30%,
-      rgba(255, 255, 255, 0.85) 0 10%,
-      rgba(255, 255, 255, 0) 34%
+      color-mix(in srgb, white 85%, transparent) 0 10%,
+      color-mix(in srgb, white 0%, transparent) 34%
     ),
     radial-gradient(
       circle at 50% 60%,
-      rgba(0, 0, 0, 0) 55%,
-      rgba(0, 0, 0, 0.28) 100%
+      color-mix(in srgb, black 0%, transparent) 55%,
+      color-mix(in srgb, black 28%, transparent) 100%
     ),
     var(--magnet);
   box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.25),
-    0 4px 5px -1px rgba(20, 30, 45, 0.45);
+    0 1px 0 color-mix(in srgb, black 25%, transparent),
+    0 4px 5px -1px color-mix(in srgb, var(--board-ink) 45%, transparent);
   pointer-events: none;
 }
 
 :root .magnet.is-red {
-  --magnet: #d33a2c;
+  --magnet: var(--magnet-red);
 }
 
 :root .magnet.is-blue {
-  --magnet: #2f63c9;
+  --magnet: var(--magnet-blue);
 }
 
 :root .magnet.is-yellow {
-  --magnet: #f0b52a;
+  --magnet: var(--magnet-yellow);
 }
 
 :root .board-magnet-left {
@@ -286,15 +197,15 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  color: #3a2f12;
+  color: var(--sticky-ink);
   font-family: var(--hand);
   font-weight: 700;
   line-height: 1.05;
   text-align: center;
-  background: linear-gradient(170deg, #fff2a0 0%, #fde67a 55%, #f6d75c 100%);
+  background: var(--sticky-bg);
   box-shadow:
-    0 1px 1px rgba(80, 60, 10, 0.2),
-    0 10px 14px -8px rgba(60, 45, 10, 0.45);
+    0 1px 1px color-mix(in srgb, var(--shadow-ink) 20%, transparent),
+    0 10px 14px -8px color-mix(in srgb, var(--shadow-ink) 45%, transparent);
   transform: rotate(3.5deg);
 }
 
@@ -306,7 +217,7 @@
 
 :root .sticky-note-title {
   font-size: 17px;
-  color: #6b5a22;
+  color: var(--sticky-muted);
 }
 
 :root .sticky-note-body {
@@ -316,7 +227,7 @@
 
 :root .sticky-note-detail {
   font-size: 17px;
-  color: #6b5a22;
+  color: var(--sticky-muted);
 }
 
 :root .marker-tray {
@@ -339,8 +250,8 @@
     var(--frame-dark)
   );
   box-shadow:
-    inset 0 2px 2px rgba(20, 30, 45, 0.25),
-    0 5px 9px -4px rgba(20, 30, 45, 0.45);
+    inset 0 2px 2px color-mix(in srgb, var(--board-ink) 25%, transparent),
+    0 5px 9px -4px color-mix(in srgb, var(--board-ink) 45%, transparent);
   pointer-events: none;
 }
 
@@ -352,19 +263,24 @@
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.55) 0 14%,
-      rgba(255, 255, 255, 0) 42%,
-      rgba(0, 0, 0, 0.28) 100%
+      color-mix(in srgb, white 55%, transparent) 0 14%,
+      color-mix(in srgb, white 0%, transparent) 42%,
+      color-mix(in srgb, black 28%, transparent) 100%
     ),
     linear-gradient(
       90deg,
       transparent 33%,
-      rgba(0, 0, 0, 0.35) 33% 34.5%,
+      color-mix(in srgb, black 35%, transparent) 33% 34.5%,
       transparent 34.5%
     ),
-    linear-gradient(90deg, transparent 44%, #f3f3f0 44% 80%, transparent 80%),
-    linear-gradient(90deg, var(--ink) 0 33%, #e9eaec 33% 100%);
-  box-shadow: 0 2px 2px rgba(20, 30, 45, 0.35);
+    linear-gradient(
+      90deg,
+      transparent 44%,
+      var(--marker-cap) 44% 80%,
+      transparent 80%
+    ),
+    linear-gradient(90deg, var(--ink) 0 33%, var(--marker-grip) 33% 100%);
+  box-shadow: 0 2px 2px color-mix(in srgb, var(--board-ink) 35%, transparent);
 }
 
 :root .marker::before {
@@ -388,7 +304,11 @@
   height: 9px;
   border-radius: 0 3px 3px 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(0, 0, 0, 0.3)),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 40%, transparent),
+      color-mix(in srgb, black 30%, transparent)
+    ),
     var(--ink);
 }
 
@@ -411,10 +331,14 @@
   height: 17px;
   border-radius: 4px;
   background:
-    linear-gradient(180deg, transparent 62%, #3d4046 62%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.2)),
-    #22252a;
-  box-shadow: 0 2px 2px rgba(20, 30, 45, 0.35);
+    linear-gradient(180deg, transparent 62%, var(--eraser-felt) 62%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, white 35%, transparent),
+      color-mix(in srgb, black 20%, transparent)
+    ),
+    var(--eraser-body);
+  box-shadow: 0 2px 2px color-mix(in srgb, var(--board-ink) 35%, transparent);
 }
 
 @media (max-width: 760px) {

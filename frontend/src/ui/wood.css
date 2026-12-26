@@ -7,15 +7,7 @@ body {
 
 :root .surface {
   border-radius: 14px;
-  box-shadow:
-    0 1px 2px rgba(60, 40, 15, 0.08),
-    0 6px 16px -10px rgba(60, 40, 15, 0.3);
-}
-
-:root[data-theme="dark"] .surface {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 8px 20px -10px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--surface-shadow);
 }
 
 :root .brand,
@@ -42,18 +34,15 @@ body {
   --muted: var(--wood-muted);
   --ok-ink: var(--wood-ok);
   --danger: var(--wood-danger);
+  --danger-ink: var(--table-danger-ink);
   --win-ink: var(--wood-win);
   color: var(--text);
-  border: 0;
+  border: var(--table-border);
   border-radius: 18px;
   background-color: var(--wood);
-  background-image: url("./assets/wood044.webp");
+  background-image: var(--table-texture);
   background-size: 820px;
   box-shadow: var(--table-edge);
-}
-
-:root[data-theme="dark"] .surface.table-area {
-  background-image: url("./assets/woodfloor011.webp");
 }
 
 :root .table-area .table-head > .eyebrow,
@@ -72,42 +61,25 @@ body {
 
 :root .table-area .trick-status {
   background: color-mix(in srgb, var(--surface) 88%, transparent);
-  border-color: rgba(80, 45, 15, 0.25);
-  color: #2a221a;
-  box-shadow: 0 1px 3px rgba(40, 18, 4, 0.3);
-}
-
-:root[data-theme="dark"] .table-area .trick-status {
-  color: #efe6d8;
-  border-color: rgba(0, 0, 0, 0.5);
+  border-color: var(--status-border);
+  color: var(--panel-text);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--shadow-ink) 30%, transparent);
 }
 
 :root .table-area .trick-status.is-winning {
   background: var(--win-bg);
   border-color: var(--win-border);
-  color: #5a3d05;
-}
-
-:root[data-theme="dark"] .table-area .trick-status.is-winning {
-  color: #f3d27c;
+  color: var(--wood-win);
 }
 
 :root .table-area .card-slot {
   border: 2px dashed var(--chalk);
-  background: rgba(255, 246, 228, 0.07);
+  background: color-mix(in srgb, var(--sheen) 7%, transparent);
   color: var(--wood-text);
 }
 
 :root .trump-badge {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    0 2px 6px rgba(40, 18, 4, 0.35);
-}
-
-:root[data-theme="dark"] .trump-badge {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 230, 170, 0.15),
-    0 2px 8px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--badge-shadow);
 }
 
 :root .trick-play.is-turn.is-self,
@@ -123,8 +95,8 @@ body {
   background: var(--turn-pill);
   color: var(--brass-ink);
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 225, 0.6),
-    0 1px 2px rgba(40, 18, 4, 0.3);
+    inset 0 1px 0 color-mix(in srgb, var(--sheen) 60%, transparent),
+    0 1px 2px color-mix(in srgb, var(--shadow-ink) 30%, transparent);
 }
 
 :root .trick-play.is-turn.is-self .card-slot {
@@ -136,16 +108,22 @@ body {
 }
 
 :root .table-area .trick-status.is-your-turn {
-  background: linear-gradient(170deg, #f6e2a8, #e6c46e);
+  background: var(--turn-banner);
   border-color: var(--turn-ring);
   color: var(--brass-ink);
 }
 
 :root .hand.is-turn {
-  background: color-mix(in srgb, var(--brass) 9%, transparent);
-  box-shadow:
-    inset 0 0 0 2px var(--turn-ring),
-    0 0 22px var(--turn-glow);
+  background: var(--hand-turn-bg);
+  box-shadow: var(--hand-turn-shadow);
+  outline-color: var(--hand-turn-outline);
+}
+
+:root .hand {
+  background: var(--hand-bg);
+  box-shadow: var(--hand-shadow);
+  outline: var(--hand-outline);
+  outline-offset: -7px;
 }
 
 :root .playing-card:not(.is-ace):not(.is-joker):not(.has-tint) {
@@ -176,17 +154,17 @@ body {
     linear-gradient(
       115deg,
       transparent 30%,
-      rgba(255, 255, 255, 0.4) 42%,
+      color-mix(in srgb, white 40%, transparent) 42%,
       transparent 54%
     ),
     var(--ace-face);
   box-shadow:
     var(--card-shadow),
-    inset 0 0 0 1px rgba(255, 245, 210, 0.6);
+    inset 0 0 0 1px color-mix(in srgb, var(--sheen) 60%, transparent);
 }
 
 :root .playing-card.is-joker {
-  --frame: rgba(244, 212, 120, 0.75);
+  --frame: color-mix(in srgb, var(--ace-tint-frame) 75%, transparent);
 }
 
 :root .hand-card.is-blocked .playing-card {
@@ -198,13 +176,13 @@ body {
   --text: var(--paper-ink);
   --muted: var(--paper-muted);
   --divider: var(--paper-rule);
-  --border: rgba(90, 70, 40, 0.18);
-  --subtle: rgba(90, 70, 40, 0.06);
-  --ok-ink: #1d5a2c;
-  --danger-ink: #9b1c1c;
-  --win-bg: rgba(255, 214, 40, 0.28);
-  --win-border: rgba(170, 120, 20, 0.45);
-  --win-ink: #4a3204;
+  --border: color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+  --subtle: color-mix(in srgb, var(--shadow-ink) 6%, transparent);
+  --ok-ink: var(--paper-ok);
+  --danger-ink: var(--paper-danger);
+  --win-bg: color-mix(in srgb, var(--highlighter) 56%, transparent);
+  --win-border: color-mix(in srgb, var(--turn-ring) 45%, transparent);
+  --win-ink: var(--paper-win);
   position: relative;
   color: var(--text);
   border: 0;
@@ -230,7 +208,7 @@ body {
   height: 6px;
   background: radial-gradient(
       circle,
-      rgba(60, 40, 20, 0.28) 1.5px,
+      color-mix(in srgb, var(--shadow-ink) 28%, transparent) 1.5px,
       transparent 2px
     )
     0 0 / 10px 6px repeat-x;
@@ -246,7 +224,7 @@ body {
   height: 20px;
   margin-left: -36px;
   background: var(--tape);
-  box-shadow: 0 1px 2px rgba(60, 40, 15, 0.15);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 15%, transparent);
   transform: rotate(-3deg);
   pointer-events: none;
 }
@@ -337,7 +315,8 @@ body {
 }
 
 :root .score-sheet tr.is-other-turn > th {
-  text-decoration: underline wavy rgba(60, 40, 20, 0.35);
+  text-decoration: underline wavy
+    color-mix(in srgb, var(--shadow-ink) 35%, transparent);
   text-underline-offset: 4px;
 }
 
@@ -354,7 +333,7 @@ body {
 }
 
 :root .note .diff-chip.is-under {
-  color: #1d3f8f;
+  color: var(--diamonds);
 }
 
 :root .note .final-standings > li {
@@ -383,7 +362,7 @@ body {
   border-color: var(--slot-edge-strong);
   box-shadow:
     var(--slot-inset),
-    0 0 0 3px rgba(255, 244, 222, 0.28);
+    0 0 0 3px color-mix(in srgb, var(--sheen) 28%, transparent);
 }
 
 :root .table-area .trick-play.is-turn.is-self .trick-seat > .card-slot {
@@ -425,7 +404,7 @@ body {
   border-radius: 50%;
   background: var(--card-face);
   box-shadow:
-    0 1px 3px rgba(40, 18, 4, 0.45),
+    0 1px 3px color-mix(in srgb, var(--shadow-ink) 45%, transparent),
     inset 0 0 0 1px var(--card-frame);
 }
 
@@ -479,58 +458,27 @@ body {
   }
 }
 
-:root:not([data-theme="dark"]) .top-bar {
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.8),
-    0 4px 14px -10px rgba(40, 30, 15, 0.35);
-}
-
-:root:not([data-theme="dark"]) .surface.table-area {
-  --danger-ink: var(--wood-danger);
-}
-
 :root:not([data-theme="dark"]) .table-area .action-panel,
 :root:not([data-theme="dark"]) .table-area .turn-pill.is-other,
 :root:not([data-theme="dark"]) .table-area .recap-tile {
-  --text: #23201b;
-  --muted: #5d5850;
-  --ok-ink: #14532d;
-  --danger: #b42318;
-  --danger-ink: #991b1b;
-  --win-ink: #5a3d05;
+  --text: var(--panel-text);
+  --muted: var(--panel-muted);
+  --ok-ink: var(--panel-ok);
+  --danger: var(--panel-danger);
+  --danger-ink: var(--panel-danger-ink);
+  --win-ink: var(--panel-win);
   color: var(--text);
   text-shadow: none;
 }
 
 :root:not([data-theme="dark"]) .table-area .action-panel {
   background: var(--surface);
-  border: 1px solid rgba(60, 35, 15, 0.25);
+  border: 1px solid color-mix(in srgb, var(--shadow-ink) 25%, transparent);
   box-shadow:
-    0 2px 4px rgba(25, 12, 4, 0.25),
-    0 14px 30px -12px rgba(25, 12, 4, 0.6);
+    0 2px 4px color-mix(in srgb, var(--shadow-ink) 25%, transparent),
+    0 14px 30px -12px color-mix(in srgb, var(--shadow-ink) 60%, transparent);
 }
 
 :root:not([data-theme="dark"]) .table-area .recap-tile {
   background: var(--surface);
-}
-
-:root:not([data-theme="dark"]) .hand {
-  background: linear-gradient(180deg, #f7f1e6, #efe6d6);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    inset 0 0 0 1px rgba(120, 85, 45, 0.22),
-    0 1px 2px rgba(40, 25, 10, 0.12),
-    0 10px 22px -14px rgba(40, 25, 10, 0.45);
-  outline: 1px dashed rgba(120, 85, 45, 0.32);
-  outline-offset: -7px;
-}
-
-:root:not([data-theme="dark"]) .hand.is-turn {
-  background: linear-gradient(180deg, #faf1dc, #f1e2c2);
-  box-shadow:
-    inset 0 0 0 2px var(--turn-ring),
-    0 0 0 4px rgba(214, 170, 70, 0.22),
-    0 10px 24px -12px rgba(120, 80, 20, 0.55);
-  outline-color: rgba(168, 122, 30, 0.45);
 }
