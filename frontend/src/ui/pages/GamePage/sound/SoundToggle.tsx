@@ -1,5 +1,5 @@
 import { StrokeIcon } from "../../../components/Icons";
-import "./soundToggle.css";
+import { Toolbar, ToolbarButton } from "../../../components/Toolbar";
 import { skipTrack, sounds } from "./engine";
 import { updateSoundSettings, useSoundSettings } from "./settings";
 
@@ -36,59 +36,50 @@ function SkipIcon() {
   );
 }
 
-export function MusicToggle() {
+function MusicButtons() {
   const { music } = useSoundSettings();
-  const label = music ? "Turn music off" : "Turn music on";
   return (
     <>
       {/* Before the toggle, so the toggle stays put in right-aligned rows. */}
       {music && (
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="Next track"
-          title="Next track"
-          onClick={skipTrack}
-        >
+        <ToolbarButton label="Next track" onClick={skipTrack}>
           <SkipIcon />
-        </button>
+        </ToolbarButton>
       )}
-      <button
-        type="button"
-        className={`icon-button sound-toggle${music ? "" : " is-off"}`}
-        aria-pressed={music}
-        aria-label={label}
-        title={label}
+      <ToolbarButton
+        label={music ? "Turn music off" : "Turn music on"}
+        pressed={music}
         onClick={() => updateSoundSettings({ music: !music })}
       >
         <MusicIcon on={music} />
-      </button>
+      </ToolbarButton>
     </>
+  );
+}
+
+export function MusicToggle() {
+  return (
+    <Toolbar label="Audio">
+      <MusicButtons />
+    </Toolbar>
   );
 }
 
 export function SoundToggle() {
   const { effects } = useSoundSettings();
-  const effectsLabel = effects
-    ? "Turn sound effects off"
-    : "Turn sound effects on";
-
   return (
-    <>
-      <button
-        type="button"
-        className={`icon-button sound-toggle${effects ? "" : " is-off"}`}
-        aria-pressed={effects}
-        aria-label={effectsLabel}
-        title={effectsLabel}
+    <Toolbar label="Audio">
+      <ToolbarButton
+        label={effects ? "Turn sound effects off" : "Turn sound effects on"}
+        pressed={effects}
         onClick={() => {
           updateSoundSettings({ effects: !effects });
           if (!effects) sounds.toggleOn();
         }}
       >
         <SpeakerIcon on={effects} />
-      </button>
-      <MusicToggle />
-    </>
+      </ToolbarButton>
+      <MusicButtons />
+    </Toolbar>
   );
 }

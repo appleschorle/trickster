@@ -7,6 +7,8 @@ import {
   BackIcon,
   BlockedBadge,
   CrownIcon,
+  ExitIcon,
+  RulesIcon,
   SuitIcon,
 } from "./Icons";
 import { ZenToggle } from "./TopBar";
@@ -54,6 +56,12 @@ export const Gallery = () => (
     </Tile>
     <Tile label="Back">
       <BackIcon />
+    </Tile>
+    <Tile label="Rules">
+      <RulesIcon />
+    </Tile>
+    <Tile label="Exit">
+      <ExitIcon />
     </Tile>
     <Tile label="Zen toggle">
       <ZenToggle />

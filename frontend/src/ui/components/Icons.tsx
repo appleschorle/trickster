@@ -82,6 +82,22 @@ export function BackIcon() {
   );
 }
 
+export function RulesIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6.5a2.5 2.5 0 0 0-2.5 2.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H19v-4M9 8h6" />
+    </StrokeIcon>
+  );
+}
+
+export function ExitIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+    </StrokeIcon>
+  );
+}
+
 export function BlockedBadge() {
   return (
     <span className="blocked-badge" aria-hidden="true">
