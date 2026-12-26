@@ -13,6 +13,7 @@ import type { GameState } from "../game/types";
 import "./wood.css";
 import "./lounge.css";
 import "./zen.css";
+import "./skins/christmas.css";
 import { t, useLocale } from "../i18n";
 
 const TITLE = "Trickster";

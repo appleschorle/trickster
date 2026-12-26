@@ -21,6 +21,8 @@ import "../src/index.css";
 import "../src/ui/game.css";
 import "../src/ui/wood.css";
 import "../src/ui/lounge.css";
+import "../src/ui/zen.css";
+import "../src/ui/skins/christmas.css";
 
 export const Provider: GlobalProvider = ({ children, globalState }) => {
   const locale = useLocale();
