@@ -1,5 +1,5 @@
 import { soundSettings } from "./settings";
-import { BAR_SECONDS, createTape, scheduleBar } from "./music";
+import { nextTrack, type Playlist, type Track } from "./tracks";
 import * as voices from "./voices";
 
 let context: AudioContext | null = null;
@@ -30,7 +30,7 @@ function audio(): AudioContext | null {
   effectsBus.connect(warmth);
   musicBus = context.createGain();
   musicBus.gain.value = 0.4;
-  musicBus.connect(warmth);
+  musicBus.connect(master);
   return context;
 }
 
@@ -38,6 +38,7 @@ function audio(): AudioContext | null {
 function resumeOnGesture() {
   const resume = () => {
     void audio()?.resume();
+    playMusic();
     window.removeEventListener("pointerdown", resume);
     window.removeEventListener("keydown", resume);
   };
@@ -69,54 +70,48 @@ export const sounds = {
     effect((bus, now) => voices.tock(bus, { at: now, freq: 980, volume: 0.1 })),
 };
 
-interface Session {
-  tape: ReturnType<typeof createTape>;
-  timer: number;
-  nextAt: number;
-  bar: number;
-}
+let player: HTMLAudioElement | null = null;
+let current: Track | null = null;
+let active: Playlist | null = null;
 
-let session: Session | null = null;
-
-function scheduleMusic(current: Session) {
-  if (!context) return;
-  while (current.nextAt < context.currentTime + 0.6) {
-    scheduleBar(
-      current.tape.input,
-      current.bar,
-      current.nextAt,
-      current.tape.wobble,
-    );
-    current.nextAt += BAR_SECONDS;
-    current.bar += 1;
-  }
-}
-
-export function startMusic() {
+function musicPlayer(): HTMLAudioElement | null {
+  if (player) return player;
   const ctx = audio();
-  if (!ctx || !musicBus || session) return;
-  const tape = createTape(musicBus);
-  tape.input.gain.setValueAtTime(0, ctx.currentTime);
-  tape.input.gain.setTargetAtTime(1, ctx.currentTime, 0.8);
-  const current: Session = {
-    tape,
-    timer: 0,
-    nextAt: ctx.currentTime + 0.1,
-    bar: 0,
-  };
-  current.timer = window.setInterval(() => scheduleMusic(current), 100);
-  session = current;
-  scheduleMusic(current);
+  if (!ctx || !musicBus) return null;
+  player = new Audio();
+  player.addEventListener("ended", skipTrack);
+  ctx.createMediaElementSource(player).connect(musicBus);
+  return player;
 }
 
-// Bars are scheduled seconds ahead, so each session gets its own tape chain; fading and closing it
-// silences notes already queued without touching a session started right after.
+// play() is rejected until a user gesture; the gesture listener above retries it.
+function playMusic() {
+  if (active && player && !document.hidden) void player.play().catch(() => {});
+}
+
+function load(track: Track) {
+  current = track;
+  musicPlayer()!.src = `${import.meta.env.BASE_URL}music/${track.file}`;
+  playMusic();
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) player?.pause();
+  else playMusic();
+});
+
+export function startMusic(playlist: Playlist) {
+  if (!musicPlayer()) return;
+  active = playlist;
+  if (current?.playlist === playlist) playMusic();
+  else load(nextTrack(playlist, current));
+}
+
+export function skipTrack() {
+  if (active) load(nextTrack(active, current));
+}
+
 export function stopMusic() {
-  if (!session || !context) return;
-  const { tape, timer } = session;
-  session = null;
-  window.clearInterval(timer);
-  tape.input.gain.cancelScheduledValues(context.currentTime);
-  tape.input.gain.setTargetAtTime(0, context.currentTime, 0.3);
-  window.setTimeout(tape.close, 2500);
+  active = null;
+  player?.pause();
 }

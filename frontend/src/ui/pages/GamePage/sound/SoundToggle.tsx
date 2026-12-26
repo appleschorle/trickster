@@ -1,6 +1,6 @@
 import { StrokeIcon } from "../../../components/Icons";
 import "./soundToggle.css";
-import { sounds } from "./engine";
+import { skipTrack, sounds } from "./engine";
 import { updateSoundSettings, useSoundSettings } from "./settings";
 
 function SpeakerIcon({ on }: { on: boolean }) {
@@ -27,20 +27,43 @@ function MusicIcon({ on }: { on: boolean }) {
   );
 }
 
+function SkipIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M6 5l10 7-10 7z" fill="currentColor" />
+      <path d="M19 5v14" />
+    </StrokeIcon>
+  );
+}
+
 export function MusicToggle() {
   const { music } = useSoundSettings();
   const label = music ? "Turn music off" : "Turn music on";
   return (
-    <button
-      type="button"
-      className={`icon-button sound-toggle${music ? "" : " is-off"}`}
-      aria-pressed={music}
-      aria-label={label}
-      title={label}
-      onClick={() => updateSoundSettings({ music: !music })}
-    >
-      <MusicIcon on={music} />
-    </button>
+    <>
+      {/* Before the toggle, so the toggle stays put in right-aligned rows. */}
+      {music && (
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Next track"
+          title="Next track"
+          onClick={skipTrack}
+        >
+          <SkipIcon />
+        </button>
+      )}
+      <button
+        type="button"
+        className={`icon-button sound-toggle${music ? "" : " is-off"}`}
+        aria-pressed={music}
+        aria-label={label}
+        title={label}
+        onClick={() => updateSoundSettings({ music: !music })}
+      >
+        <MusicIcon on={music} />
+      </button>
+    </>
   );
 }
 

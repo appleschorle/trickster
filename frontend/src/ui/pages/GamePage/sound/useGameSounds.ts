@@ -58,10 +58,11 @@ export function useGameSounds(state: GameState) {
 export function useBackgroundMusic(state: GameState | null) {
   const { music } = useSoundSettings();
   const playing = music && state?.phase !== "finished";
+  const playlist = !state || state.phase === "lobby" ? "lobby" : "game";
 
   useEffect(() => {
     if (!playing) return;
-    startMusic();
+    startMusic(playlist);
     return stopMusic;
-  }, [playing]);
+  }, [playing, playlist]);
 }
