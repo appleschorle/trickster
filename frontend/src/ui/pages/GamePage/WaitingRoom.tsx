@@ -14,6 +14,7 @@ import { listNames } from "../../../game/format";
 import { CopyButton } from "./CopyButton";
 import { ArmchairIcon, BackIcon, StrokeIcon } from "../../components/Icons";
 import { Brand, TopBar } from "../../components/TopBar";
+import { openTutorial } from "../../tutorial/openState";
 import { MusicToggle } from "./sound/SoundToggle";
 import "./waitingRoom.css";
 
@@ -168,6 +169,13 @@ export function WaitingRoom({
         end={
           <>
             <span className="muted">Lobby</span>
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={openTutorial}
+            >
+              Tutorial
+            </button>
             <MusicToggle />
           </>
         }

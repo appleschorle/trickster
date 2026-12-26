@@ -1,25 +1,18 @@
 .tutorial {
   padding: 0;
-  width: min(720px, 100vw - 32px);
-  height: min(780px, 100dvh - 32px);
+  width: 100vw;
+  height: 100dvh;
   max-width: none;
   max-height: none;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
+  border: 0;
+  background: var(--bg);
   color: var(--text);
   overflow: hidden;
 }
 
 .tutorial[open] {
   display: grid;
-  grid-template:
-    "head" auto
-    "copy" auto
-    "caption" auto
-    "stage" minmax(0, 1fr)
-    "foot" auto
-    / minmax(0, 1fr);
+  grid-template: "coach" auto "stage" minmax(0, 1fr) / minmax(0, 1fr);
 }
 
 .tutorial::backdrop {
@@ -30,86 +23,113 @@ html:has(.tutorial[open]) {
   overflow: hidden;
 }
 
-.tutorial-head,
-.tutorial-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+.tutorial-coach {
+  grid-area: coach;
+  display: grid;
+  grid-template:
+    "head head" auto
+    "copy cards" auto
+    "bar bar" auto
+    "controls controls" auto / minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 6px 16px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .tutorial-head {
   grid-area: head;
-  border-bottom: 1px solid var(--border);
-}
-
-.tutorial-foot {
-  grid-area: foot;
-  border-top: 1px solid var(--border);
-}
-
-.tutorial-foot .outline-button,
-.tutorial-foot .primary-button {
-  flex: 1;
-  max-width: 220px;
-  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .tutorial-copy {
   grid-area: copy;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px 0;
 }
 
 .tutorial-copy p {
-  min-height: 2lh;
+  margin: 2px 0 0;
+  min-height: 4lh;
+  font-size: 15px;
+  line-height: 1.35;
 }
 
-.tutorial-caption {
-  grid-area: caption;
+.tutorial-cards {
+  grid-area: cards;
   display: flex;
+  gap: 6px;
   align-items: center;
-  gap: 12px;
-  min-height: 38px;
-  padding: 6px 16px 0;
-  font-weight: 700;
+}
+
+.tutorial-progress {
+  grid-area: bar;
+  height: 4px;
+  border-radius: 2px;
+  background:
+    linear-gradient(
+      to right,
+      var(--gold) calc(var(--done) * 100%),
+      transparent 0
+    ),
+    var(--subtle);
+}
+
+.tutorial-controls {
+  grid-area: controls;
+  display: flex;
+  gap: 8px;
+}
+
+.tutorial-controls button {
+  flex: 1;
+  max-width: 130px;
+  min-height: 44px;
+  padding-inline: 8px;
 }
 
 .tutorial-stage {
   grid-area: stage;
-  display: flex;
-  flex-direction: column;
-  justify-content: safe center;
-  padding-inline: 8px;
+  min-height: 0;
   overflow: hidden;
 }
 
-.tutorial-fit {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 8px;
-  transform-origin: top center;
+.tutorial-stage > .screen,
+.tutorial-stage > .phone-game {
+  zoom: var(--fit, 1);
+  height: 100%;
+  min-height: 0;
+}
+
+.tutorial-stage .game-aside {
+  overflow-x: hidden;
 }
 
 .tutorial-stage .hand-layout-toggle,
 .tutorial-stage .play-button,
-.tutorial-stage .trick-status {
+.tutorial-stage .reaction-tray {
   display: none;
 }
 
-.tutorial-stage[data-focus="hand"] .hand,
-.tutorial-stage[data-focus="trump"] .trump-badge,
-.tutorial-stage[data-focus="bid"] .table-action,
-.tutorial-stage[data-focus="lead"] .trick-card,
-.tutorial-stage[data-focus="lead"] .slot-lead,
-.tutorial-stage[data-focus="winner"] .trick-play.is-winning .trick-seat,
-.tutorial-stage[data-focus="scores"] .round-recap {
+.tutorial .tutorial-stage[data-focus="hand"] .hand,
+.tutorial .tutorial-stage[data-focus="blocked"] .hand-card.is-blocked,
+.tutorial .tutorial-stage[data-focus="trump"] .trump-badge,
+.tutorial .tutorial-stage[data-focus="trick"] .trick-row,
+.tutorial .tutorial-stage[data-focus="lead"] .slot-lead,
+.tutorial .tutorial-stage[data-focus="lead"] .trick-card,
+.tutorial
+  .tutorial-stage[data-focus="winner"]
+  .trick-play.is-winning
+  .trick-seat,
+.tutorial .tutorial-stage[data-focus="bid"] .table-action,
+.tutorial .tutorial-stage[data-focus="bids"] .seat-tally,
+.tutorial .tutorial-stage[data-focus="bids"] .slot-bid,
+.tutorial .tutorial-stage[data-focus="round"] .round-counter,
+.tutorial .tutorial-stage[data-focus="dealer"] .row-tag,
+.tutorial .tutorial-stage[data-focus="sheet"] .score-sheet,
+.tutorial .tutorial-stage[data-focus="recap"] .round-recap {
   outline: 3px solid var(--gold);
-  outline-offset: 4px;
+  outline-offset: 3px;
   border-radius: 12px;
 }
 
@@ -121,37 +141,36 @@ html:has(.tutorial[open]) {
   @keyframes tutorial-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
     }
   }
 }
 
-@media (max-width: 760px), (max-height: 500px) and (orientation: landscape) {
-  .tutorial {
-    width: 100vw;
-    height: 100dvh;
-    border: 0;
-    border-radius: 0;
+@media (min-width: 761px) and (min-height: 501px) {
+  .tutorial-coach {
+    grid-template:
+      "head head head" auto
+      "copy cards controls" auto
+      "bar bar bar" auto / minmax(0, 1fr) auto auto;
+    gap: 2px 20px;
   }
-}
 
-@media (max-width: 760px) and (orientation: portrait) {
   .tutorial-copy p {
-    min-height: 3lh;
+    min-height: 2lh;
+  }
+
+  .tutorial-controls {
+    align-self: center;
   }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .tutorial[open] {
-    grid-template:
-      "head stage" auto
-      "copy stage" auto
-      "caption stage" minmax(0, 1fr)
-      "foot stage" auto
-      / 34% minmax(0, 1fr);
+    grid-template: "coach stage" minmax(0, 1fr) / 38% minmax(0, 1fr);
   }
 
-  .tutorial-caption {
-    align-items: flex-start;
+  .tutorial-coach {
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
   }
 }

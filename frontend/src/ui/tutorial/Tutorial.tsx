@@ -1,119 +1,116 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
-import { BiddingPanel } from "../pages/GamePage/BiddingPanel";
-import { Hand } from "../pages/GamePage/Hand";
-import { TrickArea } from "../pages/GamePage/TrickArea";
 import { prefersReducedMotion } from "../a11y";
-import { TUTORIAL_STEPS, type TutorialStep } from "./steps";
+import { CardFace } from "../components/PlayingCard";
+import { Brand, TopBar } from "../components/TopBar";
+import { Hand } from "../pages/GamePage/Hand";
+import { tableAction } from "../pages/GamePage/tableAction";
+import { PhoneGame } from "../pages/GamePage/PhoneGame";
+import { RoundCounter } from "../pages/GamePage/RoundCounter";
+import { Scoreboard } from "../pages/GamePage/Scoreboard";
+import { TrickArea } from "../pages/GamePage/TrickArea";
+import { usePhoneLayout } from "../pages/GamePage/usePhoneLayout";
+import { YourRound } from "../pages/GamePage/YourRound";
+import { beatMs, CHAPTERS, type Beat } from "./chapters";
 import "./tutorial.css";
 
-const PLAY_MS = 1300;
-const END_MS = 3500;
+const BEATS = CHAPTERS.flatMap((chapter, index) =>
+  chapter.beats.map((beat) => ({ ...beat, chapter: index })),
+);
+const CHAPTER_STARTS = CHAPTERS.map((_, index) =>
+  BEATS.findIndex((beat) => beat.chapter === index),
+);
+const LAST = BEATS.length - 1;
+const SHEET_FOCUS: Beat["focus"][] = ["sheet", "dealer"];
+const MIN_HEIGHT = { phone: 540, desktop: 780 };
 
 const noop = () => {};
 
-function useFitHeight() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const inner = ref.current;
-    const outer = inner?.parentElement;
-    if (!inner || !outer) return;
-    // offsetHeight ignores `scale`, so applying the scale never retriggers the observer.
+function useFit(phone: boolean) {
+  const stage = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = stage.current;
+    if (!element) return;
     const fit = () => {
-      const scale = Math.min(1, outer.clientHeight / inner.offsetHeight);
-      inner.style.scale = scale < 1 ? String(scale) : "";
+      element.style.setProperty("--fit", "1");
+      const natural = Math.max(
+        MIN_HEIGHT[phone ? "phone" : "desktop"],
+        element.firstElementChild?.scrollHeight ?? 0,
+      );
+      element.style.setProperty(
+        "--fit",
+        String(Math.min(1, element.clientHeight / natural)),
+      );
     };
+    fit();
     const observer = new ResizeObserver(fit);
-    observer.observe(inner);
-    observer.observe(outer);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, []);
-  return ref;
+  }, [phone]);
+  return stage;
 }
 
-function Demo({ step: { focus, demo, frames } }: { step: TutorialStep }) {
-  const [reduced] = useState(prefersReducedMotion);
-  const last = frames.length - 1;
-  const [tick, setTick] = useState(reduced ? last : 0);
-  const frame = tick % frames.length;
-  const { caption, state } = frames[frame];
-  const fit = useFitHeight();
-
-  useEffect(() => {
-    if (reduced || last === 0) return;
-    const timer = window.setTimeout(
-      () => setTick((current) => current + 1),
-      frame === last ? END_MS : PLAY_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [reduced, last, frame, tick]);
-
-  const bidsSoFar = state.players.flatMap((player) => {
-    const bid = state.standings[player.id]?.bid;
-    return player.id === state.selfPlayerId || bid == null
-      ? []
-      : [{ name: player.name, bid }];
-  });
-  const action =
-    focus === "bid" ? (
-      <BiddingPanel
-        roundNumber={state.roundNumber}
-        forbiddenBid={state.forbiddenBid}
-        bidsSoFar={bidsSoFar}
-        onSubmitBid={noop}
-      />
-    ) : undefined;
+function Table({ beat }: { beat: Beat }) {
+  const { state, focus } = beat;
+  const phone = usePhoneLayout();
+  const stage = useFit(phone);
+  const action = tableAction(state, noop, noop);
+  const panel = SHEET_FOCUS.includes(focus) ? 1 : 0;
 
   return (
-    <>
-      <div className="tutorial-caption">
-        <span>{caption}</span>
-        {reduced && last > 0 && (
-          <button
-            type="button"
-            className="ghost-button small"
-            onClick={() => setTick(tick + 1)}
-          >
-            {frame === last ? "Replay" : "Next card"}
-          </button>
-        )}
-      </div>
-      <div className="tutorial-stage" data-focus={focus} inert>
-        <div className="tutorial-fit" ref={fit}>
-          {demo !== "hand" && (
-            // A fresh TrickArea per loop, so its trick-collection state can't carry over.
-            <TrickArea
-              key={Math.floor(tick / frames.length)}
-              state={state}
-              action={action}
-            />
-          )}
-          {demo !== "table" && (
-            <Hand state={state} onPlayCard={noop} layout="spread" />
-          )}
+    <div className="tutorial-stage" data-focus={focus} ref={stage} inert>
+      {phone ? (
+        <PhoneGame
+          key={panel}
+          state={state}
+          error={null}
+          action={action}
+          onShowRules={noop}
+          onCancel={null}
+          cancelLabel=""
+          initialPanel={panel}
+        />
+      ) : (
+        <div className="screen">
+          <TopBar start={<Brand />} center={<RoundCounter state={state} />} />
+          <div className="game-body">
+            <main className="game-main">
+              <TrickArea state={state} action={action} />
+              <Hand state={state} onPlayCard={noop} />
+            </main>
+            <aside className="game-aside">
+              <Scoreboard state={state} />
+              <YourRound state={state} />
+            </aside>
+          </div>
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
 
 export function Tutorial({
   onClose,
-  initialStep = 0,
+  initialChapter = 0,
 }: {
   onClose: () => void;
-  initialStep?: number;
+  initialChapter?: number;
 }) {
-  const [index, setIndex] = useState(initialStep);
+  const [reduced] = useState(prefersReducedMotion);
+  const [index, setIndex] = useState(CHAPTER_STARTS[initialChapter]);
+  const [playing, setPlaying] = useState(!reduced);
+  const [epoch, setEpoch] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const next = useRef<HTMLButtonElement>(null);
-  const last = TUTORIAL_STEPS.length - 1;
-  const step = TUTORIAL_STEPS[index];
+  const beat = BEATS[index];
+  const atEnd = index === LAST;
 
   useEffect(() => {
     const element = dialog.current;
@@ -126,8 +123,24 @@ export function Tutorial({
     };
   }, []);
 
-  const go = (delta: number) =>
-    setIndex((current) => Math.min(last, Math.max(0, current + delta)));
+  useEffect(() => {
+    if (!playing || atEnd) return;
+    const timer = window.setTimeout(() => setIndex(index + 1), beatMs(beat));
+    return () => window.clearTimeout(timer);
+  }, [playing, atEnd, index, beat]);
+
+  const jump = (target: number) => {
+    setIndex(Math.min(LAST, Math.max(0, target)));
+    setEpoch(epoch + 1);
+  };
+  const step = (delta: number) =>
+    jump(
+      reduced
+        ? index + delta
+        : CHAPTER_STARTS[
+            Math.min(CHAPTERS.length - 1, Math.max(0, beat.chapter + delta))
+          ],
+    );
 
   const onCancel = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -135,9 +148,12 @@ export function Tutorial({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.target instanceof HTMLInputElement) return;
-    if (event.key === "ArrowRight") go(1);
-    else if (event.key === "ArrowLeft") go(-1);
+    if (event.key === "ArrowRight") step(1);
+    else if (event.key === "ArrowLeft") step(-1);
+    else if (event.key === " " && !reduced) {
+      event.preventDefault();
+      setPlaying(!playing);
+    }
   };
 
   return (
@@ -148,42 +164,75 @@ export function Tutorial({
       onCancel={onCancel}
       onKeyDown={onKeyDown}
     >
-      <header className="tutorial-head">
-        <span className="eyebrow">
-          Tutorial · {index + 1} of {TUTORIAL_STEPS.length}
-        </span>
-        <button type="button" className="ghost-button small" onClick={onClose}>
-          Close
-        </button>
-      </header>
+      <section className="tutorial-coach">
+        <header className="tutorial-head">
+          <span className="eyebrow">
+            Tutorial · {beat.chapter + 1} of {CHAPTERS.length}
+          </span>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={onClose}
+          >
+            Close
+          </button>
+        </header>
+        <div className="tutorial-copy" aria-live="polite">
+          <h2 id="tutorial-title" className="section-title">
+            {CHAPTERS[beat.chapter].title}
+          </h2>
+          <p>{beat.text}</p>
+        </div>
+        <div className="tutorial-cards">
+          {beat.show?.map((card) => (
+            <CardFace key={card.id} card={card} size="sm" />
+          ))}
+        </div>
+        <div
+          className="tutorial-progress"
+          style={{ "--done": index / LAST } as CSSProperties}
+          aria-hidden="true"
+        />
+        <footer className="tutorial-controls">
+          <button
+            type="button"
+            className="outline-button"
+            disabled={index === 0}
+            onClick={() => step(-1)}
+          >
+            Back
+          </button>
+          {!reduced && (
+            <button
+              type="button"
+              className="outline-button"
+              disabled={atEnd}
+              aria-pressed={!playing}
+              onClick={() => setPlaying(!playing)}
+            >
+              {playing ? "Pause" : "Play"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="outline-button"
+            disabled={index === 0}
+            onClick={() => jump(0)}
+          >
+            Restart
+          </button>
+          <button
+            type="button"
+            className="primary-button"
+            ref={next}
+            onClick={atEnd ? onClose : () => step(1)}
+          >
+            {atEnd ? "Play now" : "Next"}
+          </button>
+        </footer>
+      </section>
 
-      <div className="tutorial-copy" aria-live="polite">
-        <h2 id="tutorial-title" className="section-title">
-          {step.title}
-        </h2>
-        <p className="muted">{step.text}</p>
-      </div>
-
-      <Demo key={index} step={step} />
-
-      <footer className="tutorial-foot">
-        <button
-          type="button"
-          className="outline-button"
-          disabled={index === 0}
-          onClick={() => go(-1)}
-        >
-          Back
-        </button>
-        <button
-          type="button"
-          className="primary-button"
-          ref={next}
-          onClick={index === last ? onClose : () => go(1)}
-        >
-          {index === last ? "Done" : "Next"}
-        </button>
-      </footer>
+      <Table key={epoch} beat={beat} />
     </dialog>
   );
 }

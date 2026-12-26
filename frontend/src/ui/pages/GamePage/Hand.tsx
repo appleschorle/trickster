@@ -8,7 +8,7 @@ import {
 import { cardLabel } from "../../components/PlayingCard/cardLabel";
 import { BlockedBadge } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
-import { setHandLayout, useHandLayout, type HandLayout } from "./handLayout";
+import { setHandLayout, useHandLayout } from "./handLayout";
 
 // If the server rejects a play the card must reappear, so the fade is undone after this long.
 const LEAVING_FALLBACK_MS = 2000;
@@ -100,16 +100,13 @@ function LayoutIcon({ overlap }: { overlap: boolean }) {
 export function Hand({
   state,
   onPlayCard,
-  layout: fixedLayout,
 }: {
   state: GameState;
   onPlayCard: (cardId: string) => void;
-  layout?: HandLayout;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
-  const storedLayout = useHandLayout();
-  const layout = fixedLayout ?? storedLayout;
+  const layout = useHandLayout();
   const isMyTurnToPlay =
     state.phase === "playing" && state.turnPlayerId === state.selfPlayerId;
   const canSelect =
