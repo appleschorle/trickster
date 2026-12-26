@@ -1,4 +1,5 @@
 import { soundSettings } from "./settings";
+import { sfxFile, type Sfx } from "./sfx";
 import { nextTrack, type Playlist, type Track } from "./tracks";
 import * as voices from "./voices";
 
@@ -54,20 +55,46 @@ function effect(play: (bus: GainNode, now: number) => void) {
   play(effectsBus, ctx.currentTime + 0.01);
 }
 
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+
+function decoded(ctx: BaseAudioContext, file: string) {
+  let buffer = buffers.get(file);
+  if (!buffer) {
+    buffer = fetch(`${import.meta.env.BASE_URL}sfx/${file}`)
+      .then((response) => response.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .catch(() => null);
+    buffers.set(file, buffer);
+  }
+  return buffer;
+}
+
+function sample(name: Sfx, volume = 1) {
+  effect((bus) => {
+    void decoded(bus.context, sfxFile(name)).then((buffer) => {
+      if (!buffer) return;
+      const source = bus.context.createBufferSource();
+      source.buffer = buffer;
+      const gain = bus.context.createGain();
+      gain.gain.value = volume;
+      source.connect(gain).connect(bus);
+      source.start();
+    });
+  });
+}
+
 export const sounds = {
   yourTurn: () => effect(voices.yourTurn),
-  cardPlayed: () => effect(voices.cardPlayed),
-  cardDealt: () => effect(voices.cardDealt),
-  trickWon: (mine: boolean) =>
-    effect((bus, now) => voices.trickWon(bus, now, mine)),
+  cardPlayed: () => sample("place"),
+  cardDealt: () => sample("slide", 0.7),
+  trickWon: (mine: boolean) => sample(mine ? "stack" : "shove"),
   leadTaken: (mine: boolean) =>
     effect((bus, now) => voices.leadTaken(bus, now, mine)),
   roundOver: () => effect(voices.roundOver),
   gameOver: (won: boolean) =>
     effect((bus, now) => voices.gameOver(bus, now, won)),
-  toggleOn: () => effect(voices.toggleOn),
-  reaction: () =>
-    effect((bus, now) => voices.tock(bus, { at: now, freq: 980, volume: 0.1 })),
+  toggleOn: () => sample("handle"),
+  reaction: () => sample("chip"),
 };
 
 let player: HTMLAudioElement | null = null;

@@ -14,10 +14,6 @@ function hz(midi: number): number {
   return 440 * 2 ** ((midi - 69) / 12);
 }
 
-function jitter(amount: number): number {
-  return 1 + (Math.random() - 0.5) * amount;
-}
-
 function envelope(
   param: AudioParam,
   at: number,
@@ -194,7 +190,7 @@ function bell(
   });
 }
 
-export function tock(
+function tock(
   dest: AudioNode,
   { at, freq, volume }: { at: number; freq: number; volume: number },
 ) {
@@ -223,65 +219,6 @@ export function tock(
     to: 1500,
     q: 2,
   });
-}
-
-export function cardPlayed(dest: AudioNode, at: number) {
-  const j = jitter(0.16);
-  noise(dest, {
-    at,
-    attack: 0.008,
-    peak: 0.2,
-    release: 0.09,
-    from: 3400 * j,
-    to: 1500 * j,
-    q: 0.9,
-  });
-  noise(dest, {
-    at: at + 0.055,
-    attack: 0.001,
-    peak: 0.22,
-    release: 0.03,
-    from: 2400 * j,
-    to: 2000 * j,
-    q: 1.4,
-  });
-  tock(dest, { at: at + 0.055, freq: 150 * j, volume: 0.32 });
-}
-
-export function cardDealt(dest: AudioNode, at: number) {
-  const j = jitter(0.2);
-  noise(dest, {
-    at,
-    attack: 0.004,
-    peak: 0.11,
-    release: 0.05,
-    from: 4200 * j,
-    to: 2600 * j,
-    q: 0.8,
-  });
-  tock(dest, { at: at + 0.03, freq: 190 * j, volume: 0.1 });
-}
-
-export function trickWon(dest: AudioNode, at: number, mine: boolean) {
-  for (let i = 0; i < 3; i++) {
-    const j = jitter(0.2);
-    noise(dest, {
-      at: at + i * 0.06,
-      attack: 0.09,
-      peak: 0.12,
-      release: 0.3,
-      from: 700 * j,
-      to: 2000 * j,
-      q: 0.6,
-    });
-  }
-  tock(dest, { at: at + 0.42, freq: 120, volume: 0.22 });
-  tock(dest, { at: at + 0.5, freq: 110, volume: 0.14 });
-  if (!mine) return;
-  [72, 76, 79].forEach((midi, i) =>
-    keys(dest, { midi, at: at + 0.5 + i * 0.09, length: 1.2, volume: 0.09 }),
-  );
-  keys(dest, { midi: 84, at: at + 0.77, length: 1.6, volume: 0.07 });
 }
 
 export function leadTaken(dest: AudioNode, at: number, mine: boolean) {
@@ -324,9 +261,4 @@ export function gameOver(dest: AudioNode, at: number, won: boolean) {
   );
   bass(dest, { midi: won ? 36 : 45, at: chordAt, length: 2.2, volume: 0.22 });
   if (won) bell(dest, { midi: 84, at: chordAt, volume: 0.08 });
-}
-
-export function toggleOn(dest: AudioNode, at: number) {
-  tock(dest, { at, freq: 220, volume: 0.12 });
-  keys(dest, { midi: 79, at: at + 0.02, length: 0.35, volume: 0.06 });
 }

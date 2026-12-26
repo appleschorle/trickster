@@ -51,8 +51,8 @@ func cacheControl(path string) string {
 	switch {
 	case strings.HasPrefix(path, "/assets/"):
 		return "public, max-age=31536000, immutable"
-	// Music files keep their names across builds, so they can't be immutable.
-	case strings.HasPrefix(path, "/music/"):
+	// Audio files keep their names across builds, so they can't be immutable.
+	case strings.HasPrefix(path, "/music/"), strings.HasPrefix(path, "/sfx/"):
 		return "public, max-age=604800"
 	default:
 		return "no-cache"
