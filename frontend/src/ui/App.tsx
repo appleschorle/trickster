@@ -12,6 +12,7 @@ import { needsMyAction } from "../game/turn";
 import type { GameState } from "../game/types";
 import "./wood.css";
 import "./lounge.css";
+import "./zen.css";
 
 const TITLE = "Trickster";
 
