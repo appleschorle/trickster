@@ -85,3 +85,28 @@ test("lobby to the end of a round", async ({ page }, testInfo) => {
 
   expect(problems).toEqual([]);
 });
+
+test("music follows the skin and loads only when on", async ({ page }) => {
+  const tracks: string[] = [];
+  page.on("request", (request) => {
+    const file = new URL(request.url()).pathname.match(/\/music\/(.+)$/);
+    if (file) tracks.push(file[1]);
+  });
+  const christmas = /^(deck-the-halls-piano|jingle-bells-calm)\.mp3$/;
+  const skin = page.getByRole("button", { name: /^Christmas skin/ });
+
+  await page.goto("/");
+  await skin.click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "christmas");
+  await expect(skin).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(500);
+  expect(tracks).toEqual([]);
+
+  await page.getByRole("button", { name: "Turn music on" }).click();
+  await expect.poll(() => tracks.length).toBe(1);
+  expect(tracks[0]).toMatch(christmas);
+
+  await skin.click();
+  await expect.poll(() => tracks.length).toBe(2);
+  expect(tracks[1]).not.toMatch(christmas);
+});
