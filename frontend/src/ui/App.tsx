@@ -8,6 +8,8 @@ import { ImprintPage, PrivacyPage } from "./pages/LegalPage";
 import { LobbyPage } from "./pages/LobbyPage";
 import { RulesPage } from "./pages/RulesPage";
 import { useBackgroundMusic } from "./pages/GamePage/sound/useGameSounds";
+import { Tutorial } from "./tutorial/Tutorial";
+import { closeTutorial, useTutorialOpen } from "./tutorial/openState";
 import { needsMyAction } from "../game/turn";
 import type { GameState } from "../game/types";
 import "./wood.css";
@@ -25,6 +27,7 @@ function useTurnTitle(state: GameState | null) {
 export function App() {
   const { status, state } = useGame();
   const { overlay, open, close } = useOverlay();
+  const tutorialOpen = useTutorialOpen();
   useTurnTitle(state);
   useBackgroundMusic(state);
 
@@ -73,6 +76,7 @@ export function App() {
         {page}
       </div>
       <SiteFooter onOpen={open} />
+      {tutorialOpen && <Tutorial onClose={closeTutorial} />}
     </div>
   );
 }

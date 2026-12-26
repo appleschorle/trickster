@@ -11,6 +11,7 @@ import { MusicToggle } from "../GamePage/sound/SoundToggle";
 import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
 import { isLobbyTab, panelId, tabId, type LobbyTab } from "./tabs";
+import { openTutorial } from "../../tutorial/openState";
 import "./lobby.css";
 
 const SEAT_OPTIONS = [3, 4, 5, 6];
@@ -125,6 +126,9 @@ export function LobbyView({
       <div className="home-theme">
         <button type="button" className="ghost-button" onClick={onShowRules}>
           Rules
+        </button>
+        <button type="button" className="ghost-button" onClick={openTutorial}>
+          Tutorial
         </button>
         <MusicToggle />
         <ThemeToggle />

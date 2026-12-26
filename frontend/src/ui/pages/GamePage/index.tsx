@@ -24,6 +24,7 @@ import type { ReactNode } from "react";
 import { SoundToggle } from "./sound/SoundToggle";
 import { useGameSounds } from "./sound/useGameSounds";
 import type { GameState } from "../../../game/types";
+import { openTutorial } from "../../tutorial/openState";
 
 function tableAction(state: GameState): ReactNode {
   const isDealer = state.dealerPlayerId === state.selfPlayerId;
@@ -146,6 +147,13 @@ export function GameView({
                 onClick={onShowRules}
               >
                 Rules
+              </button>
+              <button
+                type="button"
+                className="ghost-button"
+                onClick={openTutorial}
+              >
+                Tutorial
               </button>
             </>
           }
