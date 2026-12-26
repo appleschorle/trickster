@@ -251,8 +251,8 @@ button:disabled {
   border-radius: 12px;
   background: var(--surface);
   box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.15),
-    0 10px 22px -10px rgba(0, 0, 0, 0.45);
+    0 2px 4px color-mix(in srgb, black 15%, transparent),
+    0 10px 22px -10px color-mix(in srgb, black 45%, transparent);
 }
 
 .language-options button {
@@ -337,7 +337,7 @@ button:disabled {
 }
 
 :focus-visible {
-  outline: 3px solid var(--diamonds);
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -381,8 +381,9 @@ button:disabled {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 16px;
-  background: var(--surface);
+  background: var(--bar-bg);
   border-bottom: 1px solid var(--border);
+  box-shadow: var(--bar-shadow);
 }
 
 .top-bar-side {
@@ -500,14 +501,14 @@ button:disabled {
 
 .playing-card.is-ace {
   --ink: var(--gold-ink);
-  --frame: rgba(255, 255, 255, 0.6);
+  --frame: color-mix(in srgb, white 60%, transparent);
   background: var(--gold) var(--ace-face);
   border-color: var(--ace-edge);
 }
 
 .playing-card.is-joker {
-  --ink: #ffffff;
-  --frame: rgba(255, 255, 255, 0.35);
+  --ink: white;
+  --frame: color-mix(in srgb, white 35%, transparent);
   background: var(--joker) var(--joker-face);
   border-color: var(--joker-edge);
 }
@@ -529,7 +530,7 @@ button:disabled {
   border-radius: inherit;
   background: radial-gradient(
     circle at 28% 18%,
-    rgba(255, 255, 255, 0.28),
+    color-mix(in srgb, white 28%, transparent),
     transparent 55%
   );
   pointer-events: none;
@@ -537,15 +538,17 @@ button:disabled {
 
 .playing-card.is-ace .card-symbol {
   fill: var(--ace-symbol);
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.7));
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, white 70%, transparent));
 }
 
 .playing-card.is-joker .card-symbol {
-  filter: drop-shadow(0 1px 1px rgba(30, 0, 60, 0.45));
+  filter: drop-shadow(
+    0 1px 1px color-mix(in srgb, var(--joker-shade) 45%, transparent)
+  );
 }
 
 .playing-card.is-joker .card-corner {
-  text-shadow: 0 1px 1px rgba(30, 0, 60, 0.45);
+  text-shadow: 0 1px 1px color-mix(in srgb, var(--joker-shade) 45%, transparent);
 }
 
 .playing-card.tint-hearts {
@@ -561,31 +564,31 @@ button:disabled {
 }
 
 .playing-card.tint-spades {
-  --tint: #374151;
+  --tint: var(--tint-spades);
 }
 
 .playing-card.has-tint {
   background: linear-gradient(
     150deg,
-    color-mix(in srgb, var(--tint) 62%, #000) 0%,
+    color-mix(in srgb, var(--tint) 62%, black) 0%,
     var(--tint) 52%,
-    color-mix(in srgb, var(--tint) 72%, #fff) 100%
+    color-mix(in srgb, var(--tint) 72%, white) 100%
   );
 }
 
 .playing-card.is-ace.has-tint {
-  --ink: #fde68a;
-  --frame: #f4d46c;
+  --ink: var(--ace-tint-ink);
+  --frame: var(--ace-tint-frame);
   border-color: var(--ace-edge);
 }
 
 .playing-card.is-ace.has-tint .card-symbol {
-  fill: #fcd34d;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  fill: var(--ace-tint-symbol);
+  filter: drop-shadow(0 1px 1px color-mix(in srgb, black 45%, transparent));
 }
 
 .playing-card.is-joker.has-tint {
-  border-color: color-mix(in srgb, var(--tint) 55%, #000);
+  border-color: color-mix(in srgb, var(--tint) 55%, black);
 }
 
 .size-sm.is-ace::before,
@@ -1056,7 +1059,7 @@ button:disabled {
   text-align: center;
   max-width: 100%;
   background: var(--subtle);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 18px color-mix(in srgb, black 6%, transparent);
 }
 
 .table-action .action-text {
@@ -1125,7 +1128,7 @@ button:disabled {
   box-shadow:
     0 0 0 2px var(--surface),
     0 0 0 5px var(--gold),
-    0 10px 24px rgba(184, 143, 30, 0.35);
+    0 10px 24px color-mix(in srgb, var(--gold-edge) 35%, transparent);
 }
 
 .trick-name {
@@ -2412,7 +2415,7 @@ button:disabled {
   padding: 0 10px;
   border-radius: 999px;
   background: var(--ok-dot);
-  color: #ffffff;
+  color: white;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2583,7 +2586,7 @@ button:disabled {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #ffffff;
+  background: white;
   transition: transform 0.15s ease;
 }
 

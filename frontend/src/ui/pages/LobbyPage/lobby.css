@@ -42,12 +42,8 @@
 }
 
 .lobby-card {
-  --pill-bg: var(--surface);
+  --pill-bg: var(--lobby-pill);
   gap: 22px;
-}
-
-:root[data-theme="dark"] .lobby-card {
-  --pill-bg: var(--border-strong);
 }
 
 .lobby-tabs,

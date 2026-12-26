@@ -160,13 +160,33 @@ export function ArmchairIcon() {
           <stop offset="1" stopColor="var(--leather)" />
         </linearGradient>
         <radialGradient id={shine} cx="0.4" cy="0.25" r="0.6">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0" stopColor="white" stopOpacity="0.35" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <ellipse cx="26" cy="43.5" rx="21" ry="2" fill="rgba(30, 15, 8, 0.25)" />
-      <rect x="9" y="38" width="3.5" height="5" rx="1" fill="#4a2e18" />
-      <rect x="39.5" y="38" width="3.5" height="5" rx="1" fill="#4a2e18" />
+      <ellipse
+        cx="26"
+        cy="43.5"
+        rx="21"
+        ry="2"
+        fill="color-mix(in srgb, var(--chair-shade) 25%, transparent)"
+      />
+      <rect
+        x="9"
+        y="38"
+        width="3.5"
+        height="5"
+        rx="1"
+        fill="var(--chair-leg)"
+      />
+      <rect
+        x="39.5"
+        y="38"
+        width="3.5"
+        height="5"
+        rx="1"
+        fill="var(--chair-leg)"
+      />
       <path
         d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z"
         fill={`url(#${leather})`}
@@ -175,7 +195,11 @@ export function ArmchairIcon() {
         d="M10 24V9.5C10 5 13 2.5 17 2.5h18c4 0 7 2.5 7 7V24z"
         fill={`url(#${shine})`}
       />
-      <g stroke="rgba(30, 10, 5, 0.35)" strokeWidth="0.7" fill="none">
+      <g
+        stroke="color-mix(in srgb, var(--chair-shade) 35%, transparent)"
+        strokeWidth="0.7"
+        fill="none"
+      >
         <path d="M15 8l4.5 5-4.5 5M24 8l-4.5 5 4.5 5M24 8l4.5 5-4.5 5M33 8l-4.5 5 4.5 5" />
       </g>
       {tufts.map(([x, y]) => (
@@ -184,7 +208,7 @@ export function ArmchairIcon() {
           cx={x}
           cy={y}
           r="1.1"
-          fill="rgba(25, 8, 4, 0.65)"
+          fill="color-mix(in srgb, var(--chair-shade) 65%, transparent)"
         />
       ))}
       <rect
@@ -197,7 +221,7 @@ export function ArmchairIcon() {
       />
       <path
         d="M13.5 24.5h25"
-        stroke="rgba(255, 230, 210, 0.25)"
+        stroke="color-mix(in srgb, var(--sheen) 25%, transparent)"
         strokeWidth="1"
       />
       <rect
@@ -218,8 +242,20 @@ export function ArmchairIcon() {
       />
       <ellipse cx="9" cy="17.5" rx="5.5" ry="3.6" fill={`url(#${roll})`} />
       <ellipse cx="43" cy="17.5" rx="5.5" ry="3.6" fill={`url(#${roll})`} />
-      <ellipse cx="9" cy="17.5" rx="2" ry="1.3" fill="rgba(30, 10, 5, 0.3)" />
-      <ellipse cx="43" cy="17.5" rx="2" ry="1.3" fill="rgba(30, 10, 5, 0.3)" />
+      <ellipse
+        cx="9"
+        cy="17.5"
+        rx="2"
+        ry="1.3"
+        fill="color-mix(in srgb, var(--chair-shade) 30%, transparent)"
+      />
+      <ellipse
+        cx="43"
+        cy="17.5"
+        rx="2"
+        ry="1.3"
+        fill="color-mix(in srgb, var(--chair-shade) 30%, transparent)"
+      />
       <rect
         x="4"
         y="31.5"
@@ -228,7 +264,7 @@ export function ArmchairIcon() {
         rx="2.5"
         fill={`url(#${leather})`}
       />
-      <g fill="#d9b25a">
+      <g fill="var(--chair-nail)">
         {[7, 11, 15, 19, 23, 27, 31, 35, 39, 43].map((x) => (
           <circle key={x} cx={x + 1} cy="33.2" r="0.75" />
         ))}

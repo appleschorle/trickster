@@ -1,5 +1,8 @@
 :root[data-zen] {
   --backdrop: none;
+  --table-texture: none;
+  --table-edge: none;
+  --table-border: 1px solid var(--border-strong);
   --wood: #e4e8e3;
   --card-stock: none;
   --card-frame: transparent;
@@ -37,12 +40,6 @@
   animation-iteration-count: 1 !important;
   animation-fill-mode: none !important;
   transition: none !important;
-}
-
-:root[data-zen] .surface.table-area {
-  background-image: none;
-  box-shadow: none;
-  border: 1px solid var(--border-strong);
 }
 
 :root[data-zen] .playing-card.is-ace:not(.has-tint) {

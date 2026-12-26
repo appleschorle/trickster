@@ -1,26 +1,10 @@
 .score-race {
-  --race-1: #2a78d6;
-  --race-2: #eb6834;
-  --race-3: #1baf7a;
-  --race-4: #eda100;
-  --race-5: #e87ba4;
-  --race-6: #008300;
-
   width: 100%;
   max-width: 640px;
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-:root[data-theme="dark"] .score-race {
-  --race-1: #3987e5;
-  --race-2: #d95926;
-  --race-3: #199e70;
-  --race-4: #c98500;
-  --race-5: #d55181;
-  --race-6: #0ca30c;
 }
 
 .score-race-head {
@@ -153,7 +137,7 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  box-shadow: 0 4px 14px color-mix(in srgb, black 12%, transparent);
   font-size: 13px;
   pointer-events: none;
 }
