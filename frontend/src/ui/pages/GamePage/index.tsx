@@ -129,6 +129,7 @@ export function GameView({
           center={<RoundCounter state={state} />}
           end={
             <>
+              {!finished && <ReactionTray />}
               <Toolbar label="Game">
                 <ToolbarButton label="Rules" onClick={onShowRules}>
                   <RulesIcon />
@@ -143,7 +144,6 @@ export function GameView({
                   </ToolbarButton>
                 )}
               </Toolbar>
-              {!finished && <ReactionTray />}
               <SoundToggle />
             </>
           }
