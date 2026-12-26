@@ -167,7 +167,9 @@ export function Scoreboard({ state }: { state: GameState }) {
                 <th scope="row">
                   <span className="player-line">
                     <StatusMark status={status} />
-                    <span>{nameFor(state, player.id)}</span>
+                    <span title={nameFor(state, player.id)}>
+                      {nameFor(state, player.id)}
+                    </span>
                   </span>
                   <span className="row-tag">{tag || "\u00a0"}</span>
                 </th>
