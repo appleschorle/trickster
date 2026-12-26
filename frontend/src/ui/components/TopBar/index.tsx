@@ -7,6 +7,7 @@ import {
 } from "react";
 import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
+import { setSkin, useSkin } from "../../skins/skin";
 import { Flag, StrokeIcon } from "../Icons";
 import { Toolbar, ToolbarButton } from "../Toolbar";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
@@ -61,10 +62,26 @@ export function ZenToggle() {
   );
 }
 
+export function SkinToggle() {
+  const christmas = useSkin() === "christmas";
+  return (
+    <ToolbarButton
+      label={t("skin.christmas")}
+      onClick={() => setSkin(christmas ? "classic" : "christmas")}
+      pressed={christmas}
+    >
+      <StrokeIcon>
+        <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5L15 20" />
+      </StrokeIcon>
+    </ToolbarButton>
+  );
+}
+
 export function DisplayToolbar() {
   return (
     <Toolbar label={t("toolbar.display")}>
       <LanguagePicker />
+      <SkinToggle />
       <ZenToggle />
       <ThemeToggle />
     </Toolbar>

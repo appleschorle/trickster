@@ -31,6 +31,8 @@ export const en = {
   "theme.label": "Light or dark",
   "zen.label": "Zen mode: calmer table and plain cards",
   "zen.menu": "Zen mode",
+  "skin.christmas": "Christmas skin: festive table, card backs and music",
+  "skin.menu": "Christmas skin",
   "music.off": "Turn music off",
   "music.on": "Turn music on",
   "music.next": "Next track",

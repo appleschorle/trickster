@@ -13,7 +13,7 @@ import {
   RulesIcon,
   SuitIcon,
 } from "./Icons";
-import { ZenToggle } from "./TopBar";
+import { SkinToggle, ZenToggle } from "./TopBar";
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -70,6 +70,9 @@ export const Gallery = () => (
         <Flag locale={locale} size={36} />
       </Tile>
     ))}
+    <Tile label="Skin toggle">
+      <SkinToggle />
+    </Tile>
     <Tile label="Zen toggle">
       <ZenToggle />
     </Tile>

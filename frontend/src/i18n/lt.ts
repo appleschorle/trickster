@@ -39,6 +39,9 @@ export const lt: Dictionary = {
   "theme.label": "Šviesi ar tamsi",
   "zen.label": "Zen režimas: ramesnis stalas ir paprastos kortos",
   "zen.menu": "Zen režimas",
+  "skin.christmas":
+    "Kalėdinė tema: šventinis stalas, kortų nugarėlės ir muzika",
+  "skin.menu": "Kalėdinė tema",
   "music.off": "Išjungti muziką",
   "music.on": "Įjungti muziką",
   "music.next": "Kitas kūrinys",
