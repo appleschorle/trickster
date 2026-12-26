@@ -1,0 +1,75 @@
+:root[data-zen] {
+  --backdrop: none;
+  --wood: #e4e8e3;
+  --card-stock: none;
+  --card-frame: transparent;
+  --card-shadow: none;
+  --card-lift: none;
+  --card-edge: #6b6b66;
+  --card-face: #ffffff;
+  --ace-face: none;
+  --joker-face: none;
+  --gold: #f2c230;
+  --ace-edge: #8a6a10;
+  --ace-symbol: #3b2a05;
+  --joker: #6d28d9;
+  --hand: var(--sans);
+  --paper: var(--surface);
+  --paper-ink: var(--text);
+  --paper-muted: var(--muted);
+  --paper-rule: var(--divider);
+  --paper-shadow: none;
+  --trump-bg: var(--win-bg);
+  --turn-pill: var(--brass);
+}
+
+:root[data-zen][data-theme="dark"] {
+  --wood: #22282b;
+  --card-edge: #9a9a94;
+}
+
+:root[data-zen] *,
+:root[data-zen] ::before,
+:root[data-zen] ::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+:root[data-zen] .surface.table-area {
+  background-image: none;
+  box-shadow: none;
+  border: 1px solid var(--border-strong);
+}
+
+:root[data-zen] .playing-card.is-ace:not(.has-tint) {
+  background-image: none;
+  box-shadow: none;
+}
+
+:root[data-zen] .playing-card.has-tint {
+  background: var(--tint);
+}
+
+:root[data-zen] .playing-card.is-ace .card-symbol,
+:root[data-zen] .playing-card.is-joker .card-symbol,
+:root[data-zen] .playing-card.is-joker .card-corner {
+  filter: none;
+  text-shadow: none;
+}
+
+:root[data-zen] .playing-card.is-joker::after,
+:root[data-zen] .reaction-tray,
+:root[data-zen] .reaction-layer,
+:root[data-zen] .unseen,
+:root[data-zen] .round-delta,
+:root[data-zen] .note::before,
+:root[data-zen] .note::after {
+  display: none;
+}
+
+:root[data-zen] .note,
+:root[data-zen] .game-aside .note {
+  background-image: none;
+  transform: none;
+  border: 1px solid var(--border);
+}
