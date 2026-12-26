@@ -186,7 +186,7 @@ func TestResolveTrumpFromFlip(t *testing.T) {
 }
 
 func TestIsReaction(t *testing.T) {
-	if !IsReaction("clap") || IsReaction("<script>") {
+	if !IsReaction("clap") || !IsReaction("hurry") || !IsReaction("yellow") || IsReaction("thumbs") || IsReaction("<script>") {
 		t.Fatal("IsReaction must accept only the allow-list")
 	}
 }
