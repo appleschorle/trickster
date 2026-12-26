@@ -9,6 +9,7 @@ import {
   CrownIcon,
   SuitIcon,
 } from "./Icons";
+import { ZenToggle } from "./TopBar";
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -53,6 +54,9 @@ export const Gallery = () => (
     </Tile>
     <Tile label="Back">
       <BackIcon />
+    </Tile>
+    <Tile label="Zen toggle">
+      <ZenToggle />
     </Tile>
     <Tile label="Blocked badge">
       <span style={{ position: "relative", width: 28, height: 28 }}>

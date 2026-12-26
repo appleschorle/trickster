@@ -4,6 +4,7 @@ import type { GameState } from "../../../game/types";
 import { CardBack } from "../../components/PlayingCard";
 import { sounds } from "./sound/engine";
 import { prefersReducedMotion } from "../../a11y";
+import { isZen } from "../../components/TopBar/zen";
 import "./deal.css";
 
 const FLIGHT_MS = 420;
@@ -107,7 +108,8 @@ export function DealAnimation({ state }: { state: GameState }) {
   useLayoutEffect(() => {
     if (!fresh || document.visibilityState === "hidden") return;
     const root = document.documentElement;
-    const plan = prefersReducedMotion() ? null : planFlights(latest.current);
+    const plan =
+      prefersReducedMotion() || isZen() ? null : planFlights(latest.current);
     const timers: number[] = [];
     const finish = () => {
       delete root.dataset.dealing;
