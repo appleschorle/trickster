@@ -1,8 +1,9 @@
 .tutorial {
   padding: 0;
-  width: min(760px, 100vw);
-  max-width: 100vw;
-  max-height: 100dvh;
+  width: min(720px, 100vw - 32px);
+  height: min(780px, 100dvh - 32px);
+  max-width: none;
+  max-height: none;
   border: 1px solid var(--border);
   border-radius: 20px;
   background: var(--surface);
@@ -11,17 +12,26 @@
 }
 
 .tutorial[open] {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template:
+    "head" auto
+    "copy" auto
+    "caption" auto
+    "stage" minmax(0, 1fr)
+    "foot" auto
+    / minmax(0, 1fr);
 }
 
 .tutorial::backdrop {
   background: rgb(0 0 0 / 0.6);
 }
 
+html:has(.tutorial[open]) {
+  overflow: hidden;
+}
+
 .tutorial-head,
 .tutorial-foot {
-  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,10 +40,12 @@
 }
 
 .tutorial-head {
+  grid-area: head;
   border-bottom: 1px solid var(--border);
 }
 
 .tutorial-foot {
+  grid-area: foot;
   border-top: 1px solid var(--border);
 }
 
@@ -44,31 +56,48 @@
   height: 48px;
 }
 
-.tutorial-body {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px 16px;
-}
-
 .tutorial-copy {
+  grid-area: copy;
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: 14px 16px 0;
+}
+
+.tutorial-copy p {
+  min-height: 2lh;
+}
+
+.tutorial-caption {
+  grid-area: caption;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 38px;
+  padding: 6px 16px 0;
+  font-weight: 700;
 }
 
 .tutorial-stage {
+  grid-area: stage;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  padding-inline: 8px;
+  overflow: hidden;
+}
+
+.tutorial-fit {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  min-width: 0;
+  padding: 8px;
+  transform-origin: top center;
 }
 
-.tutorial-stage .hand-layout-toggle {
+.tutorial-stage .hand-layout-toggle,
+.tutorial-stage .play-button,
+.tutorial-stage .trick-status {
   display: none;
 }
 
@@ -101,25 +130,28 @@
   .tutorial {
     width: 100vw;
     height: 100dvh;
-    max-height: none;
     border: 0;
     border-radius: 0;
   }
 }
 
+@media (max-width: 760px) and (orientation: portrait) {
+  .tutorial-copy p {
+    min-height: 3lh;
+  }
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
-  .tutorial-body {
-    flex-direction: row;
+  .tutorial[open] {
+    grid-template:
+      "head stage" auto
+      "copy stage" auto
+      "caption stage" minmax(0, 1fr)
+      "foot stage" auto
+      / 34% minmax(0, 1fr);
+  }
+
+  .tutorial-caption {
     align-items: flex-start;
-  }
-
-  .tutorial-copy {
-    flex: 0 0 34%;
-    position: sticky;
-    top: 0;
-  }
-
-  .tutorial-stage {
-    flex: 1;
   }
 }
