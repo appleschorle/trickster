@@ -4,6 +4,8 @@ import { emitReaction, onReaction, reactionById } from "./reactions";
 it("looks reactions up by id", () => {
   expect(reactionById("clap")?.emoji).toBe("👏");
   expect(reactionById("nope")).toBeUndefined();
+  expect(reactionById("hurry")?.emoji).toBe("⏳");
+  expect(reactionById("yellow")?.emoji).toBe("🟨");
 });
 
 it("delivers known reactions to listeners until they unsubscribe", () => {
