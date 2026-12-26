@@ -7,10 +7,15 @@ import {
   ArmchairIcon,
   BackIcon,
   BlockedBadge,
+  CloseIcon,
   CrownIcon,
+  NextStepIcon,
+  PrevStepIcon,
+  RestartIcon,
   ExitIcon,
   Flag,
   RulesIcon,
+  TutorialIcon,
   SuitIcon,
 } from "./Icons";
 import { ZenToggle } from "./TopBar";
@@ -32,6 +37,13 @@ function Tile({ label, children }: { label: string; children: ReactNode }) {
     </figure>
   );
 }
+
+const CONTROLS: [string, () => ReactNode][] = [
+  ["Previous step", PrevStepIcon],
+  ["Next step", NextStepIcon],
+  ["Restart", RestartIcon],
+  ["Close", CloseIcon],
+];
 
 export const Gallery = () => (
   <div
@@ -62,12 +74,20 @@ export const Gallery = () => (
     <Tile label="Rules">
       <RulesIcon />
     </Tile>
+    <Tile label="Tutorial">
+      <TutorialIcon />
+    </Tile>
     <Tile label="Exit">
       <ExitIcon />
     </Tile>
     {LOCALES.map((locale) => (
       <Tile key={locale} label={`Flag ${locale}`}>
         <Flag locale={locale} size={36} />
+      </Tile>
+    ))}
+    {CONTROLS.map(([label, Icon]) => (
+      <Tile key={label} label={label}>
+        <Icon />
       </Tile>
     ))}
     <Tile label="Zen toggle">

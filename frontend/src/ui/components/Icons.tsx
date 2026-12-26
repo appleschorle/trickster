@@ -91,6 +91,14 @@ export function RulesIcon() {
   );
 }
 
+export function TutorialIcon() {
+  return (
+    <StrokeIcon>
+      <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01" />
+    </StrokeIcon>
+  );
+}
+
 export function ExitIcon() {
   return (
     <StrokeIcon>
@@ -302,5 +310,37 @@ export function Flag({ locale, size = 24 }: { locale: Locale; size?: number }) {
     >
       {FLAGS[locale]}
     </svg>
+  );
+}
+
+export function PrevStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M18 5L8 12l10 7zM5 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function NextStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 5l10 7-10 7zM19 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function RestartIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" />
+    </StrokeIcon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </StrokeIcon>
   );
 }

@@ -31,10 +31,14 @@
   --card-edge: #9a9a94;
 }
 
+/* Not `animation: none`: dropping it on zen-off would replay every animation. */
 :root[data-zen] *,
 :root[data-zen] ::before,
 :root[data-zen] ::after {
-  animation: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-fill-mode: none !important;
   transition: none !important;
 }
 
