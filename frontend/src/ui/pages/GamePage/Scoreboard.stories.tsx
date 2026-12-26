@@ -53,3 +53,18 @@ export const MidGameOtherTurn = () => <Frame state={midGame(6)} />;
 export const MidGameYourTurn = () => (
   <Frame state={midGame(6, { turnPlayerId: "p0" })} />
 );
+
+export const LongNames = () => {
+  const state = midGame(3);
+  return (
+    <Frame
+      state={{
+        ...state,
+        players: state.players.map((player, i) => ({
+          ...player,
+          name: i === 0 ? player.name : "Trumpelstiltskin".repeat(i),
+        })),
+      }}
+    />
+  );
+};

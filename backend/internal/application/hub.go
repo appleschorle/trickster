@@ -30,6 +30,7 @@ type Hub struct {
 	seats     SeatReleaser
 	clock     Clock
 	usage     *slog.Logger
+	configure func(*Game)
 }
 
 func NewHub(publisher Publisher, seats SeatReleaser, clock Clock) *Hub {
@@ -57,6 +58,9 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 		return errors.New("the server is full - try again later")
 	}
 	game := NewGame(gameID, playerID, seats, noMatchingBids, newUsageTracker(h.publisher, h.usage, gameID, h.clock), h.clock)
+	if h.configure != nil {
+		h.configure(game)
+	}
 	if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
