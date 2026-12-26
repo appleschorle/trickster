@@ -27,3 +27,35 @@ Each track's credit, as shown in the app's imprint:
 
 The app's playlists and its credits are both generated from
 `frontend/src/ui/pages/GamePage/sound/tracks.ts`; keep this file in step with it.
+
+## Sound effects
+
+The sound effects in `frontend/public/sfx/` are by Kenney
+([kenney.nl](https://kenney.nl)), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is
+not required but given here anyway. The zips were taken from Kenney's
+OpenGameArt uploads (kenney.nl blocks scripted downloads); each contains a CC0
+license file.
+
+- [Casino Audio](https://kenney.nl/assets/casino-audio)
+- [Interface Sounds](https://opengameart.org/content/interface-sounds)
+- [Music Jingles](https://opengameart.org/content/85-short-music-jingles)
+  (published there as "85 Short music jingles")
+
+Modifications: silence trimmed, short fades added, loudness normalised (about
+-20 LUFS for cues, about 3 dB quieter for jingles), mono MP3 at 48 kbps.
+
+| Cue                 | Files                  | Source files                                     |
+| ------------------- | ---------------------- | ------------------------------------------------ |
+| Card played         | `place-1` to `place-4` | Casino `card-place-1` to `-4`                    |
+| Card dealt          | `slide-1` to `slide-4` | Casino `card-slide-1` to `-4`                    |
+| Trick won by others | `shove-1` to `shove-3` | Casino `card-shove-1` to `-3`                    |
+| Trick won by me     | `stack-1` to `stack-3` | Casino `chips-stack-1` to `-3`                   |
+| Reaction            | `pop-1` to `pop-3`     | Interface `drop_001` to `drop_003`               |
+| Sound switched on   | `handle-1`             | Casino `chips-handle-1`                          |
+| Your turn           | `turn-1` to `turn-3`   | Interface `glass_001`, `select_005`, `glass_006` |
+| Lead taken by me    | `leadMine-1`, `-2`     | Interface `confirmation_001`, `confirmation_004` |
+| Lead taken by other | `leadOther-1`, `-2`    | Interface `bong_001`, `pluck_002`                |
+| Round over          | `round-1`              | Jingles `PIZZA10`                                |
+| Game won            | `won-1`                | Jingles `STEEL02`                                |
+| Game lost           | `lost-1`               | Jingles `STEEL01`                                |

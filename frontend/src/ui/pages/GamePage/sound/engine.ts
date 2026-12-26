@@ -1,6 +1,6 @@
 import { soundSettings } from "./settings";
+import { sfxFile, type Sfx } from "./sfx";
 import { nextTrack, type Playlist, type Track } from "./tracks";
-import * as voices from "./voices";
 
 let context: AudioContext | null = null;
 let effectsBus: GainNode | null = null;
@@ -47,27 +47,46 @@ function resumeOnGesture() {
 }
 resumeOnGesture();
 
-function effect(play: (bus: GainNode, now: number) => void) {
+const buffers = new Map<string, Promise<AudioBuffer | null>>();
+
+function decoded(ctx: BaseAudioContext, file: string) {
+  let buffer = buffers.get(file);
+  if (!buffer) {
+    buffer = fetch(`${import.meta.env.BASE_URL}sfx/${file}`)
+      .then((response) => response.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .catch(() => null);
+    buffers.set(file, buffer);
+  }
+  return buffer;
+}
+
+function sample(name: Sfx, volume = 1) {
   if (!soundSettings().effects) return;
   const ctx = audio();
   if (!ctx || !effectsBus || ctx.state !== "running") return;
-  play(effectsBus, ctx.currentTime + 0.01);
+  const bus = effectsBus;
+  void decoded(ctx, sfxFile(name)).then((buffer) => {
+    if (!buffer) return;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain).connect(bus);
+    source.start();
+  });
 }
 
 export const sounds = {
-  yourTurn: () => effect(voices.yourTurn),
-  cardPlayed: () => effect(voices.cardPlayed),
-  cardDealt: () => effect(voices.cardDealt),
-  trickWon: (mine: boolean) =>
-    effect((bus, now) => voices.trickWon(bus, now, mine)),
-  leadTaken: (mine: boolean) =>
-    effect((bus, now) => voices.leadTaken(bus, now, mine)),
-  roundOver: () => effect(voices.roundOver),
-  gameOver: (won: boolean) =>
-    effect((bus, now) => voices.gameOver(bus, now, won)),
-  toggleOn: () => effect(voices.toggleOn),
-  reaction: () =>
-    effect((bus, now) => voices.tock(bus, { at: now, freq: 980, volume: 0.1 })),
+  yourTurn: () => sample("turn"),
+  cardPlayed: () => sample("place"),
+  cardDealt: () => sample("slide", 0.7),
+  trickWon: (mine: boolean) => sample(mine ? "stack" : "shove"),
+  leadTaken: (mine: boolean) => sample(mine ? "leadMine" : "leadOther"),
+  roundOver: () => sample("round"),
+  gameOver: (won: boolean) => sample(won ? "won" : "lost"),
+  toggleOn: () => sample("handle"),
+  reaction: () => sample("pop"),
 };
 
 let player: HTMLAudioElement | null = null;

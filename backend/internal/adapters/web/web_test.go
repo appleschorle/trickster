@@ -41,6 +41,7 @@ func TestCacheControl(t *testing.T) {
 		"/":                   "no-cache",
 		"/assets/app-1a2b.js": "public, max-age=31536000, immutable",
 		"/music/lobby.mp3":    "public, max-age=604800",
+		"/sfx/place-1.mp3":    "public, max-age=604800",
 	} {
 		if got := cacheControl(path); got != want {
 			t.Errorf("cacheControl(%q) = %q, want %q", path, got, want)

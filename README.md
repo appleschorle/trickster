@@ -25,4 +25,5 @@ version as a public service, you must offer its source code to its users.
 
 The background music in `frontend/public/music/` is by Kevin MacLeod and is
 licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), not
-the AGPL; see [CREDITS.md](CREDITS.md).
+the AGPL; see [CREDITS.md](CREDITS.md). The sound effects in
+`frontend/public/sfx/` are by Kenney and are CC0.
