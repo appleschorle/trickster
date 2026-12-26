@@ -39,6 +39,15 @@ gofmt, go vet and the Go tests, then Prettier, oxlint, Vitest and the
 TypeScript build. CI additionally runs staticcheck, deadcode, knip and the
 race detector.
 
+The backend simulation tests (`TestSimulation`) play whole games from fixed
+seeds as part of `./check.sh`. After changing game rules, game flow or the
+bots, also run the soak before calling the work done, and include its result
+in the PR (CI runs 500 games):
+
+    cd backend && CGO_ENABLED=0 go test ./internal/application -run TestSimulation -sim.games=1000
+
+A failure prints the seed and a replay command.
+
 For UI changes, also look at the affected Ladle stories (`npm run ladle` in
 `frontend/`) at phone width (360px) as well as desktop. Stories render
 outside `#root`, so layout that depends on the app shell must also be

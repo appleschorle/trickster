@@ -80,3 +80,23 @@ func (c *fakeClock) Advance(d time.Duration) {
 		next.f()
 	}
 }
+
+func (c *fakeClock) advanceToNext() bool {
+	c.mu.Lock()
+	var next *fakeTimer
+	for _, t := range c.timers {
+		if !t.stopped && (next == nil || t.at.Before(next.at)) {
+			next = t
+		}
+	}
+	var wait time.Duration
+	if next != nil {
+		wait = max(next.at.Sub(c.now), 0)
+	}
+	c.mu.Unlock()
+	if next == nil {
+		return false
+	}
+	c.Advance(wait)
+	return true
+}
