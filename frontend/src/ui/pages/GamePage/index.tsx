@@ -150,7 +150,7 @@ export function GameView({
               </button>
               <button
                 type="button"
-                className="ghost-button"
+                className="ghost-button tutorial-button"
                 onClick={openTutorial}
               >
                 Tutorial
