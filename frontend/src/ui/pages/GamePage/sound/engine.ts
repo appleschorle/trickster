@@ -1,5 +1,4 @@
 import { soundSettings } from "./settings";
-import type { Skin } from "../../../skins/skin";
 import { inPlaylist, nextTrack, type Playlist, type Track } from "./tracks";
 import * as voices from "./voices";
 
@@ -73,7 +72,7 @@ export const sounds = {
 
 let player: HTMLAudioElement | null = null;
 let current: Track | null = null;
-let active: { playlist: Playlist; skin: Skin } | null = null;
+let active: { playlist: Playlist; christmas: boolean } | null = null;
 
 function musicPlayer(): HTMLAudioElement | null {
   if (player) return player;
@@ -101,15 +100,15 @@ document.addEventListener("visibilitychange", () => {
   else playMusic();
 });
 
-export function startMusic(playlist: Playlist, skin: Skin) {
+export function startMusic(playlist: Playlist, christmas: boolean) {
   if (!musicPlayer()) return;
-  active = { playlist, skin };
-  if (inPlaylist(current, playlist, skin)) playMusic();
-  else load(nextTrack(playlist, skin, current));
+  active = { playlist, christmas };
+  if (inPlaylist(current, playlist, christmas)) playMusic();
+  else load(nextTrack(playlist, christmas, current));
 }
 
 export function skipTrack() {
-  if (active) load(nextTrack(active.playlist, active.skin, current));
+  if (active) load(nextTrack(active.playlist, active.christmas, current));
 }
 
 export function stopMusic() {

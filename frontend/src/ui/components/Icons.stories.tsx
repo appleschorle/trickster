@@ -18,7 +18,7 @@ import {
   TutorialIcon,
   SuitIcon,
 } from "./Icons";
-import { SkinToggle, ZenToggle } from "./TopBar";
+import { ZenToggle } from "./TopBar";
 
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -85,9 +85,6 @@ export const Gallery = () => (
         <Flag locale={locale} size={36} />
       </Tile>
     ))}
-    <Tile label="Skin toggle">
-      <SkinToggle />
-    </Tile>
     {CONTROLS.map(([label, Icon]) => (
       <Tile key={label} label={label}>
         <Icon />

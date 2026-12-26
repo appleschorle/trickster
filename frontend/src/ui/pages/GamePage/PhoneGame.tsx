@@ -15,7 +15,6 @@ import {
   LanguageSegments,
   ThemeToggle,
   TopBar,
-  SkinToggle,
   ZenToggle,
 } from "../../components/TopBar";
 import { DealAnimation } from "./DealAnimation";
@@ -216,12 +215,6 @@ export function PhoneGame(props: PhoneGameProps) {
               <span>{t("theme.label")}</span>
               <Toolbar label={t("theme.label")}>
                 <ThemeToggle />
-              </Toolbar>
-            </div>
-            <div className="phone-menu-row">
-              <span>{t("skin.menu")}</span>
-              <Toolbar label={t("skin.menu")}>
-                <SkinToggle />
               </Toolbar>
             </div>
             <div className="phone-menu-row">

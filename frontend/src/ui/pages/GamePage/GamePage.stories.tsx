@@ -199,15 +199,15 @@ function ZenPage() {
 }
 export const ZenMode = () => <ZenPage />;
 
-function ChristmasPage({ theme }: { theme: "light" | "dark" }) {
+function ChristmasPage() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.skin = "christmas";
-    root.dataset.theme = theme;
+    root.dataset.theme = "dark";
     return () => {
-      root.dataset.skin = "classic";
+      delete root.dataset.skin;
     };
-  }, [theme]);
+  }, []);
   return (
     <Page
       setup={{
@@ -220,5 +220,4 @@ function ChristmasPage({ theme }: { theme: "light" | "dark" }) {
     />
   );
 }
-export const ChristmasLight = () => <ChristmasPage theme="light" />;
-export const ChristmasDark = () => <ChristmasPage theme="dark" />;
+export const Christmas = () => <ChristmasPage />;

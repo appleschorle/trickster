@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BackIcon } from "../../components/Icons";
 import { Brand, TopBar } from "../../components/TopBar";
-import { TRACKS } from "../GamePage/sound/tracks";
+import { ARTIST_SITES, TRACKS } from "../GamePage/sound/tracks";
 import {
   LEGAL_PLACEHOLDERS_LEFT,
   OPERATOR,
@@ -71,11 +71,13 @@ export function MusicCredits() {
     <>
       <h2>Music credits</h2>
       <ul>
-        {TRACKS.map(({ title }) => (
+        {TRACKS.map(({ title, artist }) => (
           <li key={title}>
-            "{title}" Kevin MacLeod (
-            <a href="https://incompetech.com">incompetech.com</a>) Licensed
-            under Creative Commons: By Attribution 4.0 License{" "}
+            "{title}" {artist} (
+            <a href={`https://${ARTIST_SITES[artist]}`}>
+              {ARTIST_SITES[artist]}
+            </a>
+            ) Licensed under Creative Commons: By Attribution 4.0 License{" "}
             <a href={CC_BY}>{CC_BY}</a>
           </li>
         ))}

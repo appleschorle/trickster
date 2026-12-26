@@ -111,15 +111,15 @@ export const Backs = () => (
   </Row>
 );
 
-function ChristmasCards({ theme }: { theme: "light" | "dark" }) {
+function ChristmasCards() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.skin = "christmas";
-    root.dataset.theme = theme;
+    root.dataset.theme = "dark";
     return () => {
-      root.dataset.skin = "classic";
+      delete root.dataset.skin;
     };
-  }, [theme]);
+  }, []);
   return (
     <Row>
       {SIZES.map((size) => (
@@ -131,8 +131,7 @@ function ChristmasCards({ theme }: { theme: "light" | "dark" }) {
     </Row>
   );
 }
-export const ChristmasLight = () => <ChristmasCards theme="light" />;
-export const ChristmasDark = () => <ChristmasCards theme="dark" />;
+export const Christmas = () => <ChristmasCards />;
 
 type PlaygroundArgs = {
   kind: Card["kind"];

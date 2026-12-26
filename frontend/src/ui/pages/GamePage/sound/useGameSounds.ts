@@ -4,7 +4,7 @@ import type { GameState } from "../../../../game/types";
 import { sounds, startMusic, stopMusic } from "./engine";
 import { useSoundSettings } from "./settings";
 import { buzzForTurn } from "./haptics";
-import { useSkin } from "../../../skins/skin";
+import { useTheme } from "../../../components/TopBar/theme";
 
 function leaderChanged(before: GameState, state: GameState): boolean {
   const { winningCardId, plays } = state.currentTrick;
@@ -58,13 +58,13 @@ export function useGameSounds(state: GameState) {
 
 export function useBackgroundMusic(state: GameState | null) {
   const { music } = useSoundSettings();
-  const skin = useSkin();
+  const christmas = useTheme() === "christmas";
   const playing = music && state?.phase !== "finished";
   const playlist = !state || state.phase === "lobby" ? "lobby" : "game";
 
   useEffect(() => {
     if (!playing) return;
-    startMusic(playlist, skin);
+    startMusic(playlist, christmas);
     return stopMusic;
-  }, [playing, playlist, skin]);
+  }, [playing, playlist, christmas]);
 }

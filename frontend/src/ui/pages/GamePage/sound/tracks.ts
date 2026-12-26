@@ -1,70 +1,121 @@
-import type { Skin } from "../../../skins/skin";
-
 export type Playlist = "lobby" | "game";
+
+export const ARTIST_SITES = {
+  "Kevin MacLeod": "incompetech.com",
+  "Shane Ivers": "www.silvermansound.com",
+} as const;
 
 export interface Track {
   title: string;
   file: string;
   playlist: Playlist;
-  skin?: Skin;
+  artist: keyof typeof ARTIST_SITES;
+  christmas?: boolean;
 }
 
 export const TRACKS: readonly Track[] = [
-  { title: "Lobby Time", file: "lobby-time.mp3", playlist: "lobby" },
-  { title: "Airport Lounge", file: "airport-lounge.mp3", playlist: "lobby" },
-  { title: "Samba Isobel", file: "samba-isobel.mp3", playlist: "lobby" },
-  { title: "Bossa Antigua", file: "bossa-antigua.mp3", playlist: "game" },
-  { title: "Past Sadness", file: "past-sadness.mp3", playlist: "game" },
-  { title: "Late Night Radio", file: "late-night-radio.mp3", playlist: "game" },
-  { title: "Cool Vibes", file: "cool-vibes.mp3", playlist: "game" },
   {
-    title: "Deck the Halls A",
-    file: "deck-the-halls-piano.mp3",
+    title: "Lobby Time",
+    file: "lobby-time.mp3",
     playlist: "lobby",
-    skin: "christmas",
+    artist: "Kevin MacLeod",
   },
   {
-    title: "Jingle Bells (Calm)",
-    file: "jingle-bells-calm.mp3",
+    title: "Airport Lounge",
+    file: "airport-lounge.mp3",
     playlist: "lobby",
-    skin: "christmas",
+    artist: "Kevin MacLeod",
   },
   {
-    title: "It Came Upon a Midnight Clear",
-    file: "midnight-clear.mp3",
-    playlist: "game",
-    skin: "christmas",
+    title: "Samba Isobel",
+    file: "samba-isobel.mp3",
+    playlist: "lobby",
+    artist: "Kevin MacLeod",
   },
   {
-    title: "Winter Chimes",
-    file: "winter-chimes.mp3",
+    title: "Bossa Antigua",
+    file: "bossa-antigua.mp3",
     playlist: "game",
-    skin: "christmas",
+    artist: "Kevin MacLeod",
   },
   {
-    title: "Silent Night",
-    file: "silent-night.mp3",
+    title: "Past Sadness",
+    file: "past-sadness.mp3",
     playlist: "game",
-    skin: "christmas",
+    artist: "Kevin MacLeod",
+  },
+  {
+    title: "Late Night Radio",
+    file: "late-night-radio.mp3",
+    playlist: "game",
+    artist: "Kevin MacLeod",
+  },
+  {
+    title: "Cool Vibes",
+    file: "cool-vibes.mp3",
+    playlist: "game",
+    artist: "Kevin MacLeod",
+  },
+  {
+    title: "Merry Christmas",
+    file: "merry-christmas.mp3",
+    playlist: "lobby",
+    artist: "Shane Ivers",
+    christmas: true,
+  },
+  {
+    title: "Ding Dong",
+    file: "ding-dong.mp3",
+    playlist: "lobby",
+    artist: "Shane Ivers",
+    christmas: true,
+  },
+  {
+    title: "Christmas Spirit",
+    file: "christmas-spirit.mp3",
+    playlist: "game",
+    artist: "Shane Ivers",
+    christmas: true,
+  },
+  {
+    title: "Nouvelle Noel",
+    file: "nouvelle-noel.mp3",
+    playlist: "game",
+    artist: "Kevin MacLeod",
+    christmas: true,
+  },
+  {
+    title: "Deck the Halls B",
+    file: "deck-the-halls.mp3",
+    playlist: "game",
+    artist: "Kevin MacLeod",
+    christmas: true,
+  },
+  {
+    title: "We Wish you a Merry Christmas",
+    file: "we-wish-you.mp3",
+    playlist: "game",
+    artist: "Kevin MacLeod",
+    christmas: true,
   },
 ];
 
 export function inPlaylist(
   track: Track | null,
   playlist: Playlist,
-  skin: Skin,
+  christmas: boolean,
 ): boolean {
-  return track?.playlist === playlist && (track.skin ?? "classic") === skin;
+  return track?.playlist === playlist && !!track.christmas === christmas;
 }
 
 export function nextTrack(
   playlist: Playlist,
-  skin: Skin,
+  christmas: boolean,
   current: Track | null,
   random = Math.random,
 ): Track {
   const choices = TRACKS.filter(
-    (track) => inPlaylist(track, playlist, skin) && track !== current,
+    (track) => inPlaylist(track, playlist, christmas) && track !== current,
   );
   return choices[Math.floor(random() * choices.length)];
 }
