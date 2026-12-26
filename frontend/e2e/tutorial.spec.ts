@@ -10,7 +10,7 @@ test("tutorial plays through to the closing screen and returns to the lobby", as
   const dialog = page.getByRole("dialog");
   const done = dialog.getByRole("button", { name: "Start playing" });
   const next = dialog.getByRole("button", { name: "Next step" });
-  const spades = dialog.getByRole("button", { name: "Spades" });
+  const spades = dialog.getByRole("button", { name: "Spades", exact: true });
   const bid = dialog.getByRole("spinbutton");
   const card = dialog.locator(".hand-card:enabled").first();
 
