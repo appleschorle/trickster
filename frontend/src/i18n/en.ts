@@ -26,9 +26,10 @@ export const en = {
   "app.cancelled": "The game was cancelled.",
 
   "language.label": "Language",
-  "theme.toLight": "Switch to light theme",
-  "theme.toDark": "Switch to dark theme",
-  "theme.label": "Light or dark",
+  "theme.to.light": "Switch to light theme",
+  "theme.to.dark": "Switch to dark theme",
+  "theme.to.christmas": "Switch to Christmas theme",
+  "theme.label": "Theme",
   "zen.label": "Zen mode: calmer table and plain cards",
   "zen.menu": "Zen mode",
   "music.off": "Turn music off",

@@ -34,9 +34,10 @@ export const lt: Dictionary = {
   "app.cancelled": "Žaidimas buvo atšauktas.",
 
   "language.label": "Kalba",
-  "theme.toLight": "Perjungti į šviesią temą",
-  "theme.toDark": "Perjungti į tamsią temą",
-  "theme.label": "Šviesi ar tamsi",
+  "theme.to.light": "Perjungti į šviesią temą",
+  "theme.to.dark": "Perjungti į tamsią temą",
+  "theme.to.christmas": "Perjungti į kalėdinę temą",
+  "theme.label": "Tema",
   "zen.label": "Zen režimas: ramesnis stalas ir paprastos kortos",
   "zen.menu": "Zen režimas",
   "music.off": "Išjungti muziką",

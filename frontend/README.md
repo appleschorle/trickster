@@ -45,7 +45,7 @@ All colours, textures and shadows come from custom properties defined in `src/ui
 - paper notes: `--paper*`, `--tape`, `--highlighter`; whiteboard: `--board*`, `--marker-*`
 - shadows: `--shadow-ink`, `--surface-shadow`, `--card-shadow`
 
-A skin is a `:root[data-skin="name"]` block that redefines tokens, plus an optional `:root[data-skin="name"][data-theme="dark"]` block, and adds its assets, for example `--table-texture: url("./assets/felt.webp")`. Put it after `tokens.css`: it ties with the dark block on specificity and wins by order, so every token the skin sets also needs a dark variant. Zen mode is built the same way (`src/ui/zen.css`). The `data-skin` switch itself and a Christmas skin come next.
+A skin is a `:root[data-skin="name"]` block that redefines tokens and adds its assets. The Christmas skin (`src/ui/skins/christmas.css`) is the third step of the theme button, after light and dark: `theme.ts` sets `data-skin="christmas"` together with `data-theme="dark"`, so the skin only states what differs from dark. Import skins after `tokens.css`: they tie with the dark block on specificity and win by order. Zen mode is built the same way (`src/ui/zen.css`).
 
 ## Layout
 

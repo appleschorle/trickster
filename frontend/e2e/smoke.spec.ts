@@ -3,10 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 const PHONE = { width: 390, height: 844 };
 
 async function expectNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
 }
 
 async function playUntilRoundEnds(page: Page) {
@@ -84,4 +87,29 @@ test("lobby to the end of a round", async ({ page }, testInfo) => {
   });
 
   expect(problems).toEqual([]);
+});
+
+test("music follows the theme and loads only when on", async ({ page }) => {
+  const tracks: string[] = [];
+  page.on("request", (request) => {
+    const file = new URL(request.url()).pathname.match(/\/music\/(.+)$/);
+    if (file && !tracks.includes(file[1])) tracks.push(file[1]);
+  });
+  const christmas = /^(merry-christmas|ding-dong)\.mp3$/;
+  const theme = page.getByRole("button", { name: /^Switch to \w+ theme$/ });
+  await page.emulateMedia({ colorScheme: "dark" });
+
+  await page.goto("/");
+  await theme.click();
+  await expect(page.locator("html")).toHaveAttribute("data-skin", "christmas");
+  await page.waitForTimeout(500);
+  expect(tracks).toEqual([]);
+
+  await page.getByRole("button", { name: "Turn music on" }).click();
+  await expect.poll(() => tracks.length).toBe(1);
+  expect(tracks[0]).toMatch(christmas);
+
+  await theme.click();
+  await expect.poll(() => tracks.length).toBe(2);
+  expect(tracks[1]).not.toMatch(christmas);
 });

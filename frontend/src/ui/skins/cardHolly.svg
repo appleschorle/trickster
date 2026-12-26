@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 120" preserveAspectRatio="none">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q3-2 3-6Q7-4 9-7Q11-4 15-5Q15-2 20 0Q15 2 15 5Q11 4 9 7Q7 4 3 6Q3 2 0 0Z" fill="#1f7a45" stroke="#f6eedd" stroke-width="1" />
+      <path d="M2 0H17" stroke="#8fcf9f" stroke-width=".9" />
+    </g>
+    <g id="sprig">
+      <use href="#leaf" transform="translate(71 13) rotate(172)" />
+      <use href="#leaf" transform="translate(71 13) rotate(98)" />
+      <g fill="#c8202b" stroke="#f6eedd" stroke-width=".7">
+        <circle cx="73" cy="11" r="3.6" />
+        <circle cx="68" cy="13" r="3.4" />
+        <circle cx="72.5" cy="16.5" r="3.4" />
+      </g>
+      <g fill="#fff" opacity=".8">
+        <circle cx="72" cy="10" r=".9" />
+        <circle cx="67" cy="12" r=".9" />
+        <circle cx="71.5" cy="15.5" r=".9" />
+      </g>
+    </g>
+  </defs>
+  <use href="#sprig" />
+  <use href="#sprig" transform="rotate(180 42 60)" />
+</svg>

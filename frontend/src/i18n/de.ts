@@ -26,9 +26,10 @@ export const de: Dictionary = {
   "app.cancelled": "Das Spiel wurde abgebrochen.",
 
   "language.label": "Sprache",
-  "theme.toLight": "Zum hellen Design wechseln",
-  "theme.toDark": "Zum dunklen Design wechseln",
-  "theme.label": "Hell oder dunkel",
+  "theme.to.light": "Zum hellen Design wechseln",
+  "theme.to.dark": "Zum dunklen Design wechseln",
+  "theme.to.christmas": "Zum Weihnachts-Design wechseln",
+  "theme.label": "Design",
   "zen.label": "Zen-Modus: ruhigerer Tisch und schlichte Karten",
   "zen.menu": "Zen-Modus",
   "music.off": "Musik ausschalten",

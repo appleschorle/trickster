@@ -2104,6 +2104,10 @@ button:disabled {
     grid-template-columns: auto 1fr;
   }
 
+  .top-bar-side.is-end {
+    flex-wrap: wrap;
+  }
+
   .top-bar-center {
     grid-column: 1 / -1;
     grid-row: 2;

@@ -1,5 +1,5 @@
 import { soundSettings } from "./settings";
-import { nextTrack, type Playlist, type Track } from "./tracks";
+import { inPlaylist, nextTrack, type Playlist, type Track } from "./tracks";
 import * as voices from "./voices";
 
 let context: AudioContext | null = null;
@@ -72,7 +72,7 @@ export const sounds = {
 
 let player: HTMLAudioElement | null = null;
 let current: Track | null = null;
-let active: Playlist | null = null;
+let active: { playlist: Playlist; christmas: boolean } | null = null;
 
 function musicPlayer(): HTMLAudioElement | null {
   if (player) return player;
@@ -100,15 +100,15 @@ document.addEventListener("visibilitychange", () => {
   else playMusic();
 });
 
-export function startMusic(playlist: Playlist) {
+export function startMusic(playlist: Playlist, christmas: boolean) {
   if (!musicPlayer()) return;
-  active = playlist;
-  if (current?.playlist === playlist) playMusic();
-  else load(nextTrack(playlist, current));
+  active = { playlist, christmas };
+  if (inPlaylist(current, playlist, christmas)) playMusic();
+  else load(nextTrack(playlist, christmas, current));
 }
 
 export function skipTrack() {
-  if (active) load(nextTrack(active, current));
+  if (active) load(nextTrack(active.playlist, active.christmas, current));
 }
 
 export function stopMusic() {

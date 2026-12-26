@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ACE_RANK, JOKER_RANK, SUITS, type Card } from "../../../game/types";
 import { ace, joker, suited } from "../../../testing/fixtures";
 import { CardBack, CardFace, type CardSize } from ".";
@@ -110,6 +110,28 @@ export const Backs = () => (
     ))}
   </Row>
 );
+
+function ChristmasCards() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.skin = "christmas";
+    root.dataset.theme = "dark";
+    return () => {
+      delete root.dataset.skin;
+    };
+  }, []);
+  return (
+    <Row>
+      {SIZES.map((size) => (
+        <CardBack key={size} size={size} label="Face-down card" />
+      ))}
+      {SAMPLE.map((card) => (
+        <CardFace key={card.id} card={card} label={cardLabel(card)} />
+      ))}
+    </Row>
+  );
+}
+export const Christmas = () => <ChristmasCards />;
 
 type PlaygroundArgs = {
   kind: Card["kind"];

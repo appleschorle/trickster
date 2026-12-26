@@ -5,7 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { toggleTheme, useTheme } from "./theme";
+import { cycleTheme, nextTheme, useTheme, type Theme } from "./theme";
 import { toggleZen, useZen } from "./zen";
 import { Flag, StrokeIcon } from "../Icons";
 import { Toolbar, ToolbarButton } from "../Toolbar";
@@ -37,12 +37,26 @@ function SunIcon() {
   );
 }
 
-export function ThemeToggle() {
-  const theme = useTheme();
-  const label = theme === "dark" ? t("theme.toLight") : t("theme.toDark");
+function SnowflakeIcon() {
   return (
-    <ToolbarButton label={label} onClick={toggleTheme}>
-      {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+    <StrokeIcon>
+      <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2.5L15 4M9 20l3-2.5L15 20" />
+    </StrokeIcon>
+  );
+}
+
+const THEME_ICONS: Record<Theme, () => ReactNode> = {
+  light: SunIcon,
+  dark: MoonIcon,
+  christmas: SnowflakeIcon,
+};
+
+export function ThemeToggle() {
+  const next = nextTheme(useTheme());
+  const Icon = THEME_ICONS[next];
+  return (
+    <ToolbarButton label={t(`theme.to.${next}`)} onClick={cycleTheme}>
+      <Icon />
     </ToolbarButton>
   );
 }

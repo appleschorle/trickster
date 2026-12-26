@@ -198,3 +198,26 @@ function ZenPage() {
   );
 }
 export const ZenMode = () => <ZenPage />;
+
+function ChristmasPage() {
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.skin = "christmas";
+    root.dataset.theme = "dark";
+    return () => {
+      delete root.dataset.skin;
+    };
+  }, []);
+  return (
+    <Page
+      setup={{
+        players: 4,
+        phase: "playing",
+        roundNumber: 6,
+        played: 2,
+        myTurn: true,
+      }}
+    />
+  );
+}
+export const Christmas = () => <ChristmasPage />;
