@@ -88,7 +88,7 @@ export function DisplayToolbar() {
   );
 }
 
-function LanguagePicker() {
+export function LanguagePicker() {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);

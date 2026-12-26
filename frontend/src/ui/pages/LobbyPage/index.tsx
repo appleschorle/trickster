@@ -6,13 +6,14 @@ import {
   type TableMode,
   type TableRequest,
 } from "../../../game/connection";
-import { RulesIcon } from "../../components/Icons";
+import { RulesIcon, TutorialIcon } from "../../components/Icons";
 import { Toolbar, ToolbarButton } from "../../components/Toolbar";
 import { DisplayToolbar } from "../../components/TopBar";
 import { MusicToggle } from "../GamePage/sound/SoundToggle";
 import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
 import { isLobbyTab, panelId, tabId, type LobbyTab } from "./tabs";
+import { openTutorial } from "../../tutorial/openState";
 import "./lobby.css";
 import { t } from "../../../i18n";
 
@@ -129,6 +130,9 @@ export function LobbyView({
         <Toolbar label={t("toolbar.game")}>
           <ToolbarButton label={t("app.rules")} onClick={onShowRules}>
             <RulesIcon />
+          </ToolbarButton>
+          <ToolbarButton label={t("tutorial.open")} onClick={openTutorial}>
+            <TutorialIcon />
           </ToolbarButton>
         </Toolbar>
         <MusicToggle />

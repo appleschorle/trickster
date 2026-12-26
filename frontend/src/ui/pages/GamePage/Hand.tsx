@@ -8,7 +8,7 @@ import {
 import { cardLabel } from "../../components/PlayingCard/cardLabel";
 import { BlockedBadge } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
-import { setHandLayout, useHandLayout } from "./handLayout";
+import { setHandLayout, useHandLayout, type HandLayout } from "./handLayout";
 import { t } from "../../../i18n";
 
 // If the server rejects a play the card must reappear, so the fade is undone after this long.
@@ -103,13 +103,16 @@ function LayoutIcon({ overlap }: { overlap: boolean }) {
 export function Hand({
   state,
   onPlayCard,
+  forcedLayout,
 }: {
   state: GameState;
   onPlayCard: (cardId: string) => void;
+  forcedLayout?: HandLayout;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
   const [leaving, setLeaving] = useState<string | null>(null);
-  const layout = useHandLayout();
+  const storedLayout = useHandLayout();
+  const layout = forcedLayout ?? storedLayout;
   const isMyTurnToPlay =
     state.phase === "playing" && state.turnPlayerId === state.selfPlayerId;
   const canSelect =

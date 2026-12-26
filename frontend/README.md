@@ -30,6 +30,8 @@ tab stops retrying and offers to take it back.
 
 UI text lives in `src/i18n/`: `en.ts` is the source of truth and `de.ts` / `lt.ts` are typed against it, so a missing key fails `tsc`. Use `t("key", { param })` in components; plural entries are `{ one, few, other }` objects chosen by `Intl.PluralRules` from the `count` param. Server errors arrive as `error.<code>` keys.
 
+Tutorial steps hold keys (`tutorial.title.*`, `tutorial.text.*`, `tutorial.nudge.*`) and are rendered with `stepText(step, lang)`, which fills card and suit names from `card.ofSuit` and `suit.*`; write card names in a nominative position (after a colon or dash) so Lithuanian needs no case agreement.
+
 To add a language: create `xx.ts` typed as `Dictionary`, register it in `LOCALE_NAMES` and `DICTIONARIES` in `src/i18n/index.ts`, and add its `latin-ext` fonts if it needs more than basic Latin. In Ladle, append `?lang=xx` to view stories in it.
 
 ## Theming and skins

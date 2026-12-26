@@ -404,6 +404,63 @@ export const en = {
   "error.joinFirst": "Join a game first",
   "error.unknownType": "Unknown message",
   "error.alreadySeated": "You're already in a game",
+  "tutorial.open": "Tutorial",
+  "tutorial.progress": "Step {step} of {total}",
+  "tutorial.progressLabel": "Tutorial progress",
+  "tutorial.prev": "Previous step",
+  "tutorial.next": "Next step",
+  "tutorial.restart": "Restart",
+  "tutorial.close": "Close tutorial",
+  "tutorial.doneTitle": "You're ready to play!",
+  "tutorial.doneText":
+    "That's all the rules. Bid with care, follow suit, and enjoy the table.",
+  "tutorial.start": "Start playing",
+  "tutorial.title.goal": "The goal",
+  "tutorial.title.terms": "Terms",
+  "tutorial.title.trump": "Trump",
+  "tutorial.title.bidding": "Bidding",
+  "tutorial.title.trick": "Playing a trick",
+  "tutorial.title.scoring": "Scoring",
+  "tutorial.text.goal":
+    "Trickster is a trick-taking card game. Each round you predict how many tricks you will win, then try to win exactly that many.",
+  "tutorial.text.scoreSheet":
+    "Exact bids pay: hit your bid for 20 points plus 10 per trick. Miss it and you lose 10 per trick you were off. The score sheet keeps every player's bid, tricks won and points.",
+  "tutorial.text.round":
+    "A round is one deal: everyone bids, then plays every card in hand. Round 1 has one card each, and each round adds one more. This demo jumps to round 3.",
+  "tutorial.text.suits":
+    "The 60 cards come in four suits, {hearts}, {diamonds}, {clubs} and {spades}, ranked 1 to 13. A higher rank beats a lower one of the same suit. Your hand holds three cards.",
+  "tutorial.text.wild":
+    "Aces and Jokers have no suit. An Ace beats everything, a Joker loses to everything, and both can always be played. You hold a Joker.",
+  "tutorial.text.dealer":
+    "The dealer deals, bids last, and picks trump when an Ace is flipped. You deal this round, and the flipped card is an Ace.",
+  "tutorial.text.trump":
+    "Trump is the suit that beats every other suit. You choose it: pick {spades}, the suit of the {s6} in your hand.",
+  "tutorial.nudge.trump": "Pick {spades}: your {s6} is a trump.",
+  "tutorial.text.bid":
+    "A bid predicts how many tricks you will win. Ana bid 2 and Ben bid 1. Your trump {s6} can win a trick, your Joker can't: bid 1.",
+  "tutorial.nudge.bid": "Try bidding 1: your trump {s6} wins one.",
+  "tutorial.text.bidTotal":
+    "The bids total 4 for 3 tricks. Matching totals are allowed at this table; a table can turn on “{option}” to forbid the dealer from matching.",
+  "tutorial.text.led":
+    "A trick is one card from each player. Play starts after the dealer: Ana led {h10}, so {hearts} is the led suit.",
+  "tutorial.text.follow":
+    "You must follow the led suit if you can, so your {s6} is blocked. Aces and Jokers can always be played. Play {h4}.",
+  "tutorial.nudge.follow": "Follow suit: play {h4}.",
+  "tutorial.text.trickWon":
+    "The highest card of the led suit wins: {h10}, played by Ana. The winner of a trick leads the next one.",
+  "tutorial.text.trumpPlay":
+    "Ana led {c9} and Ben followed. You have no cards of the led suit, so any card is legal. Trump beats every other suit: play {s6}.",
+  "tutorial.nudge.trumpPlay": "Play {s6}: trump wins.",
+  "tutorial.text.trumpWon":
+    "Your trump beat the led suit, so you win the trick and lead next.",
+  "tutorial.text.joker":
+    "Your last card is the Joker. It has no suit, so the next suited card sets the led suit. Play it.",
+  "tutorial.text.aceWins":
+    "Ana's Ace wins: the first Ace beats every card, even trump, and a Joker always loses.",
+  "tutorial.text.recap":
+    "Ana bid 2 and won 2: +40. You bid 1 and won 1: +30. Ben bid 1 but won 0, one off: −10.",
+  "tutorial.text.final":
+    "The score sheet keeps the totals, and the highest total wins after the last round. Bid what you can win, and follow suit unless you play an Ace or Joker.",
 } satisfies Record<string, string | Plural>;
 
 export type Key = keyof typeof en;
