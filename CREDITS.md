@@ -27,3 +27,23 @@ Each track's credit, as shown in the app's imprint:
 
 The app's playlists and its credits are both generated from
 `frontend/src/ui/pages/GamePage/sound/tracks.ts`; keep this file in step with it.
+
+## Sound effects
+
+The sound effects in `frontend/public/sfx/` come from
+[Casino Audio](https://kenney.nl/assets/casino-audio) by Kenney
+([kenney.nl](https://kenney.nl)), released under
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Attribution is
+not required but given here anyway.
+
+Modifications: silence trimmed, loudness normalised to -20 LUFS, mono MP3 at
+48 kbps.
+
+| Cue                 | Files                                         | Source files                  |
+| ------------------- | --------------------------------------------- | ----------------------------- |
+| Card played         | `place-1` to `place-4`                        | `card-place-1` to `-4`        |
+| Card dealt          | `slide-1` to `slide-4`                        | `card-slide-1` to `-4`        |
+| Trick won by others | `shove-1` to `shove-3`                        | `card-shove-1` to `-3`        |
+| Trick won by me     | `stack-1` to `stack-3`                        | `chips-stack-1` to `-3`       |
+| Reaction            | `chip-1` to `chip-3`                          | `chip-lay-1` to `-3`          |
+| Sound switched on   | `handle-1`                                    | `chips-handle-1`              |

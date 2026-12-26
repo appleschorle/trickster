@@ -61,7 +61,7 @@ const CC_BY = "http://creativecommons.org/licenses/by/4.0/";
 export function MusicCredits() {
   return (
     <>
-      <h2>Music credits</h2>
+      <h2>Music and sound credits</h2>
       <ul>
         {TRACKS.map(({ title }) => (
           <li key={title}>
@@ -71,6 +71,10 @@ export function MusicCredits() {
             <a href={CC_BY}>{CC_BY}</a>
           </li>
         ))}
+        <li>
+          Sound effects: Casino Audio by Kenney (
+          <a href="https://kenney.nl">kenney.nl</a>), CC0 1.0
+        </li>
       </ul>
     </>
   );
