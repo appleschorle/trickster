@@ -76,7 +76,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 		newDeck:        func() []domain.Card { return domain.Shuffle(domain.CreateDeck()) },
-		strategy:       simStrategy(clock),
+		strategy:       simStrategy(clock.Now().UnixNano()),
 	}
 }
 

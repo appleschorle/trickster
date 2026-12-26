@@ -92,8 +92,8 @@ export const FrozenMidFlight = () => {
       ["p1", "clap"],
       ["p2", "fire"],
       ["p3", "wow"],
-      ["p0", "thumbs"],
-      ["p5", "phew"],
+      ["p0", "hurry"],
+      ["p5", "yellow"],
       ["p4", "cards"],
     ];
     const timer = window.setTimeout(() => {

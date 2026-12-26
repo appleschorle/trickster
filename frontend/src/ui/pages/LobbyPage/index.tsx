@@ -6,11 +6,9 @@ import {
   type TableMode,
   type TableRequest,
 } from "../../../game/connection";
-import {
-  LanguagePicker,
-  ThemeToggle,
-  ZenToggle,
-} from "../../components/TopBar";
+import { RulesIcon } from "../../components/Icons";
+import { Toolbar, ToolbarButton } from "../../components/Toolbar";
+import { DisplayToolbar } from "../../components/TopBar";
 import { MusicToggle } from "../GamePage/sound/SoundToggle";
 import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
@@ -128,13 +126,13 @@ export function LobbyView({
   return (
     <div className="home lounge">
       <div className="home-theme">
-        <button type="button" className="ghost-button" onClick={onShowRules}>
-          {t("app.rules")}
-        </button>
+        <Toolbar label={t("toolbar.game")}>
+          <ToolbarButton label={t("app.rules")} onClick={onShowRules}>
+            <RulesIcon />
+          </ToolbarButton>
+        </Toolbar>
         <MusicToggle />
-        <ZenToggle />
-        <LanguagePicker />
-        <ThemeToggle />
+        <DisplayToolbar />
       </div>
       <div className="home-hero">
         <CardFan />

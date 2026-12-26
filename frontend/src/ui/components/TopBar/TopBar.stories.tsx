@@ -2,8 +2,11 @@ import type { GameState } from "../../../game/types";
 import { baseState } from "../../../testing/fixtures";
 import { RoundCounter } from "../../pages/GamePage/RoundCounter";
 import { SoundToggle } from "../../pages/GamePage/sound/SoundToggle";
-import { BackIcon } from "../Icons";
+import { BackIcon, ExitIcon, RulesIcon } from "../Icons";
+import { Toolbar, ToolbarButton } from "../Toolbar";
 import { Brand, TopBar } from ".";
+
+const noop = () => {};
 
 function round(
   roundNumber: number,
@@ -33,15 +36,17 @@ function GameBar({
       center={<RoundCounter state={state} />}
       end={
         <>
-          {canCancel && (
-            <button type="button" className="danger-button">
-              Cancel game
-            </button>
-          )}
+          <Toolbar label="Game">
+            <ToolbarButton label="Rules" onClick={noop}>
+              <RulesIcon />
+            </ToolbarButton>
+            {canCancel && (
+              <ToolbarButton label="Cancel game" onClick={noop} danger>
+                <ExitIcon />
+              </ToolbarButton>
+            )}
+          </Toolbar>
           <SoundToggle />
-          <button type="button" className="ghost-button">
-            Rules
-          </button>
         </>
       }
     />

@@ -207,16 +207,82 @@ button:disabled {
   color: var(--text);
 }
 
+.toolbar {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.toolbar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  transition: background 0.12s ease;
+}
+
 .language-select {
   height: 44px;
   padding: 0 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface);
+  border: 0;
+  background: transparent;
   color: var(--text);
   font: inherit;
   font-size: 14px;
   font-weight: 600;
+}
+
+.language-select:hover {
+  background: var(--subtle);
+}
+
+.language-select:focus-visible {
+  outline-offset: -3px;
+}
+
+.language-select + .toolbar-button {
+  border-left: 1px solid var(--border);
+}
+
+.toolbar-button + .toolbar-button {
+  border-left: 1px solid var(--border);
+}
+
+.toolbar-button:hover {
+  background: var(--subtle);
+}
+
+.toolbar-button:active {
+  background: var(--border);
+}
+
+.toolbar-button:focus-visible {
+  outline-offset: -3px;
+}
+
+.toolbar-button[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.toolbar-button[aria-pressed="true"] {
+  background: var(--subtle);
+  box-shadow: inset 0 -3px 0 currentColor;
+}
+
+.toolbar-button.is-danger {
+  color: var(--danger);
+}
+
+.toolbar-button.is-danger:hover {
+  background: var(--danger-bg);
 }
 
 .primary-button:disabled,
@@ -597,6 +663,8 @@ button:disabled {
   top: 24px;
   right: 28px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -1971,10 +2039,6 @@ button:disabled {
   }
 
   .round-cards {
-    margin-left: 6px;
-  }
-
-  .top-bar .wide-only {
     display: none;
   }
 
@@ -2004,8 +2068,7 @@ button:disabled {
     display: none;
   }
 
-  .top-bar .ghost-button,
-  .top-bar .danger-button {
+  .top-bar .ghost-button {
     padding: 0 12px;
   }
 
@@ -2103,25 +2166,10 @@ button:disabled {
     gap: 6px;
   }
 
-  .top-bar .ghost-button,
-  .top-bar .danger-button {
+  .top-bar .ghost-button {
     height: 36px;
     padding: 0 10px;
     font-size: 13px;
-  }
-
-  .top-bar .icon-button {
-    width: 36px;
-    height: 36px;
-  }
-
-  .top-bar .language-select {
-    height: 36px;
-    font-size: 13px;
-  }
-
-  .wide-only {
-    display: none;
   }
 
   .round-number {

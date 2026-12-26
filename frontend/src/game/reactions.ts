@@ -1,6 +1,7 @@
 import type { Key } from "../i18n/en";
 
-export type ReactionId = "clap" | "phew" | "cards" | "fire" | "wow" | "thumbs";
+export type ReactionId =
+  "clap" | "phew" | "cards" | "fire" | "wow" | "hurry" | "yellow";
 
 interface ReactionDef {
   id: ReactionId;
@@ -14,7 +15,8 @@ export const REACTIONS: readonly ReactionDef[] = [
   { id: "cards", emoji: "🃏", label: "reaction.cards" },
   { id: "fire", emoji: "🔥", label: "reaction.fire" },
   { id: "wow", emoji: "😮", label: "reaction.wow" },
-  { id: "thumbs", emoji: "👍", label: "reaction.thumbs" },
+  { id: "hurry", emoji: "⏳", label: "reaction.hurry" },
+  { id: "yellow", emoji: "🟨", label: "reaction.yellow" },
 ];
 
 export function reactionById(id: string): ReactionDef | undefined {

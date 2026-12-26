@@ -36,6 +36,9 @@ export const de: Dictionary = {
   "music.next": "Nächster Titel",
   "sound.off": "Soundeffekte ausschalten",
   "sound.on": "Soundeffekte einschalten",
+  "toolbar.game": "Spiel",
+  "toolbar.audio": "Ton",
+  "toolbar.display": "Anzeige",
   "sound.label": "Sound und Musik",
 
   "footer.privacy": "Datenschutz",
@@ -68,9 +71,6 @@ export const de: Dictionary = {
   "lobby.joinGame": "Beitreten",
 
   "game.over": "Spiel vorbei",
-  "game.cancel": "Abbrechen",
-  "game.cancelHost": "",
-  "game.cancelOffline": " (Gastgeber offline)",
   "game.cancelFull": "Spiel abbrechen",
   "game.cancelFullOffline": "Spiel abbrechen (Gastgeber offline)",
   "game.cancelConfirm": "Das Spiel für alle abbrechen?",
@@ -313,7 +313,8 @@ export const de: Dictionary = {
   "reaction.cards": "Schöne Karte",
   "reaction.fire": "Läuft bei dir",
   "reaction.wow": "Wow",
-  "reaction.thumbs": "Daumen hoch",
+  "reaction.hurry": "Beeil dich",
+  "reaction.yellow": "Gelbe Karte",
 
   "rules.title": "Regeln",
   "rules.howTo": "So wird gespielt",

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
 import { StrokeIcon } from "../Icons";
+import { Toolbar, ToolbarButton } from "../Toolbar";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
 import {
   LOCALES,
@@ -41,34 +42,33 @@ export function ThemeToggle() {
   const theme = useTheme();
   const label = theme === "dark" ? t("theme.toLight") : t("theme.toDark");
   return (
-    <button
-      type="button"
-      className="icon-button"
-      onClick={toggleTheme}
-      aria-label={label}
-      title={label}
-    >
+    <ToolbarButton label={label} onClick={toggleTheme}>
       {theme === "dark" ? <SunIcon /> : <MoonIcon />}
-    </button>
+    </ToolbarButton>
   );
 }
 
 export function ZenToggle() {
   const zen = useZen();
-  const label = t("zen.label");
   return (
-    <button
-      type="button"
-      className="icon-button"
-      onClick={toggleZen}
-      aria-label={label}
-      title={label}
-      aria-pressed={zen}
-    >
+    <ToolbarButton label={t("zen.label")} onClick={toggleZen} pressed={zen}>
       <StrokeIcon>
-        <path d="M12 21V9M12 13c-4 0-7-2.5-7-7 4 0 7 2.5 7 7zM12 16c0-3.5 2.5-6 7-6 0 4-3 6-7 6z" />
+        <path
+          d="M12 21V9M12 13c-4 0-7-2.5-7-7 4 0 7 2.5 7 7zM12 16c0-3.5 2.5-6 7-6 0 4-3 6-7 6z"
+          fill={zen ? "currentColor" : "none"}
+        />
       </StrokeIcon>
-    </button>
+    </ToolbarButton>
+  );
+}
+
+export function DisplayToolbar() {
+  return (
+    <Toolbar label={t("toolbar.display")}>
+      <LanguagePicker />
+      <ZenToggle />
+      <ThemeToggle />
+    </Toolbar>
   );
 }
 
@@ -115,9 +115,7 @@ export function TopBar({ start, center, end }: TopBarProps) {
       <div className="top-bar-center">{center}</div>
       <div className="top-bar-side is-end">
         {end}
-        <ZenToggle />
-        <LanguagePicker />
-        <ThemeToggle />
+        <DisplayToolbar />
       </div>
     </header>
   );

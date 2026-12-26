@@ -44,6 +44,9 @@ export const lt: Dictionary = {
   "music.next": "Kitas kūrinys",
   "sound.off": "Išjungti garso efektus",
   "sound.on": "Įjungti garso efektus",
+  "toolbar.game": "Žaidimas",
+  "toolbar.audio": "Garsas",
+  "toolbar.display": "Vaizdas",
   "sound.label": "Garsas ir muzika",
 
   "footer.privacy": "Privatumas",
@@ -75,9 +78,6 @@ export const lt: Dictionary = {
   "lobby.joinGame": "Prisijungti",
 
   "game.over": "Žaidimas baigtas",
-  "game.cancel": "Atšaukti",
-  "game.cancelHost": " žaidimą",
-  "game.cancelOffline": " (šeimininkas atsijungęs)",
   "game.cancelFull": "Atšaukti žaidimą",
   "game.cancelFullOffline": "Atšaukti žaidimą (šeimininkas atsijungęs)",
   "game.cancelConfirm": "Atšaukti žaidimą visiems?",
@@ -326,7 +326,8 @@ export const lt: Dictionary = {
   "reaction.cards": "Graži korta",
   "reaction.fire": "Ugnis",
   "reaction.wow": "Oho",
-  "reaction.thumbs": "Nykštys aukštyn",
+  "reaction.hurry": "Paskubėk",
+  "reaction.yellow": "Geltona kortelė",
 
   "rules.title": "Taisyklės",
   "rules.howTo": "Kaip žaisti",

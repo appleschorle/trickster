@@ -36,6 +36,9 @@ export const en = {
   "music.next": "Next track",
   "sound.off": "Turn sound effects off",
   "sound.on": "Turn sound effects on",
+  "toolbar.game": "Game",
+  "toolbar.audio": "Audio",
+  "toolbar.display": "Display",
   "sound.label": "Sound and music",
 
   "footer.privacy": "Privacy",
@@ -68,9 +71,6 @@ export const en = {
   "lobby.joinGame": "Join game",
 
   "game.over": "Game over",
-  "game.cancel": "Cancel",
-  "game.cancelHost": " game",
-  "game.cancelOffline": " (host offline)",
   "game.cancelFull": "Cancel game",
   "game.cancelFullOffline": "Cancel game (host offline)",
   "game.cancelConfirm": "Cancel the game for everyone?",
@@ -314,7 +314,8 @@ export const en = {
   "reaction.cards": "Nice card",
   "reaction.fire": "On fire",
   "reaction.wow": "Wow",
-  "reaction.thumbs": "Thumbs up",
+  "reaction.hurry": "Hurry up",
+  "reaction.yellow": "Yellow card",
 
   "rules.title": "Rules",
   "rules.howTo": "How to play",

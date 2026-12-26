@@ -9,6 +9,8 @@ import {
 import { needsMyAction } from "../../../game/turn";
 import type { GameState } from "../../../game/types";
 import { playCard } from "../../../game/connection";
+import { ExitIcon, RulesIcon } from "../../components/Icons";
+import { Toolbar } from "../../components/Toolbar";
 import {
   Brand,
   LanguagePicker,
@@ -207,21 +209,28 @@ export function PhoneGame(props: PhoneGameProps) {
             </div>
             <div className="phone-menu-row">
               <span>{t("theme.label")}</span>
-              <ThemeToggle />
+              <Toolbar label={t("theme.label")}>
+                <ThemeToggle />
+              </Toolbar>
             </div>
             <div className="phone-menu-row">
               <span>{t("zen.menu")}</span>
-              <ZenToggle />
+              <Toolbar label={t("zen.menu")}>
+                <ZenToggle />
+              </Toolbar>
             </div>
             <div className="phone-menu-row">
               <span>{t("language.label")}</span>
-              <LanguagePicker />
+              <Toolbar label={t("language.label")}>
+                <LanguagePicker />
+              </Toolbar>
             </div>
             <button
               type="button"
               className="ghost-button"
               onClick={onShowRules}
             >
+              <RulesIcon />
               {t("app.rules")}
             </button>
             {onCancel && (
@@ -230,6 +239,7 @@ export function PhoneGame(props: PhoneGameProps) {
                 className="danger-button"
                 onClick={onCancel}
               >
+                <ExitIcon />
                 {cancelLabel}
               </button>
             )}
