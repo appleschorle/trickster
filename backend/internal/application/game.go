@@ -55,6 +55,9 @@ type Game struct {
 
 	reactions   map[string]reactionBucket
 	reactionSeq int
+
+	newDeck  func() []domain.Card
+	strategy func() bot.Strategy
 }
 
 func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publisher, clock Clock) *Game {
@@ -73,6 +76,8 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		reactions:      map[string]reactionBucket{},
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
+		newDeck:        func() []domain.Card { return domain.Shuffle(domain.CreateDeck()) },
+		strategy:       simStrategy(clock),
 	}
 }
 
@@ -520,8 +525,7 @@ func (g *Game) startNextRoundLocked() {
 	g.roundNumber++
 
 	g.dealerIndex = (g.dealerIndex + 1) % len(g.players)
-	deck := domain.Shuffle(domain.CreateDeck())
-	dealt := domain.DealRound(deck, g.players, g.roundNumber)
+	dealt := domain.DealRound(g.newDeck(), g.players, g.roundNumber)
 	g.hands = dealt.Hands
 	g.trumpCard = dealt.FlippedCard
 
@@ -787,7 +791,7 @@ func (g *Game) botToActLocked() (domain.Player, bool) {
 }
 
 func (g *Game) playBotTurnLocked(player domain.Player) {
-	strategy := g.botStrategyLocked()
+	strategy := g.strategy()
 	view := g.botViewLocked(player.ID)
 	switch g.phase {
 	case PhaseChoosingTrump:
