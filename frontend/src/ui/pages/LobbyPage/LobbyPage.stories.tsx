@@ -30,7 +30,7 @@ export const Connecting = () => (
 export const WithNotice = () => (
   <LobbyView
     status="connected"
-    notice="The host cancelled the game."
+    notice="cancelled"
     onEnterTable={wait}
     onShowRules={() => {}}
   />

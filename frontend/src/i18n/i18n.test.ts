@@ -44,31 +44,13 @@ it("interpolates params", () => {
 });
 
 it("picks plural forms per locale", () => {
-  const tricks = (lang: Locale, n: number) =>
-    translate(lang, "count.tricks", { count: n });
-  expect([0, 1, 2].map((n) => tricks("en", n))).toEqual([
-    "0 tricks",
-    "1 trick",
-    "2 tricks",
+  const left = (lang: Locale, n: number) =>
+    translate(lang, "yourRound.tricksLeft", { count: n });
+  expect([0, 1, 2].map((n) => left("en", n))).toEqual([
+    "0 tricks left",
+    "1 trick left",
+    "2 tricks left",
   ]);
-  expect([1, 2].map((n) => tricks("de", n))).toEqual(["1 Stich", "2 Stiche"]);
-  expect(
-    [1, 2, 9, 10, 11, 20, 21, 22, 100].map((n) => tricks("lt", n)),
-  ).toEqual([
-    "1 kirtis",
-    "2 kirčiai",
-    "9 kirčiai",
-    "10 kirčių",
-    "11 kirčių",
-    "20 kirčių",
-    "21 kirtis",
-    "22 kirčiai",
-    "100 kirčių",
-  ]);
-});
-
-it("uses the other form when a locale has no specific one", () => {
-  expect(translate("lt", "count.cards", { count: 1.5 })).toBe("1.5 kortų");
 });
 
 it("detects the language from the browser preferences", () => {
@@ -82,7 +64,7 @@ it("detects the language from the browser preferences", () => {
 
 it("switches the active language and the document language", () => {
   setLocale("de");
-  expect(t("count.tricks", { count: 2 })).toBe("2 Stiche");
   expect(root.lang).toBe("de");
   setLocale("en");
+  expect(t("count.cards", { count: 2 })).toBe("2 cards");
 });

@@ -8,6 +8,7 @@ import {
   PRIVACY_LAST_UPDATED,
   SITE_URL,
 } from "./legal";
+import { t } from "../../../i18n";
 
 interface LegalPageProps {
   onBack: () => void;
@@ -16,10 +17,15 @@ interface LegalPageProps {
 
 function LegalLayout({
   title,
+  heading,
   onBack,
   backLabel,
   children,
-}: LegalPageProps & { title: string; children: ReactNode }) {
+}: LegalPageProps & {
+  title: string;
+  heading: string;
+  children: ReactNode;
+}) {
   return (
     <div className="screen">
       <TopBar
@@ -39,7 +45,9 @@ function LegalLayout({
               yet.
             </p>
           )}
-          {children}
+          <h1 className="section-title">{heading}</h1>
+          <p className="muted small">{t("legal.englishOnly")}</p>
+          <div lang="en">{children}</div>
         </article>
       </div>
     </div>
@@ -78,8 +86,11 @@ export function MusicCredits() {
 
 export function ImprintPage(props: LegalPageProps) {
   return (
-    <LegalLayout title="Imprint" {...props}>
-      <h1 className="section-title">Imprint</h1>
+    <LegalLayout
+      title={t("legal.imprint")}
+      heading={t("legal.imprint")}
+      {...props}
+    >
       <p className="muted">Provider of this website</p>
       <Contact />
       <h2>Responsible for the content</h2>
@@ -96,8 +107,11 @@ export function ImprintPage(props: LegalPageProps) {
 
 export function PrivacyPage(props: LegalPageProps) {
   return (
-    <LegalLayout title="Privacy" {...props}>
-      <h1 className="section-title">Privacy notice</h1>
+    <LegalLayout
+      title={t("legal.privacy")}
+      heading={t("legal.privacyNotice")}
+      {...props}
+    >
       <p className="muted">Last updated: {PRIVACY_LAST_UPDATED}</p>
 
       <h2>In short</h2>

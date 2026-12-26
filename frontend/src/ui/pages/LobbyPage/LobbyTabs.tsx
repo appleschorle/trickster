@@ -1,11 +1,12 @@
 import { useRef } from "react";
 import { tabKeyTarget } from "../../a11y";
 import { LOBBY_TABS, panelId, tabId, type LobbyTab } from "./tabs";
+import { t } from "../../../i18n";
 
-const TAB_LABELS: Record<LobbyTab, string> = {
-  host: "Host a game",
-  join: "Join a game",
-};
+const TAB_LABELS = {
+  host: "lobby.host",
+  join: "lobby.join",
+} as const;
 
 export function LobbyTabs({
   tab,
@@ -35,7 +36,7 @@ export function LobbyTabs({
     <div
       className="lobby-tabs"
       role="tablist"
-      aria-label="Start playing"
+      aria-label={t("lobby.tabs")}
       onKeyDown={onKeyDown}
     >
       {LOBBY_TABS.map((option) => (
@@ -53,7 +54,7 @@ export function LobbyTabs({
           className="lobby-tab"
           onClick={() => onChange(option)}
         >
-          {TAB_LABELS[option]}
+          {t(TAB_LABELS[option])}
         </button>
       ))}
     </div>

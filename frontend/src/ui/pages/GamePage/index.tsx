@@ -24,6 +24,7 @@ import type { ReactNode } from "react";
 import { SoundToggle } from "./sound/SoundToggle";
 import { useGameSounds } from "./sound/useGameSounds";
 import type { GameState } from "../../../game/types";
+import { t } from "../../../i18n";
 
 function tableAction(state: GameState): ReactNode {
   const isDealer = state.dealerPlayerId === state.selfPlayerId;
@@ -97,7 +98,7 @@ export function GameView({
   const finished = state.phase === "finished";
   const action = finished ? null : tableAction(state);
   const confirmCancel = () => {
-    if (window.confirm("Cancel the game for everyone?")) cancelGame();
+    if (window.confirm(t("game.cancelConfirm"))) cancelGame();
   };
 
   if (phone) {
@@ -109,7 +110,9 @@ export function GameView({
           action={action}
           onShowRules={onShowRules}
           onCancel={!finished && state.canCancel ? confirmCancel : null}
-          cancelLabel={isHost ? "Cancel game" : "Cancel game (host offline)"}
+          cancelLabel={
+            isHost ? t("game.cancelFull") : t("game.cancelFullOffline")
+          }
           initialPanel={phonePanel}
         />
       </fieldset>
@@ -131,9 +134,9 @@ export function GameView({
                   onClick={confirmCancel}
                 >
                   <span>
-                    Cancel
+                    {t("game.cancel")}
                     <span className="wide-only">
-                      {isHost ? " game" : " (host offline)"}
+                      {isHost ? t("game.cancelHost") : t("game.cancelOffline")}
                     </span>
                   </span>
                 </button>
@@ -145,7 +148,7 @@ export function GameView({
                 className="ghost-button"
                 onClick={onShowRules}
               >
-                Rules
+                {t("app.rules")}
               </button>
             </>
           }

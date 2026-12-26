@@ -3,6 +3,7 @@ import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
 import { StrokeIcon } from "../Icons";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
+import { t } from "../../../i18n";
 
 function StarIcon({ size = 24 }: { size?: number }) {
   return (
@@ -31,8 +32,7 @@ function SunIcon() {
 
 export function ThemeToggle() {
   const theme = useTheme();
-  const label =
-    theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  const label = theme === "dark" ? t("theme.toLight") : t("theme.toDark");
   return (
     <button
       type="button"

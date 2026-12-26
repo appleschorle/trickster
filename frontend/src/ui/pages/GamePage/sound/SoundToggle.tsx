@@ -2,6 +2,7 @@ import { StrokeIcon } from "../../../components/Icons";
 import "./soundToggle.css";
 import { skipTrack, sounds } from "./engine";
 import { updateSoundSettings, useSoundSettings } from "./settings";
+import { t } from "../../../../i18n";
 
 function SpeakerIcon({ on }: { on: boolean }) {
   return (
@@ -38,7 +39,7 @@ function SkipIcon() {
 
 export function MusicToggle() {
   const { music } = useSoundSettings();
-  const label = music ? "Turn music off" : "Turn music on";
+  const label = music ? t("music.off") : t("music.on");
   return (
     <>
       {/* Before the toggle, so the toggle stays put in right-aligned rows. */}
@@ -46,8 +47,8 @@ export function MusicToggle() {
         <button
           type="button"
           className="icon-button"
-          aria-label="Next track"
-          title="Next track"
+          aria-label={t("music.next")}
+          title={t("music.next")}
           onClick={skipTrack}
         >
           <SkipIcon />
@@ -69,9 +70,7 @@ export function MusicToggle() {
 
 export function SoundToggle() {
   const { effects } = useSoundSettings();
-  const effectsLabel = effects
-    ? "Turn sound effects off"
-    : "Turn sound effects on";
+  const effectsLabel = effects ? t("sound.off") : t("sound.on");
 
   return (
     <>

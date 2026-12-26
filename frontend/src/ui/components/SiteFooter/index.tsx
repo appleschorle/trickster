@@ -1,5 +1,6 @@
 import { SOURCE_URL, SOURCE_URL_SET } from "../../pages/LegalPage/legal";
 import type { Overlay } from "../../overlay";
+import { t } from "../../../i18n";
 
 const VERSION = import.meta.env.VITE_VERSION || "dev";
 
@@ -18,19 +19,19 @@ export function SiteFooter({ onOpen }: { onOpen: (overlay: Overlay) => void }) {
 
   return (
     <footer className="site-footer">
-      {link("privacy", "Privacy")}
+      {link("privacy", t("footer.privacy"))}
       <span aria-hidden="true">·</span>
-      {link("imprint", "Imprint")}
+      {link("imprint", t("footer.imprint"))}
       {SOURCE_URL_SET && (
         <>
           <span aria-hidden="true">·</span>
           <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">
-            Source code
+            {t("footer.source")}
           </a>
         </>
       )}
       <span aria-hidden="true">·</span>
-      <span className="app-version" title="Version running on this server">
+      <span className="app-version" title={t("footer.version")}>
         {VERSION}
       </span>
     </footer>

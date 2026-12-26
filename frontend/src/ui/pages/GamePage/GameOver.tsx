@@ -6,6 +6,7 @@ import { ScoreRace } from "./ScoreRace";
 import "./gameOver.css";
 import "./whiteboard.css";
 import { signed } from "../../../game/format";
+import { t } from "../../../i18n";
 
 function bestBidder(state: GameState): { names: string[]; hits: number } {
   const hits = state.players.map((player) => ({
@@ -26,12 +27,12 @@ function bestBidder(state: GameState): { names: string[]; hits: number } {
 function StickyNote({ state }: { state: GameState }) {
   const { names, hits } = bestBidder(state);
   return (
-    <aside className="sticky-note" aria-label="Most bids hit">
+    <aside className="sticky-note" aria-label={t("over.mostHits")}>
       <span className="magnet is-red" aria-hidden="true" />
-      <span className="sticky-note-title">Most bids hit</span>
+      <span className="sticky-note-title">{t("over.mostHits")}</span>
       <span className="sticky-note-body">{names.join(" & ")}</span>
       <span className="sticky-note-detail">
-        {hits} of {state.totalRounds} rounds
+        {t("over.hitsOf", { hits, count: state.totalRounds })}
       </span>
     </aside>
   );
@@ -55,7 +56,7 @@ function RoundCell({ result }: { result: RoundResult | undefined }) {
     <td className={`round-cell ${made ? "is-made" : "is-missed"}`}>
       <span className="round-points">{signed(result.points)}</span>
       <span className="round-detail">
-        bid {result.bid} · won {result.tricksWon}
+        {t("over.detail", { bid: result.bid, won: result.tricksWon })}
       </span>
     </td>
   );
@@ -72,10 +73,10 @@ export function GameOver({ state }: { state: GameState }) {
   const names = winners.map((player) => nameFor(state, player.id));
   const headline =
     names.length > 1
-      ? `${names.join(" & ")} tie for the win`
-      : names[0] === "You"
-        ? "You win!"
-        : `${names[0]} wins`;
+      ? t("over.tie", { names: names.join(" & ") })
+      : names[0] === t("you")
+        ? t("over.youWin")
+        : t("over.wins", { name: names[0] });
   const place = (score: number) =>
     1 +
     ranked.filter((player) => state.standings[player.id].score > score).length;
@@ -92,7 +93,7 @@ export function GameOver({ state }: { state: GameState }) {
       <header className="game-over-head">
         <h1 className="game-over-title">{headline}</h1>
         <p className="muted">
-          {best} points after {state.totalRounds} rounds
+          {t("over.summary", { points: best, count: state.totalRounds })}
         </p>
       </header>
 
@@ -119,13 +120,13 @@ export function GameOver({ state }: { state: GameState }) {
 
       <div className="round-summary">
         <h2 id="round-summary-title" className="card-title">
-          Round by round
+          {t("over.roundByRound")}
         </h2>
         <div className="round-table-wrap">
           <table className="round-table" aria-labelledby="round-summary-title">
             <thead>
               <tr>
-                <th scope="col">Round</th>
+                <th scope="col">{t("over.round")}</th>
                 {ranked.map((player) => (
                   <th
                     key={player.id}
@@ -154,7 +155,7 @@ export function GameOver({ state }: { state: GameState }) {
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row">Total</th>
+                <th scope="row">{t("over.total")}</th>
                 {ranked.map((player) => (
                   <td key={player.id}>{state.standings[player.id].score}</td>
                 ))}
@@ -165,7 +166,7 @@ export function GameOver({ state }: { state: GameState }) {
       </div>
 
       <button type="button" className="primary-button" onClick={leaveTable}>
-        Back to lobby
+        {t("over.back")}
       </button>
       <MarkerTray />
     </section>

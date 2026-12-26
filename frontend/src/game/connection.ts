@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { GameState, Suit } from "./types";
 import { emitReaction, type ReactionEvent, type ReactionId } from "./reactions";
+import { t } from "../i18n";
 
 type Command =
   | {
@@ -36,7 +37,7 @@ interface GameSnapshot {
   status: ConnectionStatus;
   state: GameState | null;
   error: string | null;
-  notice: string | null;
+  notice: "cancelled" | null;
 }
 
 export type TableMode = "create" | "join";
@@ -97,8 +98,7 @@ function handleMessage(message: ServerMessage): void {
         status: "connected",
         state: null,
         error: null,
-        notice:
-          message.reason === "cancelled" ? "The game was cancelled." : null,
+        notice: message.reason === "cancelled" ? "cancelled" : null,
       });
       break;
     case "reaction":
@@ -153,7 +153,7 @@ export async function connect(): Promise<void> {
   ws.addEventListener("close", (event) => {
     if (socket !== ws) return;
     socket = null;
-    settlePending("Lost connection to the game server");
+    settlePending(t("error.connection"));
     if (event.code === CLOSE_REPLACED) update({ status: "replaced" });
     else scheduleReconnect();
   });
@@ -170,9 +170,9 @@ export type TableRequest =
 
 export function enterTable(request: TableRequest): Promise<void> {
   if (socket?.readyState !== WebSocket.OPEN) {
-    return Promise.reject(new Error("Not connected to the game server"));
+    return Promise.reject(new Error(t("error.notConnected")));
   }
-  settlePending("Superseded by a newer request");
+  settlePending(t("error.superseded"));
   update({ notice: null });
   return new Promise((resolve, reject) => {
     pending = { resolve, reject };

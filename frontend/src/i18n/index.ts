@@ -32,7 +32,8 @@ const language = storedValue<Locale>("trickster-language", (raw) =>
 );
 
 const apply = () => {
-  document.documentElement.lang = language.get();
+  if (typeof document !== "undefined")
+    document.documentElement.lang = language.get();
 };
 apply();
 

@@ -12,6 +12,7 @@ import type { GameState } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import { sounds } from "./sound/engine";
 import "./reactions.css";
+import { t } from "../../../i18n";
 
 const FLIGHT_MS = 2200;
 const ANNOUNCE_EVERY_MS = 4000;
@@ -96,7 +97,13 @@ export function ReactionLayer({ state }: { state: GameState }) {
       }
       if (now - lastAnnounced.current > ANNOUNCE_EVERY_MS) {
         lastAnnounced.current = now;
-        setAnnouncement(`${name} reacted ${reaction.emoji} ${reaction.label}`);
+        setAnnouncement(
+          t("reaction.announce", {
+            name,
+            emoji: reaction.emoji,
+            label: t(reaction.label),
+          }),
+        );
       }
     });
     return () => {
@@ -196,14 +203,18 @@ export function ReactionTray({
   return (
     <div className={`reaction-tray${open ? " is-open" : ""}`} ref={root}>
       {open && (
-        <div className="reaction-options" role="group" aria-label="Reactions">
+        <div
+          className="reaction-options"
+          role="group"
+          aria-label={t("reaction.group")}
+        >
           {REACTIONS.map((reaction) => (
             <button
               key={reaction.id}
               type="button"
               className="reaction-option"
-              aria-label={`Send ${reaction.label}`}
-              title={reaction.label}
+              aria-label={t("reaction.send", { label: t(reaction.label) })}
+              title={t(reaction.label)}
               disabled={cooling}
               onClick={() => send(reaction.id)}
             >
@@ -216,8 +227,8 @@ export function ReactionTray({
         type="button"
         className="reaction-toggle"
         aria-expanded={open}
-        aria-label={open ? "Close reactions" : "React"}
-        title="React"
+        aria-label={open ? t("reaction.close") : t("reaction.open")}
+        title={t("reaction.open")}
         onClick={() => setOpen(!open)}
       >
         {open ? "✕" : "😊"}

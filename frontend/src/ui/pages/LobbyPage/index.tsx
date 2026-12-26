@@ -12,6 +12,7 @@ import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
 import { isLobbyTab, panelId, tabId, type LobbyTab } from "./tabs";
 import "./lobby.css";
+import { t } from "../../../i18n";
 
 const SEAT_OPTIONS = [3, 4, 5, 6];
 const DECK_SIZE = 60;
@@ -51,7 +52,7 @@ export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
 
 interface LobbyViewProps {
   status: ConnectionStatus;
-  notice: string | null;
+  notice: "cancelled" | null;
   onEnterTable: (request: TableRequest) => Promise<void>;
   onShowRules: () => void;
 }
@@ -109,7 +110,7 @@ export function LobbyView({
 
   const nameField = (panel: LobbyTab) => (
     <label className="field">
-      Your name
+      {t("lobby.name")}
       <input
         className="text-input"
         value={playerName}
@@ -124,7 +125,7 @@ export function LobbyView({
     <div className="home lounge">
       <div className="home-theme">
         <button type="button" className="ghost-button" onClick={onShowRules}>
-          Rules
+          {t("app.rules")}
         </button>
         <MusicToggle />
         <ZenToggle />
@@ -133,13 +134,11 @@ export function LobbyView({
       <div className="home-hero">
         <CardFan />
         <h1 className="home-title">TRICKSTER</h1>
-        <p className="home-tagline">
-          Bid how many tricks you'll take — then take exactly that many.
-        </p>
+        <p className="home-tagline">{t("lobby.tagline")}</p>
       </div>
 
-      {notice && <p className="notice-banner">{notice}</p>}
-      {!online && <p className="muted">Connecting to the game server…</p>}
+      {notice && <p className="notice-banner">{t("app.cancelled")}</p>}
+      {!online && <p className="muted">{t("app.connecting")}</p>}
 
       <div className="surface home-card lobby-card">
         <LobbyTabs tab={tab} onChange={selectTab} />
@@ -154,7 +153,7 @@ export function LobbyView({
           >
             {nameField("host")}
             <div className="field" role="group" aria-labelledby="seats-label">
-              <span id="seats-label">Players</span>
+              <span id="seats-label">{t("lobby.players")}</span>
               <div className="seat-picker">
                 {SEAT_OPTIONS.map((count) => (
                   <button
@@ -177,17 +176,18 @@ export function LobbyView({
               onClick={() => setNoMatchingBids(!noMatchingBids)}
             >
               <span className="stack">
-                <span className="strong">Bids can't match tricks</span>
+                <span className="strong">{t("lobby.noMatchingBids")}</span>
                 <span className="muted small">
-                  The last bidder can't make the total equal the number of
-                  tricks
+                  {t("lobby.noMatchingBidsHint")}
                 </span>
               </span>
               <span className="switch-track" aria-hidden="true" />
             </button>
             <div className="info-row">
-              <span className="muted">Rounds</span>
-              <span className="strong">{DECK_SIZE / seats} rounds</span>
+              <span className="muted">{t("lobby.rounds")}</span>
+              <span className="strong">
+                {t("count.rounds", { count: DECK_SIZE / seats })}
+              </span>
             </div>
             {error?.mode === "create" && (
               <p className="error-text">{error.message}</p>
@@ -197,7 +197,7 @@ export function LobbyView({
               className="primary-button"
               disabled={!canCreate}
             >
-              {pending === "create" ? "Creating…" : "Create game"}
+              {pending === "create" ? t("lobby.creating") : t("lobby.create")}
             </button>
           </form>
 
@@ -211,7 +211,7 @@ export function LobbyView({
           >
             {nameField("join")}
             <label className="field">
-              Game code
+              {t("lobby.code")}
               <input
                 className="text-input code-input"
                 value={tableCode}
@@ -225,10 +225,7 @@ export function LobbyView({
                 }
               />
             </label>
-            <p className="lobby-hint muted small">
-              Ask the host for the game code, or open their invite link and the
-              code is filled in for you.
-            </p>
+            <p className="lobby-hint muted small">{t("lobby.codeHint")}</p>
             {error?.mode === "join" && (
               <p className="error-text">{error.message}</p>
             )}
@@ -237,7 +234,7 @@ export function LobbyView({
               className="primary-button"
               disabled={!canJoin}
             >
-              {pending === "join" ? "Joining…" : "Join game"}
+              {pending === "join" ? t("lobby.joining") : t("lobby.joinGame")}
             </button>
           </form>
         </div>

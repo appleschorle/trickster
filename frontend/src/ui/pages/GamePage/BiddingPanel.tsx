@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { t } from "../../../i18n";
 
 export function BiddingPanel({
   roundNumber,
@@ -20,18 +21,18 @@ export function BiddingPanel({
   return (
     <div className="action-panel">
       <div className="action-text">
-        <span className="card-title">How many tricks will you win?</span>
+        <span className="card-title">{t("bid.question")}</span>
         <span className="muted small">
-          Between 0 and {roundNumber}
-          {forbiddenBid !== null &&
-            ` — not ${forbiddenBid}, or the bids would match the tricks`}
+          {forbiddenBid === null
+            ? t("bid.range", { max: roundNumber })
+            : t("bid.rangeNot", { max: roundNumber, forbidden: forbiddenBid })}
         </span>
         <span className="small bids-so-far">
           {bidsSoFar.length === 0 ? (
-            "You bid first"
+            t("bid.first")
           ) : (
             <>
-              Others bid {total} of {roundNumber} tricks:{" "}
+              {t("bid.others", { total, count: roundNumber })}{" "}
               {bidsSoFar.map((entry, index) => (
                 <Fragment key={entry.name}>
                   {index > 0 && " · "}
@@ -48,7 +49,7 @@ export function BiddingPanel({
         <button
           type="button"
           className="ghost-button step"
-          aria-label="Bid one less"
+          aria-label={t("bid.less")}
           onClick={() => setBid(clamp(bid - 1))}
           disabled={bid <= 0}
         >
@@ -58,7 +59,7 @@ export function BiddingPanel({
           type="number"
           inputMode="numeric"
           className="text-input bid-input"
-          aria-label={`Your bid, 0 to ${roundNumber}`}
+          aria-label={t("bid.yours", { max: roundNumber })}
           min={0}
           max={roundNumber}
           value={bid}
@@ -67,7 +68,7 @@ export function BiddingPanel({
         <button
           type="button"
           className="ghost-button step"
-          aria-label="Bid one more"
+          aria-label={t("bid.more")}
           onClick={() => setBid(clamp(bid + 1))}
           disabled={bid >= roundNumber}
         >
@@ -79,7 +80,7 @@ export function BiddingPanel({
           onClick={() => onSubmitBid(bid)}
           disabled={forbidden}
         >
-          {forbidden ? `Can't bid ${bid}` : `Bid ${bid}`}
+          {forbidden ? t("bid.cant", { bid }) : t("bid.submit", { bid })}
         </button>
       </div>
     </div>
