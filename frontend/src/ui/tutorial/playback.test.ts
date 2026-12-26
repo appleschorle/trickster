@@ -1,66 +1,69 @@
 import { describe, expect, it } from "vitest";
-import { CHAPTERS } from "./chapters";
-import {
-  ACTION_MS,
-  BEATS,
-  beatMs,
-  CHAPTER_STARTS,
-  LAST,
-  stepBy,
-  TEXT_MIN_MS,
-  WINNER_PAUSE_MS,
-} from "./playback";
+import { at, LAST, perform, shownState, tick } from "./playback";
+import { STEPS } from "./steps";
 
-describe("beat navigation", () => {
-  it("steps one beat at a time and visits every beat", () => {
-    const visited = [0];
-    while (visited.at(-1) !== LAST) visited.push(stepBy(visited.at(-1)!, 1));
-    expect(visited).toEqual(BEATS.map((_, i) => i));
+const indexOf = (find: (step: (typeof STEPS)[number]) => boolean) =>
+  STEPS.findIndex(find);
+
+describe("steps", () => {
+  it("are few enough to stay short", () => {
+    expect(STEPS.length).toBeGreaterThanOrEqual(15);
+    expect(STEPS.length).toBeLessThanOrEqual(20);
   });
 
-  it("steps back one beat at a time", () => {
-    expect(stepBy(5, -1)).toBe(4);
+  it("clamp navigation and show each step's state", () => {
+    expect(at(-1).index).toBe(0);
+    expect(at(LAST + 1).index).toBe(LAST);
+    expect(shownState(at(2))).toBe(STEPS[2].state);
   });
 
-  it("stays within bounds", () => {
-    expect(stepBy(0, -1)).toBe(0);
-    expect(stepBy(LAST, 1)).toBe(LAST);
-  });
-
-  it("starts each chapter at its first beat", () => {
-    CHAPTER_STARTS.forEach((start, i) => {
-      expect(BEATS[start].chapter).toBe(i);
-      expect(start === 0 || BEATS[start - 1].chapter === i - 1).toBe(true);
-    });
-    expect(BEATS).toHaveLength(
-      CHAPTERS.reduce((sum, chapter) => sum + chapter.beats.length, 0),
-    );
+  it("can be played through using only the expected actions", () => {
+    let position = at(0);
+    while (position.index < LAST) {
+      const { expect: action } = STEPS[position.index];
+      if (!action) {
+        position = at(position.index + 1);
+        continue;
+      }
+      position = perform(position, action)!;
+      expect(position).not.toBeNull();
+      while (position.sub) position = tick(position);
+    }
+    expect(position.index).toBe(LAST);
   });
 });
 
-describe("beatMs", () => {
-  const plain = {
-    ...BEATS[0],
-    text: "x".repeat(10),
-    action: false,
-    focus: undefined,
-  };
-
-  it("gives short text the minimum", () => {
-    expect(beatMs(plain)).toBe(TEXT_MIN_MS);
+describe("perform", () => {
+  it("does not advance an explanation step", () => {
+    expect(perform(at(0), { kind: "bid", value: 1 })).toBeNull();
   });
 
-  it("scales with text length", () => {
-    expect(beatMs({ ...plain, text: "x".repeat(100) })).toBe(2000 + 100 * 60);
+  it("rejects a wrong bid but accepts the scripted one", () => {
+    const bid = indexOf((step) => step.expect?.kind === "bid");
+    expect(perform(at(bid), { kind: "bid", value: 0 })).toBeNull();
+    expect(perform(at(bid), { kind: "bid", value: 1 })).toEqual(at(bid + 1));
   });
 
-  it("uses a fixed time for card actions", () => {
-    expect(beatMs({ ...plain, action: true })).toBe(ACTION_MS);
+  it("rejects a legal card that is not the scripted one", () => {
+    const play = indexOf((step) => step.expect?.value === "Hearts-4");
+    expect(STEPS[play].state.legalCardIds).toContain("Joker-0");
+    expect(perform(at(play), { kind: "play", value: "Joker-0" })).toBeNull();
   });
 
-  it("pauses after the trick winner", () => {
-    expect(beatMs({ ...plain, focus: "winner" })).toBe(
-      TEXT_MIN_MS + WINNER_PAUSE_MS,
-    );
+  it("leaves the blocked card unplayable", () => {
+    const { state } = STEPS[indexOf((step) => step.focus === "blocked")];
+    expect(state.hand.map((card) => card.id)).toContain("Spades-6");
+    expect(state.legalCardIds).not.toContain("Spades-6");
+  });
+
+  it("shows the bots' cards one by one after the player's card", () => {
+    const lead = indexOf((step) => step.expect?.value === "Joker-0");
+    let position = perform(at(lead), STEPS[lead].expect!)!;
+    const seen = [shownState(position).currentTrick.plays.length];
+    for (position = tick(position); position.sub; position = tick(position))
+      seen.push(shownState(position).currentTrick.plays.length);
+    expect(seen).toEqual([1, 2]);
+    expect(position).toEqual(at(lead + 1));
+    expect(STEPS[lead + 1].state.currentTrick.plays).toHaveLength(3);
   });
 });

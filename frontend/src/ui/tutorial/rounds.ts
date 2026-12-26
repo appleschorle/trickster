@@ -3,7 +3,6 @@ import {
   type Card,
   type GamePhase,
   type GameState,
-  type RoundResult,
   type Suit,
 } from "../../game/types";
 import {
@@ -25,7 +24,7 @@ export const players = makePlayers(SEATS, (seat) => ({
   bot: seat > 0,
 }));
 
-export interface Round {
+interface Round {
   number: number;
   dealer: number;
   hands: Card[][];
@@ -33,39 +32,24 @@ export interface Round {
   trump: Suit;
   bids: number[];
   tricks: Card[][];
-  previous?: Round;
 }
 
-export const ROUND_1: Round = {
-  number: 1,
+export const ROUND: Round = {
+  number: 3,
   dealer: 0,
   hands: [
-    [suited("Hearts", 12)],
-    [suited("Hearts", 9)],
-    [suited("Diamonds", 2)],
-  ],
-  flipped: suited("Diamonds", 5),
-  trump: "Diamonds",
-  bids: [0, 0, 1],
-  tricks: [[suited("Hearts", 9), suited("Diamonds", 2), suited("Hearts", 12)]],
-};
-
-export const ROUND_2: Round = {
-  number: 2,
-  dealer: 1,
-  hands: [
-    [suited("Hearts", 4), suited("Spades", 6)],
-    [ace(0), suited("Hearts", 7)],
-    [suited("Hearts", 10), joker(0)],
+    [suited("Hearts", 4), suited("Spades", 6), joker(0)],
+    [suited("Hearts", 10), suited("Clubs", 9), ace(0)],
+    [suited("Hearts", 7), suited("Clubs", 3), suited("Diamonds", 8)],
   ],
   flipped: ace(1),
   trump: "Spades",
-  bids: [0, 2, 1],
+  bids: [1, 2, 1],
   tricks: [
-    [suited("Hearts", 10), suited("Hearts", 4), suited("Hearts", 7)],
-    [joker(0), suited("Spades", 6), ace(0)],
+    [suited("Hearts", 10), suited("Hearts", 7), suited("Hearts", 4)],
+    [suited("Clubs", 9), suited("Clubs", 3), suited("Spades", 6)],
+    [joker(0), ace(0), suited("Diamonds", 8)],
   ],
-  previous: ROUND_1,
 };
 
 type Play = { seat: number; card: Card };
@@ -119,9 +103,6 @@ function results(round: Round) {
   );
 }
 
-const earlier = (round?: Round): RoundResult[][] =>
-  round ? [...earlier(round.previous), results(round)] : [];
-
 type Step =
   | { phase: "choosing-trump" }
   | { phase: "bidding"; placed: number }
@@ -162,10 +143,7 @@ export function frame(round: Round, step: Step): GameState {
         : phase === "playing" && !complete
           ? tricks[trick].plays[plays.length].seat
           : undefined;
-  const rounds = [
-    ...earlier(round.previous),
-    ...(phase === "round-scored" ? [results(round)] : []),
-  ];
+  const rounds = phase === "round-scored" ? [results(round)] : [];
 
   return baseState({
     phase: (complete ? "trick-complete" : phase) as GamePhase,

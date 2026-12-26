@@ -82,22 +82,6 @@ export function BackIcon() {
   );
 }
 
-export function PlayIcon() {
-  return (
-    <StrokeIcon size={22}>
-      <path d="M7 4l13 8-13 8z" />
-    </StrokeIcon>
-  );
-}
-
-export function PauseIcon() {
-  return (
-    <StrokeIcon size={22}>
-      <path d="M9 5v14M15 5v14" />
-    </StrokeIcon>
-  );
-}
-
 export function PrevStepIcon() {
   return (
     <StrokeIcon size={22}>

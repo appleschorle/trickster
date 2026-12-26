@@ -3,12 +3,11 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type SyntheticEvent,
 } from "react";
+import type { GameState, Suit } from "../../game/types";
 import { prefersReducedMotion } from "../a11y";
-import { CardFace } from "../components/PlayingCard";
 import { Brand, TopBar } from "../components/TopBar";
 import { Hand } from "../pages/GamePage/Hand";
 import { tableAction } from "../pages/GamePage/tableAction";
@@ -21,17 +20,21 @@ import { YourRound } from "../pages/GamePage/YourRound";
 import {
   CloseIcon,
   NextStepIcon,
-  PauseIcon,
-  PlayIcon,
   PrevStepIcon,
   RestartIcon,
 } from "../components/Icons";
-import { CHAPTERS, type Beat } from "./chapters";
-import { BEATS, beatMs, CHAPTER_STARTS, LAST, stepBy } from "./playback";
+import { at, LAST, perform, shownState, tick, type Position } from "./playback";
+import { STEPS, type Action, type Step } from "./steps";
 import "./tutorial.css";
 
-const SHEET_FOCUS: Beat["focus"][] = ["sheet", "dealer"];
-const MIN_HEIGHT = { phone: 540, desktop: 780 };
+const SHEET_FOCUS: Step["focus"][] = ["sheet", "dealer"];
+const BOT_MS = { normal: 1000, reduced: 400 };
+const FOCUS_TARGET: Record<Action["kind"], string> = {
+  trump: ".suit-options button",
+  bid: ".bid-input",
+  play: ".hand-card:not(:disabled)",
+};
+const MIN_HEIGHT = { phone: 640, desktop: 780 };
 
 const noop = () => {};
 
@@ -59,21 +62,39 @@ function useFit(phone: boolean) {
   return stage;
 }
 
-function Table({ beat }: { beat: Beat }) {
-  const { state, focus } = beat;
+function Table({
+  state,
+  focus,
+  interactive,
+  onChooseTrump,
+  onSubmitBid,
+  onPlayCard,
+}: {
+  state: GameState;
+  focus: Step["focus"];
+  interactive: boolean;
+  onChooseTrump: (suit: Suit) => void;
+  onSubmitBid: (bid: number) => void;
+  onPlayCard: (cardId: string) => void;
+}) {
   const phone = usePhoneLayout();
   const stage = useFit(phone);
-  const action = tableAction(state, noop, noop);
+  const action = tableAction(state, onChooseTrump, onSubmitBid);
   const panel = SHEET_FOCUS.includes(focus) ? 1 : 0;
 
   return (
-    <div className="tutorial-stage" data-focus={focus} ref={stage} inert>
+    <div
+      className="tutorial-stage"
+      data-focus={focus}
+      ref={stage}
+      inert={!interactive}
+    >
       {phone ? (
         <PhoneGame
-          key={panel}
           state={state}
           error={null}
           action={action}
+          onPlayCard={onPlayCard}
           onShowRules={noop}
           onCancel={null}
           cancelLabel=""
@@ -85,7 +106,7 @@ function Table({ beat }: { beat: Beat }) {
           <div className="game-body">
             <main className="game-main">
               <TrickArea state={state} action={action} />
-              <Hand state={state} onPlayCard={noop} />
+              <Hand state={state} onPlayCard={onPlayCard} />
             </main>
             <aside className="game-aside">
               <Scoreboard state={state} />
@@ -100,25 +121,42 @@ function Table({ beat }: { beat: Beat }) {
 
 export function Tutorial({
   onClose,
-  initialChapter = 0,
+  initialStep = 0,
 }: {
   onClose: () => void;
-  initialChapter?: number;
+  initialStep?: number;
 }) {
   const [reduced] = useState(prefersReducedMotion);
-  const [index, setIndex] = useState(CHAPTER_STARTS[initialChapter]);
-  const [wantPlay, setWantPlay] = useState(false);
+  const [position, setPosition] = useState(() => at(initialStep));
+  const [nudged, setNudged] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const next = useRef<HTMLButtonElement>(null);
-  const beat = BEATS[index];
-  const playing = wantPlay && index < LAST;
+  const { index, sub } = position;
+  const step = STEPS[index];
+
+  const go = (target: Position) => {
+    setPosition(target);
+    setNudged(false);
+  };
+  const jump = (target: number) => {
+    go(at(target));
+    setEpoch(epoch + 1);
+  };
+  const forward = () => go(at(index + 1));
+  const act = (action: Action) => {
+    const result = perform(position, action);
+    if (result) go(result);
+    else {
+      setNudged(true);
+      if (action.kind === "play") setEpoch(epoch + 1);
+    }
+  };
 
   useEffect(() => {
     const element = dialog.current;
     const opener = document.activeElement;
     element?.showModal();
-    next.current?.focus();
     return () => {
       element?.close();
       if (opener instanceof HTMLElement) opener.focus();
@@ -126,26 +164,21 @@ export function Tutorial({
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => setIndex(index + 1), beatMs(beat));
-    return () => window.clearTimeout(timer);
-  }, [playing, index, beat]);
+    const { expect: action } = STEPS[index];
+    const target = action
+      ? dialog.current?.querySelector<HTMLElement>(FOCUS_TARGET[action.kind])
+      : next.current;
+    target?.focus();
+  }, [index, epoch]);
 
-  const jump = (target: number) => {
-    setIndex(target);
-    setEpoch(epoch + 1);
-    setWantPlay(false);
-  };
-  const forward = () => {
-    setIndex(stepBy(index, 1));
-    setWantPlay(false);
-  };
-  const toggle = () => {
-    if (index === LAST) {
-      jump(0);
-      setWantPlay(true);
-    } else setWantPlay(!playing);
-  };
+  useEffect(() => {
+    if (!sub) return;
+    const timer = window.setTimeout(
+      () => go(tick(position)),
+      BOT_MS[reduced ? "reduced" : "normal"],
+    );
+    return () => window.clearTimeout(timer);
+  }, [position, sub, reduced]);
 
   const onCancel = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -153,12 +186,9 @@ export function Tutorial({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight") forward();
-    else if (event.key === "ArrowLeft") jump(stepBy(index, -1));
-    else if (event.key === " " && !reduced) {
-      event.preventDefault();
-      toggle();
-    }
+    if (event.target instanceof HTMLInputElement) return;
+    if (event.key === "ArrowRight" && !step.expect && index < LAST) forward();
+    else if (event.key === "ArrowLeft") jump(index - 1);
   };
 
   return (
@@ -172,44 +202,24 @@ export function Tutorial({
       <section className="tutorial-coach">
         <header className="tutorial-head">
           <span className="eyebrow">
-            Step {index + 1} of {BEATS.length}
+            Step {index + 1} of {STEPS.length}
           </span>
         </header>
-        <div className="tutorial-copy" aria-live={playing ? "off" : "polite"}>
+        <div className="tutorial-copy" aria-live="polite">
           <h2 id="tutorial-title" className="section-title">
-            {CHAPTERS[beat.chapter].title}
+            {step.title}
           </h2>
-          <p>{beat.text}</p>
+          <p>{step.text}</p>
+          <p className="tutorial-nudge" role="status">
+            {nudged && step.nudge}
+          </p>
         </div>
-        <div className="tutorial-cards">
-          {beat.show?.map((card) => (
-            <CardFace key={card.id} card={card} size="sm" />
-          ))}
-        </div>
-        <div className="tutorial-progress">
-          {CHAPTERS.map((chapter, i) => (
-            <button
-              key={chapter.title}
-              type="button"
-              style={
-                {
-                  flex: chapter.beats.length,
-                  "--done": Math.min(
-                    1,
-                    Math.max(
-                      0,
-                      (index + 1 - CHAPTER_STARTS[i]) / chapter.beats.length,
-                    ),
-                  ),
-                } as CSSProperties
-              }
-              aria-label={`Chapter ${i + 1}: ${chapter.title}`}
-              aria-current={i === beat.chapter}
-              title={chapter.title}
-              onClick={() => jump(CHAPTER_STARTS[i])}
-            />
-          ))}
-        </div>
+        <progress
+          className="tutorial-progress"
+          aria-label="Tutorial progress"
+          max={LAST}
+          value={index}
+        />
         <footer className="tutorial-controls">
           <button
             type="button"
@@ -217,27 +227,17 @@ export function Tutorial({
             aria-label="Previous step"
             title="Previous step"
             disabled={index === 0}
-            onClick={() => jump(stepBy(index, -1))}
+            onClick={() => jump(index - 1)}
           >
             <PrevStepIcon />
           </button>
-          {!reduced && (
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={playing ? "Pause" : "Play"}
-              title={playing ? "Pause" : "Play"}
-              onClick={toggle}
-            >
-              {playing ? <PauseIcon /> : <PlayIcon />}
-            </button>
-          )}
           <button
             type="button"
             className="icon-button"
             ref={next}
             aria-label="Next step"
             title="Next step"
+            style={{ visibility: step.expect ? "hidden" : "visible" }}
             disabled={index === LAST}
             onClick={forward}
           >
@@ -265,7 +265,15 @@ export function Tutorial({
         </footer>
       </section>
 
-      <Table key={epoch} beat={beat} />
+      <Table
+        key={epoch}
+        state={shownState(position)}
+        focus={step.focus}
+        interactive={!!step.expect && !sub}
+        onChooseTrump={(value) => act({ kind: "trump", value })}
+        onSubmitBid={(value) => act({ kind: "bid", value })}
+        onPlayCard={(value) => act({ kind: "play", value })}
+      />
     </dialog>
   );
 }

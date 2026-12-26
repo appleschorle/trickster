@@ -1,21 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { roundPoints } from "../../game/scoring";
 import { ace, joker, legalCards, suited } from "../../testing/fixtures";
-import { CHAPTERS } from "./chapters";
 import {
   bidOrder,
   frame,
   leadSuitOf,
   playedTricks,
   players,
-  ROUND_1,
-  ROUND_2,
+  ROUND,
   SEATS,
   winningPlay,
 } from "./rounds";
-
-const rounds = [ROUND_1, ROUND_2];
-const beats = CHAPTERS.flatMap((chapter) => chapter.beats);
+import { STEPS } from "./steps";
 
 describe("winningPlay", () => {
   const at = (...cards: ReturnType<typeof suited>[]) =>
@@ -55,26 +51,26 @@ describe("winningPlay", () => {
   });
 });
 
-describe.each(rounds)("round $number", (round) => {
+describe("round", () => {
   it("deals as many cards as the round number, without repeats", () => {
-    const cards = [...round.hands.flat(), round.flipped];
-    expect(round.hands.map((hand) => hand.length)).toEqual(
-      Array(SEATS).fill(round.number),
+    const cards = [...ROUND.hands.flat(), ROUND.flipped];
+    expect(ROUND.hands.map((hand) => hand.length)).toEqual(
+      Array(SEATS).fill(ROUND.number),
     );
     expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
-    expect(round.tricks).toHaveLength(round.number);
+    expect(ROUND.tricks).toHaveLength(ROUND.number);
   });
 
   it("bids within 0..cards", () => {
-    for (const bid of round.bids) {
+    for (const bid of ROUND.bids) {
       expect(bid).toBeGreaterThanOrEqual(0);
-      expect(bid).toBeLessThanOrEqual(round.number);
+      expect(bid).toBeLessThanOrEqual(ROUND.number);
     }
   });
 
   it("plays only legal cards from each player's hand", () => {
-    const left = round.hands.map((hand) => [...hand]);
-    for (const { plays } of playedTricks(round)) {
+    const left = ROUND.hands.map((hand) => [...hand]);
+    for (const { plays } of playedTricks(ROUND)) {
       plays.forEach(({ seat, card }, i) => {
         const legal = legalCards(left[seat], leadSuitOf(plays.slice(0, i)));
         expect(legal.map((c) => c.id)).toContain(card.id);
@@ -85,60 +81,62 @@ describe.each(rounds)("round $number", (round) => {
   });
 
   it("starts with the player after the dealer", () => {
-    expect(bidOrder(round)[0]).toBe((round.dealer + 1) % SEATS);
-    expect(playedTricks(round)[0].plays[0].seat).toBe(bidOrder(round)[0]);
+    expect(bidOrder(ROUND)[0]).toBe((ROUND.dealer + 1) % SEATS);
+    expect(playedTricks(ROUND)[0].plays[0].seat).toBe(bidOrder(ROUND)[0]);
   });
 
   it("scores the finished round with roundPoints", () => {
-    const { standings } = frame(round, { phase: "round-scored" });
+    const { standings } = frame(ROUND, { phase: "round-scored" });
     for (const [seat, player] of players.entries()) {
       const { rounds: results, tricksWon, bid } = standings[player.id];
       expect(results.at(-1)).toMatchObject({
-        bid: round.bids[seat],
+        bid: ROUND.bids[seat],
         tricksWon,
-        points: roundPoints(round.bids[seat], tricksWon),
+        points: roundPoints(ROUND.bids[seat], tricksWon),
       });
-      expect(bid).toBe(round.bids[seat]);
+      expect(bid).toBe(ROUND.bids[seat]);
     }
+  });
+
+  it("has the expected trick winners and totals", () => {
+    expect(playedTricks(ROUND).map((trick) => trick.winner)).toEqual([1, 0, 1]);
+    const { standings } = frame(ROUND, { phase: "round-scored" });
+    expect(players.map((player) => standings[player.id].score)).toEqual([
+      30, 40, -10,
+    ]);
   });
 });
 
-describe("script", () => {
-  it("has the expected trick winners and totals", () => {
-    expect(playedTricks(ROUND_1).map((trick) => trick.winner)).toEqual([2]);
-    expect(playedTricks(ROUND_2).map((trick) => trick.winner)).toEqual([2, 1]);
-    const { standings } = frame(ROUND_2, { phase: "round-scored" });
-    expect(players.map((player) => standings[player.id].score)).toEqual([
-      40, 10, 60,
-    ]);
-  });
+describe("steps", () => {
+  const states = STEPS.flatMap((step) => [step.state, ...step.after]);
 
-  it("lets bids match the tricks, as the demo table allows", () => {
-    expect(frame(ROUND_1, { phase: "bidding", placed: 2 }).noMatchingBids).toBe(
-      false,
-    );
-    expect(ROUND_1.bids.reduce((a, b) => a + b)).toBe(ROUND_1.number);
-  });
-
-  it("has a legal hand in every beat", () => {
-    for (const { state } of beats) {
+  it("keep a legal hand in every state", () => {
+    for (const state of states) {
       const ids = new Set(state.hand.map((card) => card.id));
       expect(state.legalCardIds.every((id) => ids.has(id))).toBe(true);
     }
   });
 
-  it("shows a blocked card when it says so", () => {
-    const { state } = beats.find((beat) => beat.focus === "blocked")!;
-    const blocked = state.hand.filter(
-      (card) => !state.legalCardIds.includes(card.id),
-    );
-    expect(blocked.map((card) => card.id)).toEqual(["Spades-6"]);
+  it("ask for the expected action on the player's turn", () => {
+    for (const { state, expect: action } of STEPS.filter((s) => s.expect)) {
+      expect(state.turnPlayerId).toBe(state.selfPlayerId);
+      expect(state.phase).toBe(
+        { trump: "choosing-trump", bid: "bidding", play: "playing" }[
+          action!.kind
+        ],
+      );
+    }
   });
 
-  it("asks for your bid on the bid beats", () => {
-    for (const { state } of beats.filter((beat) => beat.focus === "bid")) {
-      expect(state.phase).toBe("bidding");
-      expect(state.turnPlayerId).toBe(state.selfPlayerId);
+  it("expect legal, scripted actions", () => {
+    for (const { state, expect: action } of STEPS.filter((s) => s.expect)) {
+      if (action?.kind === "play")
+        expect(state.legalCardIds).toContain(action.value);
+      if (action?.kind === "bid") {
+        expect(action.value).toBe(ROUND.bids[0]);
+        expect(action.value).not.toBe(state.forbiddenBid);
+      }
+      if (action?.kind === "trump") expect(action.value).toBe(ROUND.trump);
     }
   });
 });

@@ -1,24 +1,26 @@
-import { CHAPTERS, type Beat } from "./chapters";
+import { STEPS, type Action } from "./steps";
 
-const TEXT_BASE_MS = 2000;
-const TEXT_PER_CHAR_MS = 60;
-export const TEXT_MIN_MS = 4000;
-export const ACTION_MS = 2400;
-export const WINNER_PAUSE_MS = 1500;
+export interface Position {
+  index: number;
+  sub: number;
+}
 
-export const BEATS = CHAPTERS.flatMap((chapter, index) =>
-  chapter.beats.map((beat) => ({ ...beat, chapter: index })),
-);
-export const CHAPTER_STARTS = CHAPTERS.map((_, index) =>
-  BEATS.findIndex((beat) => beat.chapter === index),
-);
-export const LAST = BEATS.length - 1;
+export const LAST = STEPS.length - 1;
 
-export const beatMs = ({ text, action, focus }: Beat) =>
-  (action
-    ? ACTION_MS
-    : Math.max(TEXT_MIN_MS, TEXT_BASE_MS + text.length * TEXT_PER_CHAR_MS)) +
-  (focus === "winner" ? WINNER_PAUSE_MS : 0);
+export const at = (index: number): Position => ({
+  index: Math.min(LAST, Math.max(0, index)),
+  sub: 0,
+});
 
-export const stepBy = (index: number, delta: number) =>
-  Math.min(LAST, Math.max(0, index + delta));
+export const shownState = ({ index, sub }: Position) =>
+  sub ? STEPS[index].after[sub - 1] : STEPS[index].state;
+
+export function perform({ index }: Position, action: Action): Position | null {
+  const { expect, after } = STEPS[index];
+  if (expect?.kind !== action.kind || expect.value !== action.value)
+    return null;
+  return after.length ? { index, sub: 1 } : at(index + 1);
+}
+
+export const tick = ({ index, sub }: Position): Position =>
+  sub < STEPS[index].after.length ? { index, sub: sub + 1 } : at(index + 1);
