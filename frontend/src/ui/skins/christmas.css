@@ -1,3 +1,4 @@
+/* Light and dark blocks tie in specificity, so every token set in one is set in both. */
 :root[data-skin="christmas"] {
   --bg: #cbd8ce;
   --surface: #fffdf8;
@@ -6,73 +7,10 @@
   --wall: #24503c;
   --felt: #236b46;
   --felt-dark: #174a30;
-}
-
-:root[data-skin="christmas"][data-theme="dark"] {
-  --bg: #0e1713;
-  --surface: #1b2520;
-  --primary-bg: #c0272f;
-  --primary-fg: #fff8ea;
-  --wall: #10281d;
-  --felt: #1b5538;
-  --felt-dark: #103a27;
-}
-
-:root[data-skin="christmas"]:not([data-zen]) {
-  --felt-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --wood: #2a6f4b;
-  --table-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 3px #8c1a21,
-    0 0 0 4px #e0bb66, 0 0 0 5px rgba(60, 10, 14, 0.5),
-    0 24px 40px -20px rgba(20, 40, 25, 0.55);
-  --paper: #fffaf0;
-  --paper-margin: rgba(190, 30, 40, 0.5);
-  --tape: repeating-linear-gradient(-45deg, #c62a32 0 6px, #fffaf0 6px 12px);
-}
-
-:root[data-skin="christmas"][data-theme="dark"]:not([data-zen]) {
-  --wood: #164430;
-  --table-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 0 0 3px #6e1319,
-    0 0 0 4px #b8964a, 0 0 0 5px rgba(0, 0, 0, 0.5),
-    0 24px 40px -18px rgba(0, 0, 0, 0.75);
-  --paper: #ebe0c8;
-  --paper-margin: rgba(170, 30, 40, 0.55);
-}
-
-:root[data-skin="christmas"][data-zen] {
-  --wood: #dcebdf;
-}
-
-:root[data-skin="christmas"][data-zen][data-theme="dark"] {
-  --wood: #1e3a2c;
-}
-
-:root[data-skin="christmas"]:not([data-zen]) .surface.table-area {
-  background-image:
-    var(--felt-noise),
-    radial-gradient(
-      ellipse 80% 70% at 50% 40%,
-      rgba(255, 255, 255, 0.12),
-      transparent
-    ),
-    radial-gradient(ellipse at center, transparent 55%, rgba(0, 25, 10, 0.4));
-  background-size: 160px, auto, auto;
-}
-
-:root[data-skin="christmas"] .whiteboard {
-  --frame: #9b1c24;
-  --frame-light: #c9343c;
-  --frame-dark: #5a0f14;
-}
-
-:root[data-skin="christmas"]
-  .playing-card.card-back:not(.is-ace):not(.is-joker):not(.has-tint) {
   --back: #b3202a;
   --back-dark: #761018;
   --back-line: rgba(240, 214, 140, 0.5);
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.85) 1px, transparent 1.6px),
+  --card-back-image:
     repeating-linear-gradient(
       45deg,
       var(--back-line) 0 1px,
@@ -84,11 +22,54 @@
       transparent 1px 10px
     ),
     radial-gradient(ellipse at 50% 40%, var(--back), var(--back-dark));
-  background-size:
-    14px 14px,
-    auto,
-    auto,
-    auto;
+  --board-frame: #9b1c24;
+  --board-frame-light: #c9343c;
+  --board-frame-dark: #5a0f14;
+}
+
+:root[data-skin="christmas"][data-theme="dark"] {
+  --bg: #0e1713;
+  --surface: #1b2520;
+  --primary-bg: #c0272f;
+  --primary-fg: #fff8ea;
+  --wall: #10281d;
+  --felt: #1b5538;
+  --felt-dark: #103a27;
+  --back: #9c1c25;
+  --back-dark: #5e0c13;
+  --back-line: rgba(220, 190, 120, 0.45);
+  --board-frame: #7a1820;
+  --board-frame-light: #a33039;
+  --board-frame-dark: #4a0d12;
+}
+
+:root[data-skin="christmas"]:not([data-zen]) {
+  --wood: #2a6f4b;
+  --table-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='820' height='820'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0 0 0 -.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --table-edge:
+    inset 0 0 90px rgba(0, 25, 10, 0.45), 0 0 0 3px #8c1a21, 0 0 0 4px #e0bb66,
+    0 0 0 5px rgba(60, 10, 14, 0.5), 0 24px 40px -20px rgba(20, 40, 25, 0.55);
+  --paper: #fffaf0;
+  --paper-margin: rgba(190, 30, 40, 0.5);
+  --tape: repeating-linear-gradient(-45deg, #c62a32 0 6px, #fffaf0 6px 12px);
+}
+
+:root[data-skin="christmas"][data-theme="dark"]:not([data-zen]) {
+  --wood: #164430;
+  --table-edge:
+    inset 0 0 90px rgba(0, 15, 6, 0.55), 0 0 0 3px #6e1319, 0 0 0 4px #b8964a,
+    0 0 0 5px rgba(0, 0, 0, 0.5), 0 24px 40px -18px rgba(0, 0, 0, 0.75);
+  --paper: #ebe0c8;
+  --paper-margin: rgba(170, 30, 40, 0.55);
+  --tape: repeating-linear-gradient(-45deg, #a82229 0 6px, #e6dcc2 6px 12px);
+}
+
+:root[data-skin="christmas"][data-zen] {
+  --wood: #dcebdf;
+}
+
+:root[data-skin="christmas"][data-zen][data-theme="dark"] {
+  --wood: #1e3a2c;
 }
 
 :root[data-skin="christmas"]:not([data-zen]) :is(#root, .lounge)::before {
