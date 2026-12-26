@@ -14,7 +14,7 @@ Modifications: re-encoded to MP3 at 64 kbps, loudness normalised to -18 LUFS.
 | Lobby Time       | Lobby    | `lobby-time.mp3`       | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lobby%20Time.mp3>         |
 | Airport Lounge   | Lobby    | `airport-lounge.mp3`   | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Airport%20Lounge.mp3>     |
 | Samba Isobel     | Lobby    | `samba-isobel.mp3`     | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Samba%20Isobel.mp3>       |
-| Study And Relax  | Game     | `study-and-relax.mp3`  | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Study%20And%20Relax.mp3>  |
+| Bossa Antigua    | Game     | `bossa-antigua.mp3`    | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bossa%20Antigua.mp3>      |
 | Past Sadness     | Game     | `past-sadness.mp3`     | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Past%20Sadness.mp3>       |
 | Late Night Radio | Game     | `late-night-radio.mp3` | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Late%20Night%20Radio.mp3> |
 | Cool Vibes       | Game     | `cool-vibes.mp3`       | <https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool%20Vibes.mp3>         |

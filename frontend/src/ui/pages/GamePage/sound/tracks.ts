@@ -10,7 +10,7 @@ export const TRACKS: readonly Track[] = [
   { title: "Lobby Time", file: "lobby-time.mp3", playlist: "lobby" },
   { title: "Airport Lounge", file: "airport-lounge.mp3", playlist: "lobby" },
   { title: "Samba Isobel", file: "samba-isobel.mp3", playlist: "lobby" },
-  { title: "Study And Relax", file: "study-and-relax.mp3", playlist: "game" },
+  { title: "Bossa Antigua", file: "bossa-antigua.mp3", playlist: "game" },
   { title: "Past Sadness", file: "past-sadness.mp3", playlist: "game" },
   { title: "Late Night Radio", file: "late-night-radio.mp3", playlist: "game" },
   { title: "Cool Vibes", file: "cool-vibes.mp3", playlist: "game" },
