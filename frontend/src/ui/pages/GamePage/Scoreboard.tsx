@@ -43,8 +43,14 @@ function StatusMark({ status }: { status: Status }) {
   );
 }
 
-function LiveChip({ standing }: { standing: PlayerStanding }) {
-  if (standing.bid === null) {
+function LiveChip({
+  standing,
+  bidding,
+}: {
+  standing: PlayerStanding;
+  bidding: boolean;
+}) {
+  if (standing.bid === null || bidding) {
     return (
       <span className="round-delta is-placeholder" aria-hidden="true">
         +00
@@ -179,7 +185,10 @@ export function Scoreboard({ state }: { state: GameState }) {
                 <td className="num">
                   <span className="pts-cell">
                     <span className="strong">{standing.score}</span>
-                    <LiveChip standing={standing} />
+                    <LiveChip
+                      standing={standing}
+                      bidding={state.phase === "bidding"}
+                    />
                   </span>
                 </td>
               </tr>
