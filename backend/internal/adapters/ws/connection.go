@@ -2,10 +2,13 @@ package ws
 
 import (
 	"encoding/json"
+	"errors"
 	"sync"
 	"time"
 
 	"github.com/gorilla/websocket"
+
+	"trickster-backend/internal/application"
 )
 
 const (
@@ -54,8 +57,17 @@ func (c *connection) send(v any) {
 	}
 }
 
-func (c *connection) writeError(message string) {
-	c.send(outgoingErrorMessage{Type: "error", Message: message})
+func (c *connection) writeError(code, message string) {
+	c.send(outgoingErrorMessage{Type: "error", Code: code, Message: message})
+}
+
+func (c *connection) writeAppError(err error) {
+	var coded *application.Error
+	if errors.As(err, &coded) {
+		c.writeError(coded.Code, coded.Message)
+		return
+	}
+	c.writeError("", err.Error())
 }
 
 func (c *connection) closeWith(code int, reason string) {

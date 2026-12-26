@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import type { GameState, Suit } from "./types";
 import { emitReaction, type ReactionEvent, type ReactionId } from "./reactions";
-import { t } from "../i18n";
+import { hasKey, t } from "../i18n";
 
 type Command =
   | {
@@ -28,7 +28,7 @@ type ServerMessage =
   | { type: "state"; state: GameState }
   | ({ type: "reaction" } & ReactionEvent)
   | { type: "unseated"; reason?: "cancelled" }
-  | { type: "error"; message: string };
+  | { type: "error"; code?: string; message: string };
 
 export type ConnectionStatus =
   "connecting" | "connected" | "reconnecting" | "replaced";
@@ -108,10 +108,13 @@ function handleMessage(message: ServerMessage): void {
         reaction: message.reaction,
       });
       break;
-    case "error":
-      if (pending) settlePending(message.message);
-      else update({ error: message.message });
+    case "error": {
+      const key = `error.${message.code}`;
+      const text = hasKey(key) ? t(key) : message.message;
+      if (pending) settlePending(text);
+      else update({ error: text });
       break;
+    }
   }
 }
 

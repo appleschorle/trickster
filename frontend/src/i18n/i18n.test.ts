@@ -4,6 +4,7 @@ import { en } from "./en";
 import { lt } from "./lt";
 import {
   detectLocale,
+  hasKey,
   isLocale,
   setLocale,
   t,
@@ -37,6 +38,24 @@ it("keeps the same placeholders in every locale", () => {
       ]);
     }
   }
+});
+
+it("translates every error code the server can send", () => {
+  const sources = Object.entries(
+    import.meta.glob<string>("../../../backend/internal/**/*.go", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+  )
+    .filter(([path]) => !path.endsWith("_test.go"))
+    .map(([, source]) => source)
+    .join("\n");
+  const codes = new Set(
+    [...sources.matchAll(/(?:newError|writeError)\("(\w+)"/g)].map((m) => m[1]),
+  );
+  expect(codes.size).toBeGreaterThan(30);
+  for (const code of codes) expect(hasKey(`error.${code}`)).toBe(true);
 });
 
 it("interpolates params", () => {

@@ -15,6 +15,8 @@ export const LOCALES = Object.keys(LOCALE_NAMES) as Locale[];
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, de, lt };
 
+export const hasKey = (key: string): key is Key => key in en;
+
 export function isLocale(value: string | null): value is Locale {
   return LOCALES.some((locale) => locale === value);
 }

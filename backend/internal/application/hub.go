@@ -1,7 +1,6 @@
 package application
 
 import (
-	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -11,10 +10,10 @@ import (
 )
 
 var (
-	errNoSuchTable = errors.New("no table with that code")
-	errNotSeated   = errors.New("not seated at that table")
-	errGameStarted = errors.New("game has already started")
-	errTableFull   = errors.New("table is full")
+	errNoSuchTable = newError("noSuchTable", "no table with that code")
+	errNotSeated   = newError("notSeated", "not seated at that table")
+	errGameStarted = newError("gameStarted", "game has already started")
+	errTableFull   = newError("tableFull", "table is full")
 )
 
 const (
@@ -45,17 +44,17 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 		seats = domain.MaxPlayers
 	}
 	if seats < domain.MinPlayers || seats > domain.MaxPlayers {
-		return fmt.Errorf("a table seats %d to %d players", domain.MinPlayers, domain.MaxPlayers)
+		return newError("badTableSize", fmt.Sprintf("a table seats %d to %d players", domain.MinPlayers, domain.MaxPlayers))
 	}
 
 	h.mu.Lock()
 	defer h.mu.Unlock()
 
 	if _, exists := h.games[gameID]; exists {
-		return errors.New("table code collision - please try again")
+		return newError("tableCollision", "table code collision - please try again")
 	}
 	if len(h.games) >= maxTables {
-		return errors.New("the server is full - try again later")
+		return newError("serverFull", "the server is full - try again later")
 	}
 	game := NewGame(gameID, playerID, seats, noMatchingBids, newUsageTracker(h.publisher, h.usage, gameID, h.clock), h.clock)
 	if h.configure != nil {
