@@ -210,7 +210,7 @@ export function PhoneGame(props: PhoneGameProps) {
               <ThemeToggle />
             </div>
             <div className="phone-menu-row">
-              <span>Zen mode</span>
+              <span>{t("zen.menu")}</span>
               <ZenToggle />
             </div>
             <div className="phone-menu-row">

@@ -29,6 +29,8 @@ export const en = {
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
   "theme.label": "Light or dark",
+  "zen.label": "Zen mode: calmer table and plain cards",
+  "zen.menu": "Zen mode",
   "music.off": "Turn music off",
   "music.on": "Turn music on",
   "music.next": "Next track",

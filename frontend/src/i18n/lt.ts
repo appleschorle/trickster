@@ -37,6 +37,8 @@ export const lt: Dictionary = {
   "theme.toLight": "Perjungti į šviesią temą",
   "theme.toDark": "Perjungti į tamsią temą",
   "theme.label": "Šviesi ar tamsi",
+  "zen.label": "Zen režimas: ramesnis stalas ir paprastos kortos",
+  "zen.menu": "Zen režimas",
   "music.off": "Išjungti muziką",
   "music.on": "Įjungti muziką",
   "music.next": "Kitas kūrinys",

@@ -29,6 +29,8 @@ export const de: Dictionary = {
   "theme.toLight": "Zum hellen Design wechseln",
   "theme.toDark": "Zum dunklen Design wechseln",
   "theme.label": "Hell oder dunkel",
+  "zen.label": "Zen-Modus: ruhigerer Tisch und schlichte Karten",
+  "zen.menu": "Zen-Modus",
   "music.off": "Musik ausschalten",
   "music.on": "Musik einschalten",
   "music.next": "Nächster Titel",

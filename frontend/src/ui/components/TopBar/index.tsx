@@ -55,7 +55,7 @@ export function ThemeToggle() {
 
 export function ZenToggle() {
   const zen = useZen();
-  const label = "Zen mode: calmer table and plain cards";
+  const label = t("zen.label");
   return (
     <button
       type="button"
