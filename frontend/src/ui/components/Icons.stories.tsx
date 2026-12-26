@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LOCALES } from "../../i18n";
 import { SUITS } from "../../game/types";
 import { CopyButton } from "../pages/GamePage/CopyButton";
 import {
@@ -8,6 +9,7 @@ import {
   BlockedBadge,
   CrownIcon,
   ExitIcon,
+  Flag,
   RulesIcon,
   SuitIcon,
 } from "./Icons";
@@ -63,6 +65,11 @@ export const Gallery = () => (
     <Tile label="Exit">
       <ExitIcon />
     </Tile>
+    {LOCALES.map((locale) => (
+      <Tile key={locale} label={`Flag ${locale}`}>
+        <Flag locale={locale} size={36} />
+      </Tile>
+    ))}
     <Tile label="Zen toggle">
       <ZenToggle />
     </Tile>

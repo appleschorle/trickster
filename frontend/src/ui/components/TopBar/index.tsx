@@ -1,17 +1,16 @@
-import type { ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
 import { toggleTheme, useTheme } from "./theme";
 import { toggleZen, useZen } from "./zen";
-import { StrokeIcon } from "../Icons";
+import { Flag, StrokeIcon } from "../Icons";
 import { Toolbar, ToolbarButton } from "../Toolbar";
 import { STAR_PATH } from "../PlayingCard/cardPaths";
-import {
-  LOCALES,
-  LOCALE_NAMES,
-  isLocale,
-  setLocale,
-  t,
-  useLocale,
-} from "../../../i18n";
+import { LOCALES, LOCALE_NAMES, setLocale, t, useLocale } from "../../../i18n";
 
 function StarIcon({ size = 24 }: { size?: number }) {
   return (
@@ -72,24 +71,90 @@ export function DisplayToolbar() {
   );
 }
 
-export function LanguagePicker() {
+function LanguagePicker() {
+  const locale = useLocale();
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const items = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!open) return;
+    items.current[LOCALES.indexOf(locale)]?.focus();
+    const onPointer = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener("pointerdown", onPointer);
+    return () => window.removeEventListener("pointerdown", onPointer);
+  }, [open, locale]);
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      setOpen(false);
+      root.current?.querySelector("button")?.focus();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[
+      event.key
+    ];
+    if (!step) return;
+    event.preventDefault();
+    const at = items.current.findIndex((el) => el === document.activeElement);
+    items.current[(at + step + LOCALES.length) % LOCALES.length]?.focus();
+  };
+
+  return (
+    <div className="language-menu" ref={root} onKeyDown={onKeyDown}>
+      <ToolbarButton
+        label={t("language.label")}
+        onClick={() => setOpen(!open)}
+        popup={open}
+      >
+        <Flag locale={locale} />
+      </ToolbarButton>
+      {open && (
+        <div className="language-options" role="menu">
+          {LOCALES.map((option, index) => (
+            <button
+              key={option}
+              ref={(el) => {
+                items.current[index] = el;
+              }}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option === locale}
+              aria-label={LOCALE_NAMES[option]}
+              title={LOCALE_NAMES[option]}
+              lang={option}
+              onClick={() => {
+                setLocale(option);
+                setOpen(false);
+                root.current?.querySelector("button")?.focus();
+              }}
+            >
+              <Flag locale={option} />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function LanguageSegments() {
   const locale = useLocale();
   return (
-    <select
-      className="language-select"
-      value={locale}
-      aria-label={t("language.label")}
-      title={t("language.label")}
-      onChange={(event) => {
-        if (isLocale(event.target.value)) setLocale(event.target.value);
-      }}
-    >
+    <>
       {LOCALES.map((option) => (
-        <option key={option} value={option} lang={option}>
-          {LOCALE_NAMES[option]}
-        </option>
+        <ToolbarButton
+          key={option}
+          label={LOCALE_NAMES[option]}
+          pressed={option === locale}
+          onClick={() => setLocale(option)}
+        >
+          <Flag locale={option} />
+        </ToolbarButton>
       ))}
-    </select>
+    </>
   );
 }
 

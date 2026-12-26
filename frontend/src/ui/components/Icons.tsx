@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Suit } from "../../game/types";
 import { SUIT_PATHS } from "./PlayingCard/cardPaths";
+import type { Locale } from "../../i18n";
 
 const CROWN_PATH = "M3 18h18l-2-10-5 4-2-7-2 7-5-4z";
 
@@ -224,6 +225,46 @@ export function ArmchairIcon() {
           <circle key={x} cx={x + 1} cy="33.2" r="0.75" />
         ))}
       </g>
+    </svg>
+  );
+}
+
+const FLAGS: Record<Locale, ReactNode> = {
+  en: (
+    <>
+      <rect width="60" height="40" fill="#012169" />
+      <path d="M0 0l60 40M60 0L0 40" stroke="#fff" strokeWidth="8" />
+      <path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" strokeWidth="3" />
+      <path d="M30 0v40M0 20h60" stroke="#fff" strokeWidth="13" />
+      <path d="M30 0v40M0 20h60" stroke="#c8102e" strokeWidth="7" />
+    </>
+  ),
+  de: (
+    <>
+      <rect width="60" height="13.4" fill="#000" />
+      <rect y="13.3" width="60" height="13.4" fill="#d00" />
+      <rect y="26.6" width="60" height="13.4" fill="#ffce00" />
+    </>
+  ),
+  lt: (
+    <>
+      <rect width="60" height="13.4" fill="#fdb913" />
+      <rect y="13.3" width="60" height="13.4" fill="#006a44" />
+      <rect y="26.6" width="60" height="13.4" fill="#c1272d" />
+    </>
+  ),
+};
+
+export function Flag({ locale, size = 24 }: { locale: Locale; size?: number }) {
+  return (
+    <svg
+      className="flag"
+      width={size}
+      height={(size * 2) / 3}
+      viewBox="0 0 60 40"
+      aria-hidden="true"
+    >
+      {FLAGS[locale]}
     </svg>
   );
 }

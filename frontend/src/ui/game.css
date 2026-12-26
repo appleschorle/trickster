@@ -213,7 +213,74 @@ button:disabled {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
-  overflow: hidden;
+}
+
+.toolbar > :first-child,
+.toolbar > :first-child > .toolbar-button {
+  border-radius: 11px 0 0 11px;
+}
+
+.toolbar > :last-child,
+.toolbar > :last-child > .toolbar-button {
+  border-radius: 0 11px 11px 0;
+}
+
+.toolbar > :only-child,
+.toolbar > :only-child > .toolbar-button {
+  border-radius: 11px;
+}
+
+.language-menu {
+  position: relative;
+  display: flex;
+}
+
+.language-menu + .toolbar-button {
+  border-left: 1px solid var(--border);
+}
+
+.language-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.15),
+    0 10px 22px -10px rgba(0, 0, 0, 0.45);
+}
+
+.language-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.language-options button:hover {
+  background: var(--subtle);
+}
+
+.flag {
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.language-options [aria-checked="true"] .flag,
+.toolbar-button[aria-pressed="true"] .flag {
+  box-shadow:
+    0 0 0 1px var(--surface),
+    0 0 0 3px var(--text);
 }
 
 .toolbar-button {
@@ -227,29 +294,6 @@ button:disabled {
   background: transparent;
   color: var(--text);
   transition: background 0.12s ease;
-}
-
-.language-select {
-  height: 44px;
-  padding: 0 8px;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.language-select:hover {
-  background: var(--subtle);
-}
-
-.language-select:focus-visible {
-  outline-offset: -3px;
-}
-
-.language-select + .toolbar-button {
-  border-left: 1px solid var(--border);
 }
 
 .toolbar-button + .toolbar-button {

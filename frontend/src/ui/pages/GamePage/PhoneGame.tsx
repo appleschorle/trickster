@@ -13,7 +13,7 @@ import { ExitIcon, RulesIcon } from "../../components/Icons";
 import { Toolbar } from "../../components/Toolbar";
 import {
   Brand,
-  LanguagePicker,
+  LanguageSegments,
   ThemeToggle,
   TopBar,
   ZenToggle,
@@ -222,7 +222,7 @@ export function PhoneGame(props: PhoneGameProps) {
             <div className="phone-menu-row">
               <span>{t("language.label")}</span>
               <Toolbar label={t("language.label")}>
-                <LanguagePicker />
+                <LanguageSegments />
               </Toolbar>
             </div>
             <button
