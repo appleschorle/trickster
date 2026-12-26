@@ -349,7 +349,6 @@ button:disabled {
 
 .top-bar-side.is-end {
   justify-content: flex-end;
-  flex-wrap: wrap;
 }
 
 .top-bar-center {
