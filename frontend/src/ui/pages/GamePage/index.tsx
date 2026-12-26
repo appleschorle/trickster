@@ -11,6 +11,8 @@ import { ReactionLayer, ReactionTray } from "./Reactions";
 import { RoundCounter } from "./RoundCounter";
 import { PhoneGame } from "./PhoneGame";
 import { usePhoneLayout } from "./usePhoneLayout";
+import { ExitIcon, RulesIcon } from "../../components/Icons";
+import { Toolbar, ToolbarButton } from "../../components/Toolbar";
 import { Brand, TopBar } from "../../components/TopBar";
 import {
   cancelGame,
@@ -93,7 +95,10 @@ export function GameView({
     );
   }
 
-  const isHost = state.hostPlayerId === state.selfPlayerId;
+  const cancelLabel =
+    state.hostPlayerId === state.selfPlayerId
+      ? "Cancel game"
+      : "Cancel game (host offline)";
   const finished = state.phase === "finished";
   const action = finished ? null : tableAction(state);
   const confirmCancel = () => {
@@ -109,7 +114,7 @@ export function GameView({
           action={action}
           onShowRules={onShowRules}
           onCancel={!finished && state.canCancel ? confirmCancel : null}
-          cancelLabel={isHost ? "Cancel game" : "Cancel game (host offline)"}
+          cancelLabel={cancelLabel}
           initialPanel={phonePanel}
         />
       </fieldset>
@@ -124,29 +129,22 @@ export function GameView({
           center={<RoundCounter state={state} />}
           end={
             <>
-              {!finished && state.canCancel && (
-                <button
-                  type="button"
-                  className="danger-button"
-                  onClick={confirmCancel}
-                >
-                  <span>
-                    Cancel
-                    <span className="wide-only">
-                      {isHost ? " game" : " (host offline)"}
-                    </span>
-                  </span>
-                </button>
-              )}
               {!finished && <ReactionTray />}
+              <Toolbar label="Game">
+                <ToolbarButton label="Rules" onClick={onShowRules}>
+                  <RulesIcon />
+                </ToolbarButton>
+                {!finished && state.canCancel && (
+                  <ToolbarButton
+                    label={cancelLabel}
+                    onClick={confirmCancel}
+                    danger
+                  >
+                    <ExitIcon />
+                  </ToolbarButton>
+                )}
+              </Toolbar>
               <SoundToggle />
-              <button
-                type="button"
-                className="ghost-button"
-                onClick={onShowRules}
-              >
-                Rules
-              </button>
             </>
           }
         />

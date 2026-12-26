@@ -9,6 +9,8 @@ import {
 import { needsMyAction } from "../../../game/turn";
 import type { GameState } from "../../../game/types";
 import { playCard } from "../../../game/connection";
+import { ExitIcon, RulesIcon } from "../../components/Icons";
+import { Toolbar } from "../../components/Toolbar";
 import { Brand, ThemeToggle, TopBar, ZenToggle } from "../../components/TopBar";
 import { DealAnimation } from "./DealAnimation";
 import { GameOver } from "./GameOver";
@@ -200,17 +202,22 @@ export function PhoneGame(props: PhoneGameProps) {
             </div>
             <div className="phone-menu-row">
               <span>Light or dark</span>
-              <ThemeToggle />
+              <Toolbar label="Theme">
+                <ThemeToggle />
+              </Toolbar>
             </div>
             <div className="phone-menu-row">
               <span>Zen mode</span>
-              <ZenToggle />
+              <Toolbar label="Zen">
+                <ZenToggle />
+              </Toolbar>
             </div>
             <button
               type="button"
               className="ghost-button"
               onClick={onShowRules}
             >
+              <RulesIcon />
               Rules
             </button>
             {onCancel && (
@@ -219,6 +226,7 @@ export function PhoneGame(props: PhoneGameProps) {
                 className="danger-button"
                 onClick={onCancel}
               >
+                <ExitIcon />
                 {cancelLabel}
               </button>
             )}
