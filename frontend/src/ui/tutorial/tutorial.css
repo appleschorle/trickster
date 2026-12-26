@@ -49,7 +49,10 @@ html:has(.tutorial[open]) {
   margin: 2px 0 0;
   font-size: 15px;
   line-height: 1.35;
-  min-height: 3lh;
+}
+
+.tutorial-text {
+  min-height: 4lh;
 }
 
 .tutorial-nudge {
@@ -131,7 +134,7 @@ html:has(.tutorial[open]) {
 }
 
 @media (min-width: 761px) and (min-height: 501px) {
-  .tutorial-copy p {
+  .tutorial-text {
     min-height: 2lh;
   }
 }

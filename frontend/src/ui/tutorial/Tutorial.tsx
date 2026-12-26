@@ -209,7 +209,7 @@ export function Tutorial({
           <h2 id="tutorial-title" className="section-title">
             {step.title}
           </h2>
-          <p>{step.text}</p>
+          <p className="tutorial-text">{step.text}</p>
           <p className="tutorial-nudge" role="status">
             {nudged && step.nudge}
           </p>

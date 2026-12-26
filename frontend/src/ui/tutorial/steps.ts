@@ -84,18 +84,18 @@ export const STEPS: Step[] = [
     {
       focus: "action",
       expect: { kind: "trump", value: "Spades" },
-      nudge: "Pick Spades: your 6 of Spades would be a trump.",
+      nudge: "Pick Spades: your 6 is a trump.",
       after: [bidding(0), bidding(1)],
     },
   ),
   step(
     "Bidding",
     bidding(2),
-    "A bid is your prediction of how many tricks you will win. Ana bid 2 and Ben bid 1. Your trump 6 can win one trick and your Joker can't: bid 1.",
+    "A bid predicts how many tricks you will win. Ana bid 2 and Ben bid 1. Your trump 6 can win a trick, your Joker can't: bid 1.",
     {
       focus: "action",
       expect: { kind: "bid", value: 1 },
-      nudge: "Try bidding 1: the trump 6 can win a trick, the Joker will lose.",
+      nudge: "Try bidding 1: your trump 6 wins one.",
     },
   ),
   step(
@@ -133,7 +133,7 @@ export const STEPS: Step[] = [
     {
       focus: "hand",
       expect: { kind: "play", value: "Spades-6" },
-      nudge: "Play the 6 of Spades: trump beats the Clubs.",
+      nudge: "Play the 6 of Spades: trump wins.",
     },
   ),
   step(
