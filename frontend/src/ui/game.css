@@ -1314,6 +1314,9 @@ button:disabled {
 }
 
 .hand {
+  --card-w: 84px;
+  --gap: 10px;
+  --min-step: 30px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
@@ -1360,9 +1363,6 @@ button:disabled {
 }
 
 .hand-fan {
-  --card-w: 84px;
-  --gap: 10px;
-  --min-step: 30px;
   --max-step: calc(var(--card-w) + var(--gap));
   --step: clamp(
     var(--min-step),
@@ -1383,16 +1383,24 @@ button:disabled {
   --max-step: calc(var(--card-w) / 2);
 }
 
-.hand.is-overlap {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "head"
-    "row"
-    "button";
-}
+@media (min-width: 761px) {
+  .hand.is-overlap:not(.phone-game > .hand) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
 
-.hand.is-overlap .play-button {
-  justify-self: end;
+  .hand.is-overlap:not(.phone-game > .hand) .hand-head {
+    flex-basis: 100%;
+  }
+
+  .hand.is-overlap:not(.phone-game > .hand) .hand-row {
+    flex: 1 1 calc((var(--count) - 1) * var(--min-step) + var(--card-w) + 2px);
+  }
+
+  .hand.is-overlap:not(.phone-game > .hand) .play-button {
+    margin-left: auto;
+  }
 }
 
 .hand-card {
