@@ -18,16 +18,18 @@ import { Scoreboard } from "../pages/GamePage/Scoreboard";
 import { TrickArea } from "../pages/GamePage/TrickArea";
 import { usePhoneLayout } from "../pages/GamePage/usePhoneLayout";
 import { YourRound } from "../pages/GamePage/YourRound";
-import { beatMs, CHAPTERS, type Beat } from "./chapters";
+import {
+  CloseIcon,
+  NextStepIcon,
+  PauseIcon,
+  PlayIcon,
+  PrevStepIcon,
+  RestartIcon,
+} from "../components/Icons";
+import { CHAPTERS, type Beat } from "./chapters";
+import { BEATS, beatMs, CHAPTER_STARTS, LAST, stepBy } from "./playback";
 import "./tutorial.css";
 
-const BEATS = CHAPTERS.flatMap((chapter, index) =>
-  chapter.beats.map((beat) => ({ ...beat, chapter: index })),
-);
-const CHAPTER_STARTS = CHAPTERS.map((_, index) =>
-  BEATS.findIndex((beat) => beat.chapter === index),
-);
-const LAST = BEATS.length - 1;
 const SHEET_FOCUS: Beat["focus"][] = ["sheet", "dealer"];
 const MIN_HEIGHT = { phone: 540, desktop: 780 };
 
@@ -105,12 +107,12 @@ export function Tutorial({
 }) {
   const [reduced] = useState(prefersReducedMotion);
   const [index, setIndex] = useState(CHAPTER_STARTS[initialChapter]);
-  const [playing, setPlaying] = useState(!reduced);
+  const [wantPlay, setWantPlay] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const beat = BEATS[index];
-  const atEnd = index === LAST;
+  const playing = wantPlay && index < LAST;
 
   useEffect(() => {
     const element = dialog.current;
@@ -124,23 +126,26 @@ export function Tutorial({
   }, []);
 
   useEffect(() => {
-    if (!playing || atEnd) return;
+    if (!playing) return;
     const timer = window.setTimeout(() => setIndex(index + 1), beatMs(beat));
     return () => window.clearTimeout(timer);
-  }, [playing, atEnd, index, beat]);
+  }, [playing, index, beat]);
 
   const jump = (target: number) => {
-    setIndex(Math.min(LAST, Math.max(0, target)));
+    setIndex(target);
     setEpoch(epoch + 1);
+    setWantPlay(false);
   };
-  const step = (delta: number) =>
-    jump(
-      reduced
-        ? index + delta
-        : CHAPTER_STARTS[
-            Math.min(CHAPTERS.length - 1, Math.max(0, beat.chapter + delta))
-          ],
-    );
+  const forward = () => {
+    setIndex(stepBy(index, 1));
+    setWantPlay(false);
+  };
+  const toggle = () => {
+    if (index === LAST) {
+      jump(0);
+      setWantPlay(true);
+    } else setWantPlay(!playing);
+  };
 
   const onCancel = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -148,11 +153,11 @@ export function Tutorial({
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "ArrowRight") step(1);
-    else if (event.key === "ArrowLeft") step(-1);
+    if (event.key === "ArrowRight") forward();
+    else if (event.key === "ArrowLeft") jump(stepBy(index, -1));
     else if (event.key === " " && !reduced) {
       event.preventDefault();
-      setPlaying(!playing);
+      toggle();
     }
   };
 
@@ -167,17 +172,10 @@ export function Tutorial({
       <section className="tutorial-coach">
         <header className="tutorial-head">
           <span className="eyebrow">
-            Tutorial · {beat.chapter + 1} of {CHAPTERS.length}
+            Step {index + 1} of {BEATS.length}
           </span>
-          <button
-            type="button"
-            className="ghost-button small"
-            onClick={onClose}
-          >
-            Close
-          </button>
         </header>
-        <div className="tutorial-copy" aria-live="polite">
+        <div className="tutorial-copy" aria-live={playing ? "off" : "polite"}>
           <h2 id="tutorial-title" className="section-title">
             {CHAPTERS[beat.chapter].title}
           </h2>
@@ -188,46 +186,81 @@ export function Tutorial({
             <CardFace key={card.id} card={card} size="sm" />
           ))}
         </div>
-        <div
-          className="tutorial-progress"
-          style={{ "--done": index / LAST } as CSSProperties}
-          aria-hidden="true"
-        />
+        <div className="tutorial-progress">
+          {CHAPTERS.map((chapter, i) => (
+            <button
+              key={chapter.title}
+              type="button"
+              style={
+                {
+                  flex: chapter.beats.length,
+                  "--done": Math.min(
+                    1,
+                    Math.max(
+                      0,
+                      (index + 1 - CHAPTER_STARTS[i]) / chapter.beats.length,
+                    ),
+                  ),
+                } as CSSProperties
+              }
+              aria-label={`Chapter ${i + 1}: ${chapter.title}`}
+              aria-current={i === beat.chapter}
+              title={chapter.title}
+              onClick={() => jump(CHAPTER_STARTS[i])}
+            />
+          ))}
+        </div>
         <footer className="tutorial-controls">
           <button
             type="button"
-            className="outline-button"
+            className="icon-button"
+            aria-label="Previous step"
+            title="Previous step"
             disabled={index === 0}
-            onClick={() => step(-1)}
+            onClick={() => jump(stepBy(index, -1))}
           >
-            Back
+            <PrevStepIcon />
           </button>
           {!reduced && (
             <button
               type="button"
-              className="outline-button"
-              disabled={atEnd}
-              aria-pressed={!playing}
-              onClick={() => setPlaying(!playing)}
+              className="icon-button"
+              aria-label={playing ? "Pause" : "Play"}
+              title={playing ? "Pause" : "Play"}
+              onClick={toggle}
             >
-              {playing ? "Pause" : "Play"}
+              {playing ? <PauseIcon /> : <PlayIcon />}
             </button>
           )}
           <button
             type="button"
-            className="outline-button"
-            disabled={index === 0}
-            onClick={() => jump(0)}
+            className="icon-button"
+            ref={next}
+            aria-label="Next step"
+            title="Next step"
+            disabled={index === LAST}
+            onClick={forward}
           >
-            Restart
+            <NextStepIcon />
           </button>
           <button
             type="button"
-            className="primary-button"
-            ref={next}
-            onClick={atEnd ? onClose : () => step(1)}
+            className="icon-button"
+            aria-label="Restart"
+            title="Restart"
+            disabled={index === 0}
+            onClick={() => jump(0)}
           >
-            {atEnd ? "Play now" : "Next"}
+            <RestartIcon />
+          </button>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Close tutorial"
+            title="Close"
+            onClick={onClose}
+          >
+            <CloseIcon />
           </button>
         </footer>
       </section>

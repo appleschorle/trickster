@@ -64,15 +64,25 @@ html:has(.tutorial[open]) {
 
 .tutorial-progress {
   grid-area: bar;
-  height: 4px;
-  border-radius: 2px;
-  background:
-    linear-gradient(
+  display: flex;
+  gap: 3px;
+}
+
+.tutorial-progress button {
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(
       to right,
       var(--gold) calc(var(--done) * 100%),
-      transparent 0
-    ),
-    var(--subtle);
+      var(--subtle) 0
+    )
+    center / 100% 6px no-repeat;
+  cursor: pointer;
+}
+
+.tutorial-progress button[aria-current="true"] {
+  background-size: 100% 10px;
 }
 
 .tutorial-controls {
@@ -81,11 +91,12 @@ html:has(.tutorial[open]) {
   gap: 8px;
 }
 
-.tutorial-controls button {
-  flex: 1;
-  max-width: 130px;
-  min-height: 44px;
-  padding-inline: 8px;
+.tutorial-controls .icon-button:disabled {
+  opacity: 0.4;
+}
+
+.tutorial-controls .icon-button:last-child {
+  margin-left: auto;
 }
 
 .tutorial-stage {
@@ -160,6 +171,10 @@ html:has(.tutorial[open]) {
 
   .tutorial-controls {
     align-self: center;
+  }
+
+  .tutorial-controls .icon-button:last-child {
+    margin-left: 12px;
   }
 }
 

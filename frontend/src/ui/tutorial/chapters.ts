@@ -21,6 +21,7 @@ export interface Beat {
   text: string;
   focus?: Focus;
   show?: Card[];
+  action?: boolean;
 }
 
 interface Chapter {
@@ -28,14 +29,17 @@ interface Chapter {
   beats: Beat[];
 }
 
-export const beatMs = ({ text }: Beat) => Math.max(1300, text.length * 30);
-
 const beat = (
   state: GameState,
   text: string,
   focus?: Focus,
   show?: Card[],
 ): Beat => ({ state, text, focus, show });
+
+const action = (state: GameState, text: string, focus?: Focus): Beat => ({
+  ...beat(state, text, focus),
+  action: true,
+});
 
 const choosing = (round: Round) => frame(round, { phase: "choosing-trump" });
 const bidding = (round: Round, placed: number) =>
@@ -144,8 +148,8 @@ export const CHAPTERS: Chapter[] = [
         bidding(ROUND_1, 0),
         "Bidding comes after the deal and trump, before any card is played. It starts with the player after the dealer: Ana.",
       ),
-      beat(bidding(ROUND_1, 1), "Ana bids 0 tricks.", "bids"),
-      beat(bidding(ROUND_1, 2), "Ben bids 1 trick.", "bids"),
+      action(bidding(ROUND_1, 1), "Ana bids 0 tricks.", "bids"),
+      action(bidding(ROUND_1, 2), "Ben bids 1 trick.", "bids"),
       beat(
         bidding(ROUND_1, 2),
         "Your turn. Look at your hand: a lone Heart is high, but Diamonds are trump and Ben bid for the one trick. Bid 0.",
@@ -240,7 +244,7 @@ export const CHAPTERS: Chapter[] = [
         "Ben leads the 10 of Hearts. You hold a Heart, so the 6 of Spades is blocked. Aces and Jokers are never blocked.",
         "blocked",
       ),
-      beat(playing(ROUND_2, 0, 2), "You follow suit with the 4 of Hearts."),
+      action(playing(ROUND_2, 0, 2), "You follow suit with the 4 of Hearts."),
       beat(
         playing(ROUND_2, 0, 3),
         "Nobody played trump, so the highest card of the led suit wins: Ben's 10 of Hearts.",
