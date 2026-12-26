@@ -6,7 +6,13 @@ import {
   ArmchairIcon,
   BackIcon,
   BlockedBadge,
+  CloseIcon,
   CrownIcon,
+  NextStepIcon,
+  PauseIcon,
+  PlayIcon,
+  PrevStepIcon,
+  RestartIcon,
   SuitIcon,
 } from "./Icons";
 
@@ -27,6 +33,15 @@ function Tile({ label, children }: { label: string; children: ReactNode }) {
     </figure>
   );
 }
+
+const CONTROLS: [string, () => ReactNode][] = [
+  ["Play", PlayIcon],
+  ["Pause", PauseIcon],
+  ["Previous step", PrevStepIcon],
+  ["Next step", NextStepIcon],
+  ["Restart", RestartIcon],
+  ["Close", CloseIcon],
+];
 
 export const Gallery = () => (
   <div
@@ -54,6 +69,11 @@ export const Gallery = () => (
     <Tile label="Back">
       <BackIcon />
     </Tile>
+    {CONTROLS.map(([label, Icon]) => (
+      <Tile key={label} label={label}>
+        <Icon />
+      </Tile>
+    ))}
     <Tile label="Blocked badge">
       <span style={{ position: "relative", width: 28, height: 28 }}>
         <BlockedBadge />

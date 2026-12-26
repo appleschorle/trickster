@@ -82,6 +82,54 @@ export function BackIcon() {
   );
 }
 
+export function PlayIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M7 4l13 8-13 8z" />
+    </StrokeIcon>
+  );
+}
+
+export function PauseIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M9 5v14M15 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function PrevStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M18 5L8 12l10 7zM5 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function NextStepIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 5l10 7-10 7zM19 5v14" />
+    </StrokeIcon>
+  );
+}
+
+export function RestartIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5" />
+    </StrokeIcon>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <StrokeIcon size={22}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </StrokeIcon>
+  );
+}
+
 export function BlockedBadge() {
   return (
     <span className="blocked-badge" aria-hidden="true">
