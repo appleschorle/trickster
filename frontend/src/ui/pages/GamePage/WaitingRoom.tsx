@@ -12,8 +12,15 @@ import {
 import type { GameState, Player } from "../../../game/types";
 import { listNames } from "../../../game/format";
 import { CopyButton } from "./CopyButton";
-import { ArmchairIcon, BackIcon, StrokeIcon } from "../../components/Icons";
+import {
+  ArmchairIcon,
+  BackIcon,
+  StrokeIcon,
+  TutorialIcon,
+} from "../../components/Icons";
+import { Toolbar, ToolbarButton } from "../../components/Toolbar";
 import { Brand, TopBar } from "../../components/TopBar";
+import { openTutorial } from "../../tutorial/openState";
 import { MusicToggle } from "./sound/SoundToggle";
 import "./waitingRoom.css";
 import { t } from "../../../i18n";
@@ -177,6 +184,11 @@ export function WaitingRoom({
         end={
           <>
             <span className="muted">{t("waiting.lobby")}</span>
+            <Toolbar label={t("toolbar.game")}>
+              <ToolbarButton label={t("tutorial.open")} onClick={openTutorial}>
+                <TutorialIcon />
+              </ToolbarButton>
+            </Toolbar>
             <MusicToggle />
           </>
         }

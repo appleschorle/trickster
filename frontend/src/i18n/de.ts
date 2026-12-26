@@ -405,4 +405,61 @@ export const de: Dictionary = {
   "error.joinFirst": "Tritt zuerst einem Spiel bei",
   "error.unknownType": "Unbekannte Nachricht",
   "error.alreadySeated": "Du bist bereits in einem Spiel",
+  "tutorial.open": "Tutorial",
+  "tutorial.progress": "Schritt {step} von {total}",
+  "tutorial.progressLabel": "Fortschritt im Tutorial",
+  "tutorial.prev": "Vorheriger Schritt",
+  "tutorial.next": "Nächster Schritt",
+  "tutorial.restart": "Neu starten",
+  "tutorial.close": "Tutorial schließen",
+  "tutorial.doneTitle": "Du bist bereit zum Spielen!",
+  "tutorial.doneText":
+    "Das waren alle Regeln. Sag mit Bedacht an, bediene die Farbe und hab Spaß am Tisch.",
+  "tutorial.start": "Los geht's",
+  "tutorial.title.goal": "Das Ziel",
+  "tutorial.title.terms": "Begriffe",
+  "tutorial.title.trump": "Trumpf",
+  "tutorial.title.bidding": "Ansagen",
+  "tutorial.title.trick": "Einen Stich spielen",
+  "tutorial.title.scoring": "Wertung",
+  "tutorial.text.goal":
+    "Trickster ist ein Stichspiel. In jeder Runde sagst du an, wie viele Stiche du machst, und versuchst, genau so viele zu holen.",
+  "tutorial.text.scoreSheet":
+    "Genaue Ansagen zahlen sich aus: Triffst du deine Ansage, bekommst du 20 Punkte plus 10 pro Stich. Liegst du daneben, verlierst du 10 Punkte pro Stich Abweichung. Der Punktezettel zeigt Ansage, Stiche und Punkte aller Spieler.",
+  "tutorial.text.round":
+    "Eine Runde ist ein Geben: Alle sagen an und spielen dann alle Karten auf der Hand aus. In Runde 1 hat jeder eine Karte, jede weitere Runde eine mehr. Diese Demo springt zu Runde 3.",
+  "tutorial.text.suits":
+    "Die 60 Karten gibt es in vier Farben: {hearts}, {diamonds}, {clubs} und {spades}, mit Rängen von 1 bis 13. Ein höherer Rang schlägt einen niedrigeren derselben Farbe. Du hast drei Karten auf der Hand.",
+  "tutorial.text.wild":
+    "Asse und Joker haben keine Farbe. Ein Ass schlägt alles, ein Joker verliert gegen alles, und beide dürfen immer gespielt werden. Du hast einen Joker.",
+  "tutorial.text.dealer":
+    "Der Geber gibt, sagt als Letzter an und wählt den Trumpf, wenn ein Ass aufgedeckt wird. Du gibst in dieser Runde, und die aufgedeckte Karte ist ein Ass.",
+  "tutorial.text.trump":
+    "Trumpf ist die Farbe, die jede andere Farbe schlägt. Du wählst sie: Nimm {spades}, die Farbe von {s6} auf deiner Hand.",
+  "tutorial.nudge.trump": "Wähle {spades}: Deine Karte {s6} ist Trumpf.",
+  "tutorial.text.bid":
+    "Eine Ansage sagt voraus, wie viele Stiche du machst. Ana hat 2 angesagt, Ben 1. Dein Trumpf {s6} kann einen Stich holen, dein Joker nicht: Sag 1 an.",
+  "tutorial.nudge.bid": "Versuch es mit 1: Dein Trumpf {s6} holt einen Stich.",
+  "tutorial.text.bidTotal":
+    "Die Ansagen ergeben 4 bei 3 Stichen. Gleiche Summen sind an diesem Tisch erlaubt; mit der Tischoption „{option}“ darf der Geber sie nicht angleichen.",
+  "tutorial.text.led":
+    "Ein Stich besteht aus einer Karte pro Spieler. Es beginnt der Spieler nach dem Geber: Ana hat {h10} ausgespielt, also ist {hearts} die angespielte Farbe.",
+  "tutorial.text.follow":
+    "Du musst die angespielte Farbe bedienen, wenn du kannst, deshalb ist {s6} gesperrt. Asse und Joker dürfen immer gespielt werden. Spiele {h4}.",
+  "tutorial.nudge.follow": "Bediene die Farbe: Spiele {h4}.",
+  "tutorial.text.trickWon":
+    "Die höchste Karte der angespielten Farbe gewinnt: {h10} von Ana. Wer den Stich holt, spielt den nächsten aus.",
+  "tutorial.text.trumpPlay":
+    "Ana hat {c9} ausgespielt, Ben hat bedient. Du hast keine Karte dieser Farbe, also ist jede Karte erlaubt. Trumpf schlägt jede andere Farbe: Spiele {s6}.",
+  "tutorial.nudge.trumpPlay": "Spiele {s6}: Trumpf gewinnt.",
+  "tutorial.text.trumpWon":
+    "Dein Trumpf hat die angespielte Farbe geschlagen, also gewinnst du den Stich und spielst als Nächster aus.",
+  "tutorial.text.joker":
+    "Deine letzte Karte ist der Joker. Er hat keine Farbe, also bestimmt die nächste Karte mit Farbe die angespielte Farbe. Spiele ihn.",
+  "tutorial.text.aceWins":
+    "Anas Ass gewinnt: Das erste Ass schlägt jede Karte, sogar Trumpf, und ein Joker verliert immer.",
+  "tutorial.text.recap":
+    "Ana hat 2 angesagt und 2 geholt: +40. Du hast 1 angesagt und 1 geholt: +30. Ben hat 1 angesagt, aber 0 geholt, also eins daneben: −10.",
+  "tutorial.text.final":
+    "Der Punktezettel führt die Summen, und nach der letzten Runde gewinnt, wer die meisten Punkte hat. Sag nur an, was du holen kannst, und bediene die Farbe, außer du spielst ein Ass oder einen Joker.",
 };
