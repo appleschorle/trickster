@@ -20,6 +20,7 @@ import {
 import { DealAnimation } from "./DealAnimation";
 import { GameOver } from "./GameOver";
 import { Hand } from "./Hand";
+import type { HandLayout } from "./handLayout";
 import { ReactionLayer, ReactionTray } from "./Reactions";
 import { RoundCounter } from "./RoundCounter";
 import { Scoreboard } from "./Scoreboard";
@@ -72,6 +73,7 @@ interface PhoneGameProps {
   error: string | null;
   action: ReactNode;
   onPlayCard: (cardId: string) => void;
+  handLayout?: HandLayout;
   onShowRules: () => void;
   onCancel: (() => void) | null;
   cancelLabel: string;
@@ -84,6 +86,7 @@ export function PhoneGame(props: PhoneGameProps) {
     error,
     action,
     onPlayCard,
+    handLayout,
     onShowRules,
     onCancel,
     cancelLabel,
@@ -249,7 +252,12 @@ export function PhoneGame(props: PhoneGameProps) {
       </div>
 
       {!finished && (
-        <Hand key={state.roundNumber} state={state} onPlayCard={onPlayCard} />
+        <Hand
+          key={state.roundNumber}
+          state={state}
+          onPlayCard={onPlayCard}
+          forcedLayout={handLayout}
+        />
       )}
       {!finished && <DealAnimation state={state} />}
       <ReactionLayer state={state} />

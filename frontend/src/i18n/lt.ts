@@ -415,7 +415,7 @@ export const lt: Dictionary = {
   "error.unknownType": "Nežinoma žinutė",
   "error.alreadySeated": "Tu jau žaidi",
   "tutorial.open": "Mokymas",
-  "tutorial.progress": "{step} žingsnis iš {total}",
+  "tutorial.progress": "Žingsnis {step}/{total}",
   "tutorial.progressLabel": "Mokymo eiga",
   "tutorial.prev": "Ankstesnis žingsnis",
   "tutorial.next": "Kitas žingsnis",

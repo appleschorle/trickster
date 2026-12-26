@@ -96,6 +96,7 @@ function Table({
           error={null}
           action={action}
           onPlayCard={onPlayCard}
+          handLayout="spread"
           onShowRules={noop}
           onCancel={null}
           cancelLabel=""
