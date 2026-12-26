@@ -1,4 +1,5 @@
-export type ReactionId = "clap" | "phew" | "cards" | "fire" | "wow" | "thumbs";
+export type ReactionId =
+  "clap" | "phew" | "cards" | "fire" | "wow" | "hurry" | "yellow";
 
 interface ReactionDef {
   id: ReactionId;
@@ -12,7 +13,8 @@ export const REACTIONS: readonly ReactionDef[] = [
   { id: "cards", emoji: "🃏", label: "Nice card" },
   { id: "fire", emoji: "🔥", label: "On fire" },
   { id: "wow", emoji: "😮", label: "Wow" },
-  { id: "thumbs", emoji: "👍", label: "Thumbs up" },
+  { id: "hurry", emoji: "⏳", label: "Hurry up" },
+  { id: "yellow", emoji: "🟨", label: "Yellow card" },
 ];
 
 export function reactionById(id: string): ReactionDef | undefined {
