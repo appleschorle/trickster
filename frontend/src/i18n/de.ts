@@ -194,8 +194,8 @@ export const de: Dictionary = {
   "summary.labelBest":
     "{name}: Ansage {bid}, gemacht {won}, {points} Punkte, Bestwert der Runde",
   "summary.none": "{name}: kein Ergebnis",
-  "summary.bid": "Ansage {bid}",
-  "summary.won": "gemacht {won}",
+  "summary.bid": "Ans. {bid}",
+  "summary.won": "Stich {won}",
 
   "score.title": "Punktetafel",
   "score.player": "Spieler",

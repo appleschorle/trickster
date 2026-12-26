@@ -204,8 +204,8 @@ export const lt: Dictionary = {
   "summary.labelBest":
     "{name}: skelbė {bid}, paėmė {won}, {points} tšk., geriausias raundo rezultatas",
   "summary.none": "{name}: rezultato nėra",
-  "summary.bid": "skelbė {bid}",
-  "summary.won": "paėmė {won}",
+  "summary.bid": "skelb. {bid}",
+  "summary.won": "paim. {won}",
 
   "score.title": "Taškų lentelė",
   "score.player": "Žaidėjas",

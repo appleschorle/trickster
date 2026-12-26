@@ -796,11 +796,12 @@ button:disabled {
 
 .button-pair {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
 .button-pair > * {
-  flex: 1;
+  flex: 1 1 auto;
 }
 
 .kv {
@@ -1593,7 +1594,7 @@ button:disabled {
 
 .score-sheet thead th:not(:first-child) {
   padding-left: 0;
-  width: 40px;
+  width: 46px;
 }
 
 .score-sheet tbody th,
@@ -2068,7 +2069,8 @@ button:disabled {
   }
 
   .recap-detail {
-    font-size: 11px;
+    font-size: 10px;
+    white-space: nowrap;
   }
 
   .table-stage {
