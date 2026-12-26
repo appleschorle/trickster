@@ -138,7 +138,10 @@ export function Hand({
   };
 
   return (
-    <div className={`hand is-${layout}${isMyTurnToPlay ? " is-turn" : ""}`}>
+    <div
+      className={`hand is-${layout}${isMyTurnToPlay ? " is-turn" : ""}`}
+      style={{ "--count": cards.length } as CSSProperties}
+    >
       <div className="hand-head">
         <div className="hand-title">
           {isMyTurnToPlay ? (
@@ -166,10 +169,7 @@ export function Hand({
         </span>
       </div>
       <div className="hand-row">
-        <div
-          className="hand-fan"
-          style={{ "--count": cards.length } as CSSProperties}
-        >
+        <div className="hand-fan">
           {cards.map((card) => {
             const blocked = isBlocked(card.id);
             const isSelected = card.id === selected?.id;
