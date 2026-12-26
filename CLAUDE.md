@@ -40,8 +40,13 @@ TypeScript build. CI additionally runs staticcheck, deadcode, knip and the
 race detector.
 
 The backend simulation tests (`TestSimulation`) play whole games from fixed
-seeds. For a longer soak run `go test ./internal/application -run
-TestSimulation -sim.games=1000`; a failure prints the replay command.
+seeds as part of `./check.sh`. After changing game rules, game flow or the
+bots, also run the soak before calling the work done, and include its result
+in the PR (CI runs 500 games):
+
+    cd backend && CGO_ENABLED=0 go test ./internal/application -run TestSimulation -sim.games=1000
+
+A failure prints the seed and a replay command.
 
 For UI changes, also look at the affected Ladle stories (`npm run ladle` in
 `frontend/`) at phone width (360px) as well as desktop. Stories render
