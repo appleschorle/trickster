@@ -47,14 +47,12 @@ function partials(
     volume,
     attack,
     parts,
-    wobble,
   }: {
     freq: number;
     at: number;
     volume: number;
     attack: number;
     parts: Partial[];
-    wobble?: AudioNode;
   },
 ) {
   const ctx = dest.context;
@@ -63,10 +61,6 @@ function partials(
     osc.type = part.type ?? "sine";
     osc.frequency.value = freq * part.ratio;
     osc.detune.value = part.detune ?? 0;
-    if (wobble) {
-      wobble.connect(osc.detune);
-      osc.onended = () => wobble.disconnect(osc.detune);
-    }
     const gain = ctx.createGain();
     envelope(gain.gain, at, attack, volume * part.level, part.decay);
     osc.connect(gain).connect(dest);
@@ -114,20 +108,18 @@ function noise(
   source.stop(at + length);
 }
 
-export function keys(
+function keys(
   dest: AudioNode,
   {
     midi,
     at,
     length,
     volume,
-    wobble,
   }: {
     midi: number;
     at: number;
     length: number;
     volume: number;
-    wobble?: AudioNode;
   },
 ) {
   partials(dest, {
@@ -135,7 +127,6 @@ export function keys(
     at,
     volume,
     attack: 0.006,
-    wobble,
     parts: [
       { ratio: 1, level: 1, decay: length },
       {
@@ -151,20 +142,18 @@ export function keys(
   });
 }
 
-export function bass(
+function bass(
   dest: AudioNode,
   {
     midi,
     at,
     length,
     volume,
-    wobble,
   }: {
     midi: number;
     at: number;
     length: number;
     volume: number;
-    wobble?: AudioNode;
   },
 ) {
   const ctx = dest.context;
@@ -178,7 +167,6 @@ export function bass(
     at,
     volume,
     attack: 0.012,
-    wobble,
     parts: [
       { ratio: 1, level: 1, decay: length, type: "triangle" },
       { ratio: 1, level: 0.5, decay: length },
@@ -234,21 +222,6 @@ export function tock(
     from: 1900,
     to: 1500,
     q: 2,
-  });
-}
-
-export function brush(
-  dest: AudioNode,
-  { at, volume, length }: { at: number; volume: number; length: number },
-) {
-  noise(dest, {
-    at,
-    attack: 0.012,
-    peak: volume,
-    release: length,
-    from: 5200,
-    to: 3800,
-    q: 0.7,
   });
 }
 

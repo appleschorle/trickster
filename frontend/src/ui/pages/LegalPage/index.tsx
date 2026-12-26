@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BackIcon } from "../../components/Icons";
 import { Brand, TopBar } from "../../components/TopBar";
+import { TRACKS } from "../GamePage/sound/tracks";
 import {
   LEGAL_PLACEHOLDERS_LEFT,
   OPERATOR,
@@ -55,6 +56,26 @@ function Contact() {
   );
 }
 
+const CC_BY = "http://creativecommons.org/licenses/by/4.0/";
+
+export function MusicCredits() {
+  return (
+    <>
+      <h2>Music credits</h2>
+      <ul>
+        {TRACKS.map(({ title }) => (
+          <li key={title}>
+            "{title}" Kevin MacLeod (
+            <a href="https://incompetech.com">incompetech.com</a>) Licensed
+            under Creative Commons: By Attribution 4.0 License{" "}
+            <a href={CC_BY}>{CC_BY}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function ImprintPage(props: LegalPageProps) {
   return (
     <LegalLayout title="Imprint" {...props}>
@@ -68,6 +89,7 @@ export function ImprintPage(props: LegalPageProps) {
         Trickster is a free, non-commercial hobby project. It shows no
         advertising and sells nothing.
       </p>
+      <MusicCredits />
     </LegalLayout>
   );
 }

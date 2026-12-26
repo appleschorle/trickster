@@ -42,13 +42,21 @@ func Handler() http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if strings.HasPrefix(r.URL.Path, "/assets/") {
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		} else {
-			w.Header().Set("Cache-Control", "no-cache")
-		}
+		w.Header().Set("Cache-Control", cacheControl(r.URL.Path))
 		fileServer.ServeHTTP(w, r)
 	})
+}
+
+func cacheControl(path string) string {
+	switch {
+	case strings.HasPrefix(path, "/assets/"):
+		return "public, max-age=31536000, immutable"
+	// Music files keep their names across builds, so they can't be immutable.
+	case strings.HasPrefix(path, "/music/"):
+		return "public, max-age=604800"
+	default:
+		return "no-cache"
+	}
 }
 
 func isFile(files fs.FS, name string) bool {
