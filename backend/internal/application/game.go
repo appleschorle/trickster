@@ -552,6 +552,7 @@ func (g *Game) startNextRoundLocked() {
 		g.trumpSuit = nil
 		g.startBiddingLocked()
 	case domain.TrumpDealerChoice:
+		g.trumpSuit = nil
 		g.phase = PhaseChoosingTrump
 		g.emitAllLocked()
 	}

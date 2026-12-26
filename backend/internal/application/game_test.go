@@ -1,6 +1,7 @@
 package application
 
 import (
+	"slices"
 	"sync"
 	"testing"
 
@@ -210,5 +211,60 @@ func TestOnlyLastBidderIsRestricted(t *testing.T) {
 	g.turnPointer = 1
 	if _, ok := g.forbiddenBidLocked(); ok {
 		t.Fatal("expected no restriction before the last bidder")
+	}
+}
+
+func TestTrumpIsClearedWhileTheDealerChoosesAfterAnAceFlip(t *testing.T) {
+	hub, publisher, clock := newTestHubWithClock(t)
+	rounds := 0
+	hub.configure = func(g *Game) {
+		g.newDeck = func() []domain.Card {
+			rounds++
+			deck := domain.CreateDeck()
+			if rounds == 2 {
+				ace := slices.IndexFunc(deck, func(c domain.Card) bool { return c.Kind == domain.Ace })
+				deck[3*rounds], deck[ace] = deck[ace], deck[3*rounds]
+			}
+			return deck
+		}
+	}
+	if err := hub.Create("T", "host", "Host", 3, false); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"p2", "p3"} {
+		if err := hub.Join("T", id, id); err != nil {
+			t.Fatal(err)
+		}
+		if err := hub.SetReady("T", id, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := hub.Start("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	if publisher.last("host").TrumpSuit == nil {
+		t.Fatal("round 1 should have a fixed trump suit")
+	}
+
+	for range 3 {
+		turn := *publisher.last("host").TurnPlayerID
+		if err := hub.PlaceBid("T", turn, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for range 3 {
+		turn := *publisher.last("host").TurnPlayerID
+		if err := hub.PlayCard("T", turn, publisher.last(turn).LegalCardIDs[0]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	clock.Advance(trickCompletePause + roundScoredPause)
+
+	view := publisher.last("host")
+	if view.Phase != PhaseChoosingTrump {
+		t.Fatalf("round 2 phase %s, want choosing-trump", view.Phase)
+	}
+	if view.TrumpSuit != nil {
+		t.Fatalf("round 1's trump %s is still shown while the dealer chooses", *view.TrumpSuit)
 	}
 }
