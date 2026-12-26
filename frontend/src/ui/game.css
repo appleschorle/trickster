@@ -1941,13 +1941,6 @@ button:disabled {
   background: var(--subtle);
 }
 
-@media (min-width: 761px) and (max-width: 1019px) {
-  /* No room for it here; the Rules page still links to the tutorial. */
-  .top-bar .tutorial-button {
-    display: none;
-  }
-}
-
 @media (min-width: 761px) and (max-width: 967px) {
   .top-bar {
     padding: 12px;

@@ -8,7 +8,6 @@ import {
 } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
 import { Brand, TopBar } from "../../components/TopBar";
-import { openTutorial } from "../../tutorial/openState";
 
 const STEPS: [string, string][] = [
   [
@@ -63,11 +62,6 @@ export function RulesPage({
           </button>
         }
         center={<Brand title="RULES" />}
-        end={
-          <button type="button" className="ghost-button" onClick={openTutorial}>
-            Tutorial
-          </button>
-        }
       />
 
       <div className="rules-body">

@@ -1,10 +1,9 @@
-import { BiddingPanel } from "./BiddingPanel";
 import { GameOver } from "./GameOver";
 import { Hand } from "./Hand";
 import { DealAnimation } from "./DealAnimation";
 import { Scoreboard } from "./Scoreboard";
 import { TrickArea } from "./TrickArea";
-import { TrumpChooser } from "./TrumpChooser";
+import { tableAction } from "./tableAction";
 import { WaitingRoom } from "./WaitingRoom";
 import { YourRound } from "./YourRound";
 import { ReactionLayer, ReactionTray } from "./Reactions";
@@ -20,34 +19,9 @@ import {
   useGame,
   type ConnectionStatus,
 } from "../../../game/connection";
-import type { ReactNode } from "react";
 import { SoundToggle } from "./sound/SoundToggle";
 import { useGameSounds } from "./sound/useGameSounds";
 import type { GameState } from "../../../game/types";
-import { openTutorial } from "../../tutorial/openState";
-
-function tableAction(state: GameState): ReactNode {
-  const isDealer = state.dealerPlayerId === state.selfPlayerId;
-  const isMyTurn = state.turnPlayerId === state.selfPlayerId;
-  if (state.phase === "choosing-trump" && isDealer)
-    return <TrumpChooser onChooseTrump={chooseTrump} />;
-  if (state.phase === "bidding" && isMyTurn)
-    return (
-      <BiddingPanel
-        key={state.roundNumber}
-        roundNumber={state.roundNumber}
-        forbiddenBid={state.forbiddenBid}
-        bidsSoFar={state.players.flatMap((player) => {
-          const bid = state.standings[player.id]?.bid;
-          return bid === null || bid === undefined
-            ? []
-            : [{ name: player.name, bid }];
-        })}
-        onSubmitBid={placeBid}
-      />
-    );
-  return null;
-}
 
 export function GamePage({
   state,
@@ -96,7 +70,7 @@ export function GameView({
 
   const isHost = state.hostPlayerId === state.selfPlayerId;
   const finished = state.phase === "finished";
-  const action = finished ? null : tableAction(state);
+  const action = finished ? null : tableAction(state, chooseTrump, placeBid);
   const confirmCancel = () => {
     if (window.confirm("Cancel the game for everyone?")) cancelGame();
   };
@@ -147,13 +121,6 @@ export function GameView({
                 onClick={onShowRules}
               >
                 Rules
-              </button>
-              <button
-                type="button"
-                className="ghost-button tutorial-button"
-                onClick={openTutorial}
-              >
-                Tutorial
               </button>
             </>
           }

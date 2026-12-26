@@ -20,7 +20,6 @@ import { SoundToggle } from "./sound/SoundToggle";
 import { TrickArea } from "./TrickArea";
 import { YourRound } from "./YourRound";
 import { prefersReducedMotion, tabKeyTarget } from "../../a11y";
-import { openTutorial } from "../../tutorial/openState";
 import "./phone.css";
 
 const PANELS = [
@@ -209,13 +208,6 @@ export function PhoneGame(props: PhoneGameProps) {
               onClick={onShowRules}
             >
               Rules
-            </button>
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={openTutorial}
-            >
-              Tutorial
             </button>
             {onCancel && (
               <button
