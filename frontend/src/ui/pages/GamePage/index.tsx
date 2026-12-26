@@ -82,6 +82,7 @@ export function GameView({
           state={state}
           error={error}
           action={action}
+          onPlayCard={playCard}
           onShowRules={onShowRules}
           onCancel={!finished && state.canCancel ? confirmCancel : null}
           cancelLabel={isHost ? "Cancel game" : "Cancel game (host offline)"}

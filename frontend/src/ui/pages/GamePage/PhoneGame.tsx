@@ -8,7 +8,6 @@ import {
 } from "react";
 import { needsMyAction } from "../../../game/turn";
 import type { GameState } from "../../../game/types";
-import { playCard } from "../../../game/connection";
 import { Brand, ThemeToggle, TopBar } from "../../components/TopBar";
 import { DealAnimation } from "./DealAnimation";
 import { GameOver } from "./GameOver";
@@ -63,6 +62,7 @@ interface PhoneGameProps {
   state: GameState;
   error: string | null;
   action: ReactNode;
+  onPlayCard: (cardId: string) => void;
   onShowRules: () => void;
   onCancel: (() => void) | null;
   cancelLabel: string;
@@ -74,6 +74,7 @@ export function PhoneGame(props: PhoneGameProps) {
     state,
     error,
     action,
+    onPlayCard,
     onShowRules,
     onCancel,
     cancelLabel,
@@ -223,7 +224,7 @@ export function PhoneGame(props: PhoneGameProps) {
       </div>
 
       {!finished && (
-        <Hand key={state.roundNumber} state={state} onPlayCard={playCard} />
+        <Hand key={state.roundNumber} state={state} onPlayCard={onPlayCard} />
       )}
       {!finished && <DealAnimation state={state} />}
       <ReactionLayer state={state} />
