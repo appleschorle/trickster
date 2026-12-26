@@ -72,8 +72,8 @@ export function MusicCredits() {
           </li>
         ))}
         <li>
-          Sound effects: Casino Audio by Kenney (
-          <a href="https://kenney.nl">kenney.nl</a>), CC0 1.0
+          Sound effects: Casino Audio, Interface Sounds and Music Jingles by
+          Kenney (<a href="https://kenney.nl">kenney.nl</a>), CC0 1.0
         </li>
       </ul>
     </>
