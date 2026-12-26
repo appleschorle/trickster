@@ -36,8 +36,14 @@ jobs:
           if [ -n "$unformatted" ]; then echo "Run gofmt -w on:"; echo "$unformatted"; exit 1; fi
       - run: go vet ./...
       - run: go test -race ./...
+      - name: Simulation soak
+        run: go test ./internal/application -run TestSimulation -sim.games=500 -count=1
       - name: Static analysis
         run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: Dead code
+        run: |
+          dead="$(go run golang.org/x/tools/cmd/deadcode@latest ./...)"
+          if [ -n "$dead" ]; then echo "$dead"; exit 1; fi
       - name: Known vulnerabilities
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
@@ -63,10 +69,53 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Formatting
+        run: npx --yes prettier@3.9.10 --check .
       - run: npm run lint
+      - run: npm test
+      - name: Unused files, exports and dependencies
+        run: npx --yes knip@5
       - run: npm run build
       - name: Known vulnerabilities
         run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out (SHA-256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" fetch -q --no-tags --depth=1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('frontend/package-lock.json') }}
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: frontend
+      - run: npm run e2e
+        working-directory: frontend
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-results
+          path: frontend/test-results
+          if-no-files-found: ignore
 
   deploy:
     needs: [backend, frontend]

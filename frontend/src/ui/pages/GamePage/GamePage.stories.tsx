@@ -5,7 +5,7 @@ import type {
   Suit,
   TrickPlay,
 } from "../../../game/types";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   baseState,
   legalCards,
@@ -179,3 +179,22 @@ export const PhoneMenuPanel = () => (
     setup={{ players: 6, phase: "playing", roundNumber: 10, played: 3 }}
   />
 );
+
+function ZenPage() {
+  useEffect(() => {
+    document.documentElement.setAttribute("data-zen", "");
+    return () => document.documentElement.removeAttribute("data-zen");
+  }, []);
+  return (
+    <Page
+      setup={{
+        players: 4,
+        phase: "playing",
+        roundNumber: 6,
+        played: 2,
+        myTurn: true,
+      }}
+    />
+  );
+}
+export const ZenMode = () => <ZenPage />;

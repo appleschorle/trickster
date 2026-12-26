@@ -39,6 +39,19 @@ gofmt, go vet and the Go tests, then Prettier, oxlint, Vitest and the
 TypeScript build. CI additionally runs staticcheck, deadcode, knip and the
 race detector.
 
+Run `npm run e2e` in `frontend/` after UI changes: it builds the binary and
+plays a smoke game in Chromium, Firefox and WebKit (desktop and phone). Run
+`npx playwright install` once first.
+
+The backend simulation tests (`TestSimulation`) play whole games from fixed
+seeds as part of `./check.sh`. After changing game rules, game flow or the
+bots, also run the soak before calling the work done, and include its result
+in the PR (CI runs 500 games):
+
+    cd backend && CGO_ENABLED=0 go test ./internal/application -run TestSimulation -sim.games=1000
+
+A failure prints the seed and a replay command.
+
 For UI changes, also look at the affected Ladle stories (`npm run ladle` in
 `frontend/`) at phone width (360px) as well as desktop. Stories render
 outside `#root`, so layout that depends on the app shell must also be
@@ -61,6 +74,14 @@ that none could be.
 Each PR is one small, independently reviewable change, ideally under ~200
 changed lines. Split larger work into a sequence of PRs, each of which leaves
 `main` working on its own.
+
+# Branches and worktrees
+
+The user checks out feature branches to try them while agents keep working,
+so never check out a feature branch itself. Work in your own git worktree on
+a local branch named `<branch>-work`, created from the remote branch, and
+push with `git push origin <branch>-work:<branch>`. When the work is pushed,
+remove the worktree and the `-work` branch.
 
 # Supervising larger tasks
 

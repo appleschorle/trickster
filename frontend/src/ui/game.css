@@ -1886,6 +1886,10 @@ button:disabled {
   text-underline-offset: 2px;
 }
 
+.legal-card a {
+  overflow-wrap: anywhere;
+}
+
 .site-footer a:hover {
   color: var(--text);
 }
