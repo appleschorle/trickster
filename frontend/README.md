@@ -32,6 +32,19 @@ UI text lives in `src/i18n/`: `en.ts` is the source of truth and `de.ts` / `lt.t
 
 To add a language: create `xx.ts` typed as `Dictionary`, register it in `LOCALE_NAMES` and `DICTIONARIES` in `src/i18n/index.ts`, and add its `latin-ext` fonts if it needs more than basic Latin. In Ladle, append `?lang=xx` to view stories in it.
 
+## Theming and skins
+
+All colours, textures and shadows come from custom properties defined in `src/ui/tokens.css`: light values on `:root`, dark values on `:root[data-theme="dark"]`. Component CSS only reads them (derived shades use `color-mix()`), so a new look is a matter of redefining tokens. The main groups:
+
+- surfaces and text: `--bg`, `--surface`, `--subtle`, `--text`, `--muted`, `--border`
+- accents: `--primary-bg`, `--gold`, `--brass`, `--danger`, `--ok-*`, `--turn-*`, `--focus-ring`
+- table: `--wood`, `--table-texture`, `--table-edge`, `--table-border`
+- cards: `--card-face`, `--card-edge`, `--clubs`..`--spades`, `--ace-face`, `--joker-face`, `--back*`, `--card-back-image`
+- paper notes: `--paper*`, `--tape`, `--highlighter`; whiteboard: `--board*`, `--marker-*`
+- shadows: `--shadow-ink`, `--surface-shadow`, `--card-shadow`
+
+A skin is a `:root[data-skin="name"]` block that redefines tokens, plus an optional `:root[data-skin="name"][data-theme="dark"]` block, and adds its assets, for example `--table-texture: url("./assets/felt.webp")`. Put it after `tokens.css`: it ties with the dark block on specificity and wins by order, so every token the skin sets also needs a dark variant. Zen mode is built the same way (`src/ui/zen.css`). The `data-skin` switch itself and a Christmas skin come next.
+
 ## Layout
 
 ```
