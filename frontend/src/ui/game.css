@@ -27,6 +27,9 @@
 
 .screen {
   flex: 1;
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
   display: flex;
   flex-direction: column;
   min-height: 100svh;
