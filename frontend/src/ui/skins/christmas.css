@@ -30,6 +30,13 @@
 :root[data-skin="christmas"][data-theme="dark"] {
   --bg: #0e1713;
   --surface: #1b2520;
+  --subtle: #25322b;
+  --pill-bg: #2f3f37;
+  --avatar: #35463d;
+  --border: #34443b;
+  --border-strong: #465a4f;
+  --divider: #29372f;
+  --stationery: #1b2822;
   --primary-bg: #c0272f;
   --primary-fg: #fff8ea;
   --wall: #10281d;

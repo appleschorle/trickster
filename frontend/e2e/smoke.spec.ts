@@ -93,7 +93,7 @@ test("music follows the skin and loads only when on", async ({ page }) => {
   const tracks: string[] = [];
   page.on("request", (request) => {
     const file = new URL(request.url()).pathname.match(/\/music\/(.+)$/);
-    if (file) tracks.push(file[1]);
+    if (file && !tracks.includes(file[1])) tracks.push(file[1]);
   });
   const christmas = /^(deck-the-halls-piano|jingle-bells-calm)\.mp3$/;
   const skin = page.getByRole("button", { name: /^Christmas skin/ });
