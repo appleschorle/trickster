@@ -23,8 +23,9 @@ import {
   PrevStepIcon,
   RestartIcon,
 } from "../components/Icons";
+import { t, useLocale } from "../../i18n";
 import { at, LAST, perform, shownState, tick, type Position } from "./playback";
-import { STEPS, type Action, type Step } from "./steps";
+import { STEPS, stepText, type Action, type Step } from "./steps";
 import "./tutorial.css";
 
 const SHEET_FOCUS: Step["focus"][] = ["sheet", "dealer"];
@@ -87,7 +88,7 @@ function Table({
       className="tutorial-stage"
       data-focus={focus}
       ref={stage}
-      inert={!interactive}
+      inert={phone && !interactive}
     >
       {phone ? (
         <PhoneGame
@@ -103,10 +104,14 @@ function Table({
       ) : (
         <div className="screen">
           <TopBar start={<Brand />} center={<RoundCounter state={state} />} />
-          <div className="game-body">
+          <div className="game-body" inert={!interactive}>
             <main className="game-main">
               <TrickArea state={state} action={action} />
-              <Hand state={state} onPlayCard={onPlayCard} />
+              <Hand
+                state={state}
+                onPlayCard={onPlayCard}
+                forcedLayout="spread"
+              />
             </main>
             <aside className="game-aside">
               <Scoreboard state={state} />
@@ -122,28 +127,36 @@ function Table({
 export function Tutorial({
   onClose,
   initialStep = 0,
+  initialDone = false,
 }: {
   onClose: () => void;
   initialStep?: number;
+  initialDone?: boolean;
 }) {
+  const lang = useLocale();
   const [reduced] = useState(prefersReducedMotion);
+  const [done, setDone] = useState(initialDone);
   const [position, setPosition] = useState(() => at(initialStep));
   const [nudged, setNudged] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const finish = useRef<HTMLButtonElement>(null);
   const { index, sub } = position;
   const step = STEPS[index];
+  const copy = stepText(step, lang);
 
   const go = (target: Position) => {
     setPosition(target);
     setNudged(false);
+    setDone(false);
   };
   const jump = (target: number) => {
     go(at(target));
     setEpoch(epoch + 1);
   };
-  const forward = () => go(at(index + 1));
+  const forward = () => (index === LAST ? setDone(true) : go(at(index + 1)));
+  const back = () => jump(done ? LAST : index - 1);
   const act = (action: Action) => {
     const result = perform(position, action);
     if (result) go(result);
@@ -165,11 +178,13 @@ export function Tutorial({
 
   useEffect(() => {
     const { expect: action } = STEPS[index];
-    const target = action
-      ? dialog.current?.querySelector<HTMLElement>(FOCUS_TARGET[action.kind])
-      : next.current;
+    const target = done
+      ? finish.current
+      : action
+        ? dialog.current?.querySelector<HTMLElement>(FOCUS_TARGET[action.kind])
+        : next.current;
     target?.focus();
-  }, [index, epoch]);
+  }, [index, epoch, done]);
 
   useEffect(() => {
     if (!sub) return;
@@ -187,8 +202,8 @@ export function Tutorial({
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.target instanceof HTMLInputElement) return;
-    if (event.key === "ArrowRight" && !step.expect && index < LAST) forward();
-    else if (event.key === "ArrowLeft") jump(index - 1);
+    if (event.key === "ArrowRight" && !step.expect && !done) forward();
+    else if (event.key === "ArrowLeft") back();
   };
 
   return (
@@ -202,32 +217,50 @@ export function Tutorial({
       <section className="tutorial-coach">
         <header className="tutorial-head">
           <span className="eyebrow">
-            Step {index + 1} of {STEPS.length}
+            {done
+              ? "\u00a0"
+              : t("tutorial.progress", {
+                  step: index + 1,
+                  total: STEPS.length,
+                })}
           </span>
         </header>
         <div className="tutorial-copy" aria-live="polite">
           <h2 id="tutorial-title" className="section-title">
-            {step.title}
+            {done ? t("tutorial.doneTitle") : copy.title}
           </h2>
-          <p className="tutorial-text">{step.text}</p>
-          <p className="tutorial-nudge" role="status">
-            {nudged && step.nudge}
+          <p className="tutorial-text">
+            {done ? t("tutorial.doneText") : copy.text}
           </p>
+          {done ? (
+            <button
+              type="button"
+              className="primary-button"
+              ref={finish}
+              onClick={onClose}
+            >
+              {t("tutorial.start")}
+            </button>
+          ) : (
+            <p className="tutorial-nudge" role="status">
+              {nudged && copy.nudge}
+            </p>
+          )}
         </div>
         <progress
           className="tutorial-progress"
-          aria-label="Tutorial progress"
+          aria-label={t("tutorial.progressLabel")}
           max={LAST}
-          value={index}
+          value={done ? LAST : index}
         />
         <footer className="tutorial-controls">
           <button
             type="button"
             className="icon-button"
-            aria-label="Previous step"
-            title="Previous step"
-            disabled={index === 0}
-            onClick={() => jump(index - 1)}
+            aria-label={t("tutorial.prev")}
+            title={t("tutorial.prev")}
+            disabled={index === 0 && !done}
+            onClick={back}
           >
             <PrevStepIcon />
           </button>
@@ -235,10 +268,10 @@ export function Tutorial({
             type="button"
             className="icon-button"
             ref={next}
-            aria-label="Next step"
-            title="Next step"
+            aria-label={t("tutorial.next")}
+            title={t("tutorial.next")}
             style={{ visibility: step.expect ? "hidden" : "visible" }}
-            disabled={index === LAST}
+            disabled={done}
             onClick={forward}
           >
             <NextStepIcon />
@@ -246,9 +279,9 @@ export function Tutorial({
           <button
             type="button"
             className="icon-button"
-            aria-label="Restart"
-            title="Restart"
-            disabled={index === 0}
+            aria-label={t("tutorial.restart")}
+            title={t("tutorial.restart")}
+            disabled={index === 0 && !done}
             onClick={() => jump(0)}
           >
             <RestartIcon />
@@ -256,8 +289,8 @@ export function Tutorial({
           <button
             type="button"
             className="icon-button"
-            aria-label="Close tutorial"
-            title="Close"
+            aria-label={t("tutorial.close")}
+            title={t("tutorial.close")}
             onClick={onClose}
           >
             <CloseIcon />
@@ -269,7 +302,7 @@ export function Tutorial({
         key={epoch}
         state={shownState(position)}
         focus={step.focus}
-        interactive={!!step.expect && !sub}
+        interactive={!!step.expect && !sub && !done}
         onChooseTrump={(value) => act({ kind: "trump", value })}
         onSubmitBid={(value) => act({ kind: "bid", value })}
         onPlayCard={(value) => act({ kind: "play", value })}
