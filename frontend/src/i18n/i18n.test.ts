@@ -51,6 +51,10 @@ it("picks plural forms per locale", () => {
     "1 trick left",
     "2 tricks left",
   ]);
+  expect([1, 2].map((n) => left("de", n))).toEqual([
+    "noch 1 Stich",
+    "noch 2 Stiche",
+  ]);
 });
 
 it("detects the language from the browser preferences", () => {
@@ -65,6 +69,7 @@ it("detects the language from the browser preferences", () => {
 it("switches the active language and the document language", () => {
   setLocale("de");
   expect(root.lang).toBe("de");
+  expect(t("count.cards", { count: 2 })).toBe("2 Karten");
   setLocale("en");
   expect(t("count.cards", { count: 2 })).toBe("2 cards");
 });
