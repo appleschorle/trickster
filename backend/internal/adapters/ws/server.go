@@ -98,7 +98,7 @@ func (s *Server) sendTo(playerID string, msg any) {
 // websocket handshake response.
 func (s *Server) handleSession(w http.ResponseWriter, r *http.Request) {
 	if _, ok := sessionID(r); !ok {
-		if !s.sessionLimit.allow(clientIP(r)) {
+		if !s.sessionLimit.allow(limitKey(r)) {
 			http.Error(w, "too many requests", http.StatusTooManyRequests)
 			return
 		}
@@ -123,12 +123,12 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing session", http.StatusUnauthorized)
 		return
 	}
-	ip := clientIP(r)
-	if !s.connectionLimit.acquire(ip) {
+	key := limitKey(r)
+	if !s.connectionLimit.acquire(key) {
 		http.Error(w, "too many connections", http.StatusTooManyRequests)
 		return
 	}
-	defer s.connectionLimit.release(ip)
+	defer s.connectionLimit.release(key)
 
 	socket, err := s.upgrader.Upgrade(w, r, nil)
 	if err != nil {
@@ -141,7 +141,7 @@ func (s *Server) handleWebSocket(w http.ResponseWriter, r *http.Request) {
 		s.usage.Info("connection_closed", "session", anonymous, "duration_s", int(time.Since(opened).Seconds()))
 	}()
 
-	conn := newConnection(socket, ip)
+	conn := newConnection(socket, key)
 	go conn.writePump()
 	s.attach(id, conn)
 	conn.readLoop(func(raw []byte) { s.handleMessage(id, conn, raw) })
@@ -251,7 +251,7 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 
 	switch envelope.Type {
 	case "createTable":
-		if playerID == "" && !s.tableLimit.allow(conn.ip) {
+		if playerID == "" && !s.tableLimit.allow(conn.limitKey) {
 			conn.writeError("tooManyTables", "too many new tables - try again in a minute")
 			return
 		}
