@@ -33,7 +33,6 @@ function finishedGame(
     })),
     roundNumber: totalRounds,
     totalRounds,
-    unseen: { aces: 0, jokers: 0 },
     thinkingTimes: players.slice(0, humans).map((player, seat) => ({
       playerId: player.id,
       totalMs: [372_000, 280_000, 665_000, 301_000][seat % 4] + seat * 1000,

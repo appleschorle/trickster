@@ -79,11 +79,6 @@ type playerDTO struct {
 	Ready     bool   `json:"ready"`
 }
 
-type unseenDTO struct {
-	Aces   int `json:"aces"`
-	Jokers int `json:"jokers"`
-}
-
 type roundResultDTO struct {
 	Bid       int `json:"bid"`
 	TricksWon int `json:"tricksWon"`
@@ -125,7 +120,6 @@ type stateDTO struct {
 	LegalCardIds      []string               `json:"legalCardIds"`
 	CurrentTrick      trickDTO               `json:"currentTrick"`
 	LastTrickWinnerID *string                `json:"lastTrickWinnerId"`
-	Unseen            unseenDTO              `json:"unseen"`
 	NoMatchingBids    bool                   `json:"noMatchingBids"`
 	ForbiddenBid      *int                   `json:"forbiddenBid"`
 	ThinkingTimes     []thinkingTimeDTO      `json:"thinkingTimes"`
