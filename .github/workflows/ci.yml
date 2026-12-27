@@ -118,7 +118,7 @@ jobs:
           if-no-files-found: ignore
 
   deploy:
-    needs: [backend, frontend]
+    needs: [backend, frontend, e2e]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: production
