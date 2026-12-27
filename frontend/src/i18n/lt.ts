@@ -247,6 +247,9 @@ export const lt: Dictionary = {
   "over.round": "Raundas",
   "over.total": "Iš viso",
   "over.detail": "skelbė {bid} · paėmė {won}",
+  "over.thinking": "Mąstymo laikas",
+  "over.perMove": "Per ėjimą",
+  "over.slowest": "ilgiausiai",
   "over.back": "Atgal į laukiamąjį",
 
   "race.title": "Taškų lenktynės",

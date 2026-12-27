@@ -55,6 +55,9 @@ func toStateDTO(view application.View) stateDTO {
 		Unseen:            unseenDTO{Aces: view.Unseen.Aces, Jokers: view.Unseen.Jokers},
 		NoMatchingBids:    view.NoMatchingBids,
 		ForbiddenBid:      view.ForbiddenBid,
+		ThinkingTimes: mapSlice(view.ThinkingTimes, func(t application.ThinkingTime) thinkingTimeDTO {
+			return thinkingTimeDTO{PlayerID: t.PlayerID, TotalMs: t.Total.Milliseconds(), Moves: t.Moves}
+		}),
 	}
 }
 

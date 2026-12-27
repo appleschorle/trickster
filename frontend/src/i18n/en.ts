@@ -236,6 +236,9 @@ export const en = {
   "over.round": "Round",
   "over.total": "Total",
   "over.detail": "bid {bid} · won {won}",
+  "over.thinking": "Thinking time",
+  "over.perMove": "Per move",
+  "over.slowest": "slowest",
   "over.back": "Back to lobby",
 
   "race.title": "Score race",

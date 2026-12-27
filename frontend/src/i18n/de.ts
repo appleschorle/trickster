@@ -236,6 +236,9 @@ export const de: Dictionary = {
   "over.round": "Runde",
   "over.total": "Gesamt",
   "over.detail": "Ansage {bid} · gemacht {won}",
+  "over.thinking": "Bedenkzeit",
+  "over.perMove": "Pro Zug",
+  "over.slowest": "am langsamsten",
   "over.back": "Zurück zur Lobby",
 
   "race.title": "Punkteverlauf",

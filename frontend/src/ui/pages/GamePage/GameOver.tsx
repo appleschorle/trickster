@@ -3,6 +3,7 @@ import type { GameState, RoundResult } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import { CrownIcon } from "../../components/Icons";
 import { ScoreRace } from "./ScoreRace";
+import { ThinkingTimes } from "./ThinkingTimes";
 import "./gameOver.css";
 import "./whiteboard.css";
 import { signed } from "../../../game/format";
@@ -117,6 +118,8 @@ export function GameOver({ state }: { state: GameState }) {
       </ol>
 
       <ScoreRace state={state} />
+
+      <ThinkingTimes state={state} order={ranked.map((player) => player.id)} />
 
       <div className="round-summary">
         <h2 id="round-summary-title" className="card-title">

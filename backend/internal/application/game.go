@@ -55,6 +55,8 @@ type Game struct {
 	reactions   map[string]reactionBucket
 	reactionSeq int
 
+	thinking thinkingClock
+
 	newDeck  func() []domain.Card
 	strategy func() bot.Strategy
 }
@@ -73,6 +75,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		hands:          map[string][]domain.Card{},
 		standings:      map[string]PlayerStanding{},
 		reactions:      map[string]reactionBucket{},
+		thinking:       newThinkingClock(),
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 		newDeck:        func() []domain.Card { return domain.Shuffle(domain.CreateDeck()) },
@@ -410,6 +413,7 @@ func (g *Game) chooseTrumpLocked(playerID string, suit domain.Suit) error {
 	}
 
 	g.trumpSuit = &suit
+	g.thinking.moves[playerID]++
 	g.startBiddingLocked()
 	return nil
 }
@@ -437,6 +441,7 @@ func (g *Game) placeBidLocked(playerID string, bid int) error {
 	standing := g.standings[playerID]
 	standing.Bid = &bid
 	g.standings[playerID] = standing
+	g.thinking.moves[playerID]++
 
 	g.turnPointer++
 	if g.turnPointer >= len(g.turnOrder) {
@@ -485,6 +490,7 @@ func (g *Game) playCardLocked(playerID string, cardID string) error {
 		return newError("cardIllegal", "that card is not legal to play right now")
 	}
 
+	g.thinking.moves[playerID]++
 	g.applyCardPlayLocked(playerID, card)
 	return nil
 }
@@ -751,10 +757,12 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		Unseen:            unseen,
 		NoMatchingBids:    g.noMatchingBids,
 		ForbiddenBid:      forbiddenBid,
+		ThinkingTimes:     g.thinkingTimesLocked(),
 	}
 }
 
 func (g *Game) emitAllLocked() {
+	g.syncThinkingLocked()
 	for _, id := range g.humanIDsLocked() {
 		g.publisher.PublishState(id, g.buildViewLocked(id))
 	}
