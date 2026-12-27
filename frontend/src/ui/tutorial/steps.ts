@@ -68,7 +68,7 @@ export const STEPS: Step[] = [
     focus: "trick",
   }),
   step("tutorial.title.trick", playing(0, 2), "tutorial.text.follow", {
-    focus: "blocked",
+    focus: "follow",
     expect: { kind: "play", value: "Hearts-4" },
     nudge: "tutorial.nudge.follow",
   }),

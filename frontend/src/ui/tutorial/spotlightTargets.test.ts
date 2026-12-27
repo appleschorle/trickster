@@ -22,8 +22,14 @@ describe("visibleBox", () => {
 });
 
 describe("spotlight", () => {
-  it("lights the confirm button on every card-play step", () => {
-    for (const step of STEPS.filter((step) => step.expect?.kind === "play"))
-      expect(SPOTLIGHT[step.focus!]).toContain(".play-button:enabled");
+  it("lights one card, then only its confirm button, on card-play steps", () => {
+    for (const step of STEPS.filter((step) => step.expect?.kind === "play")) {
+      const [card, button, ...rest] = SPOTLIGHT[step.focus!];
+      expect(card).toMatch(/^\.hand-card:has\(.+\):not\(\.is-selected\)$/);
+      expect(button).toMatch(
+        /^\.hand:has\(\.is-selected .+ \.play-button:enabled$/,
+      );
+      expect(rest).toEqual([]);
+    }
   });
 });

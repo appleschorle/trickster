@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   SPOTLIGHT,
   visibleBox,
@@ -7,9 +8,30 @@ import {
 } from "./spotlightTargets";
 
 const PAD = 4;
-const REMEASURE_ON = ["scroll", "transitionend", "animationend"];
+const FADE_MS = 180;
+const REMEASURE_ON = [
+  "scroll",
+  "transitionrun",
+  "transitionend",
+  "animationstart",
+  "animationend",
+];
 
-function measure(overlay: Element, selectors: string): Box[] {
+interface Hole {
+  id: number;
+  box: Box;
+  outSince?: number;
+}
+
+const ids = new WeakMap<Element, number>();
+let lastId = 0;
+
+function idOf(target: Element): number {
+  if (!ids.has(target)) ids.set(target, ++lastId);
+  return ids.get(target)!;
+}
+
+function measure(overlay: Element, selectors: string): Hole[] {
   const stage = overlay.parentElement!;
   const origin = overlay.getBoundingClientRect();
   return [...stage.querySelectorAll(selectors)].flatMap((target) => {
@@ -22,17 +44,48 @@ function measure(overlay: Element, selectors: string): Box[] {
     const box = visibleBox(target.getBoundingClientRect(), clips);
     if (!box) return [];
     return {
-      left: box.left - origin.left - PAD,
-      top: box.top - origin.top - PAD,
-      right: box.right - origin.left + PAD,
-      bottom: box.bottom - origin.top + PAD,
+      id: idOf(target),
+      box: {
+        left: box.left - origin.left - PAD,
+        top: box.top - origin.top - PAD,
+        right: box.right - origin.left + PAD,
+        bottom: box.bottom - origin.top + PAD,
+      },
     };
   });
 }
 
-function Hole({ box, ...props }: { box: Box; fill: string; stroke?: string }) {
-  return (
+function withLeaving(previous: Hole[], found: Hole[]): Hole[] {
+  const now = performance.now();
+  const leaving = previous
+    .filter((hole) => !found.some(({ id }) => id === hole.id))
+    .filter(({ outSince = now }) => now - outSince <= FADE_MS)
+    .map((hole) => ({ ...hole, outSince: hole.outSince ?? now }));
+  const next = [...found, ...leaving];
+  return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+}
+
+const isMoving = (stage: Element) =>
+  stage
+    .getAnimations({ subtree: true })
+    .some(
+      (animation) =>
+        animation.playState === "running" &&
+        animation.effect?.getComputedTiming().endTime !== Infinity,
+    );
+
+function Rects({
+  holes,
+  ...props
+}: {
+  holes: Hole[];
+  fill: string;
+  stroke?: string;
+}) {
+  return holes.map(({ id, box, outSince }) => (
     <rect
+      key={id}
+      className={`spotlight-hole${outSince === undefined ? "" : " is-out"}`}
       x={box.left}
       y={box.top}
       width={box.right - box.left}
@@ -40,12 +93,12 @@ function Hole({ box, ...props }: { box: Box; fill: string; stroke?: string }) {
       rx={12}
       {...props}
     />
-  );
+  ));
 }
 
 export function Spotlight({ focus }: { focus?: Focus }) {
   const overlay = useRef<SVGSVGElement>(null);
-  const [boxes, setBoxes] = useState<Box[]>([]);
+  const [holes, setHoles] = useState<Hole[]>([]);
   const mask = useId();
 
   useLayoutEffect(() => {
@@ -57,17 +110,21 @@ export function Spotlight({ focus }: { focus?: Focus }) {
       ".language-options",
     ].join();
     const update = () => {
-      const next = measure(element, selectors);
-      setBoxes((previous) =>
-        JSON.stringify(previous) === JSON.stringify(next) ? previous : next,
-      );
+      const found = measure(element, selectors);
+      setHoles((previous) => withLeaving(previous, found));
     };
     let frame = 0;
     const schedule = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(update);
+      frame = requestAnimationFrame(follow);
+    };
+    // Rendering inside the frame keeps a hole on a target that is still moving.
+    const follow = () => {
+      flushSync(update);
+      if (isMoving(stage)) schedule();
     };
     update();
+    schedule();
     const resize = new ResizeObserver(schedule);
     resize.observe(stage);
     const mutation = new MutationObserver((records) => {
@@ -97,9 +154,7 @@ export function Spotlight({ focus }: { focus?: Focus }) {
     <svg ref={overlay} className="tutorial-spotlight" aria-hidden="true">
       <mask id={mask}>
         <rect width="100%" height="100%" fill="white" />
-        {boxes.map((box, index) => (
-          <Hole key={index} box={box} fill="black" />
-        ))}
+        <Rects holes={holes} fill="black" />
       </mask>
       <rect
         className="spotlight-shade"
@@ -107,9 +162,7 @@ export function Spotlight({ focus }: { focus?: Focus }) {
         height="100%"
         mask={`url(#${mask})`}
       />
-      {boxes.map((box, index) => (
-        <Hole key={index} box={box} fill="none" stroke="var(--gold)" />
-      ))}
+      <Rects holes={holes} fill="none" stroke="var(--gold)" />
     </svg>
   );
 }

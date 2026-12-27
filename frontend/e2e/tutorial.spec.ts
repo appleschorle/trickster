@@ -68,7 +68,9 @@ test("tutorial spotlight holes sit on what the step talks about", async ({
   await page.getByRole("button", { name: "Tutorial" }).click();
   const dialog = page.getByRole("dialog");
   const next = dialog.getByRole("button", { name: "Next step" });
-  const rings = dialog.locator(".tutorial-spotlight > rect[stroke]");
+  const rings = dialog.locator(
+    ".tutorial-spotlight > rect[stroke]:not(.is-out)",
+  );
   const card = (name: string) =>
     dialog.getByRole("button", { name, exact: true });
   const lit = async (...targets: Locator[]) =>
@@ -106,13 +108,80 @@ test("tutorial spotlight holes sit on what the step talks about", async ({
   await next.click();
 
   await expect(dialog.getByText("Step 11 of 18")).toBeVisible();
-  const blocked = card("6 of Spades, cannot be played now");
   const hearts = card("4 of Hearts");
-  await lit(blocked, hearts);
-  await hearts.click();
   const play = dialog.getByRole("button", { name: /^Play / });
-  await lit(blocked, hearts, play);
+  await lit(hearts);
+  await card("Joker").click();
+  await lit(hearts);
+  await hearts.click();
+  await lit(play);
   const size = page.viewportSize()!;
   await page.setViewportSize({ width: size.width, height: size.height - 80 });
-  await lit(blocked, hearts, play);
+  await lit(play);
+});
+
+test("tutorial coach keeps one height and lights only the next move", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tutorial" }).click();
+  const dialog = page.getByRole("dialog");
+  const coach = dialog.locator(".tutorial-coach");
+  const next = dialog.getByRole("button", { name: "Next step" });
+  const rings = dialog.locator(
+    ".tutorial-spotlight > rect[stroke]:not(.is-out)",
+  );
+  const heights = new Set<number>();
+  const measure = async () =>
+    heights.add(Math.round((await coach.boundingBox())!.height));
+  const onlyLit = async (target: Locator) =>
+    expect(async () => {
+      await expect(rings).toHaveCount(1);
+      const hole = (await rings.boundingBox())!;
+      const box = (await target.boundingBox())!;
+      expect(
+        Math.abs(hole.x + hole.width / 2 - box.x - box.width / 2),
+      ).toBeLessThan(2);
+      expect(Math.abs(hole.width - box.width - 9.5)).toBeLessThan(3);
+      expect(Math.abs(hole.height - box.height - 9.5)).toBeLessThan(3);
+    }).toPass();
+  const plays: Record<number, string> = {
+    11: "4 of Hearts",
+    13: "6 of Spades",
+    15: "Joker",
+  };
+
+  for (let step = 1; step <= 18; step++) {
+    await expect(dialog.getByText(`Step ${step} of 18`)).toBeVisible();
+    await measure();
+    if (step === 7) {
+      const spades = dialog.getByRole("button", {
+        name: "Spades",
+        exact: true,
+      });
+      await onlyLit(spades);
+      await spades.click();
+    } else if (step === 8) {
+      await onlyLit(dialog.locator(".bid-stepper"));
+      await dialog.getByRole("button", { name: "Bid 0" }).click();
+      await measure();
+      await dialog.getByRole("spinbutton").fill("1");
+      await dialog.getByRole("button", { name: "Bid 1" }).click();
+    } else if (plays[step]) {
+      const card = dialog.getByRole("button", {
+        name: plays[step],
+        exact: true,
+      });
+      await onlyLit(card);
+      await card.click();
+      const play = dialog.getByRole("button", { name: /^Play / });
+      await onlyLit(play);
+      await play.click();
+    } else await next.click();
+  }
+  await expect(
+    dialog.getByRole("button", { name: "Start playing" }),
+  ).toBeVisible();
+  await measure();
+  expect([...heights]).toHaveLength(1);
 });

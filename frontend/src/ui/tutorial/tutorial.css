@@ -43,27 +43,53 @@ html:has(.tutorial[open]) {
 
 .tutorial-copy {
   grid-area: copy;
+  display: grid;
 }
 
-.tutorial-copy p {
+.tutorial-page {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.tutorial-page p {
   margin: 2px 0 0;
   font-size: 15px;
   line-height: 1.35;
 }
 
-.tutorial-text {
-  min-height: 4lh;
+.tutorial-page .primary-button {
+  flex: none;
+  align-self: center;
+  width: min(320px, 100%);
+  margin-top: auto;
 }
 
-.tutorial-nudge {
-  font-weight: 700;
-  min-height: 1lh;
+.tutorial-page.is-done {
+  text-align: center;
+}
+
+.tutorial-page.is-done p {
+  margin-bottom: 12px;
+}
+
+.tutorial-sizer {
+  visibility: hidden;
+}
+
+.tutorial-sizer [data-text]::before {
+  content: attr(data-text);
+}
+
+.tutorial-sizer .primary-button {
+  margin-top: 12px;
 }
 
 .tutorial-progress {
   grid-area: bar;
   width: 100%;
   height: 6px;
+  margin-top: 4px;
   accent-color: var(--gold);
 }
 
@@ -122,6 +148,10 @@ html:has(.tutorial[open]) {
   fill: var(--spotlight-shade);
 }
 
+.spotlight-hole.is-out {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tutorial[open] {
     animation: tutorial-in 0.18s ease-out;
@@ -132,11 +162,25 @@ html:has(.tutorial[open]) {
       opacity: 0;
     }
   }
-}
 
-@media (min-width: 761px) and (min-height: 501px) {
-  .tutorial-text {
-    min-height: 2lh;
+  .spotlight-hole {
+    animation: hole-in 180ms ease-out;
+  }
+
+  .spotlight-hole.is-out {
+    animation: hole-out 180ms ease-out;
+  }
+
+  @keyframes hole-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hole-out {
+    from {
+      opacity: 1;
+    }
   }
 }
 

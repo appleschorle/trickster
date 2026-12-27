@@ -51,7 +51,7 @@ describe("perform", () => {
   });
 
   it("leaves the blocked card unplayable", () => {
-    const { state } = STEPS[indexOf((step) => step.focus === "blocked")];
+    const { state } = STEPS[indexOf((step) => step.focus === "follow")];
     expect(state.hand.map((card) => card.id)).toContain("Spades-6");
     expect(state.legalCardIds).not.toContain("Spades-6");
   });

@@ -1,22 +1,27 @@
-const JOKER = ".hand-card:has(.is-joker)";
-const HEARTS = ".hand-card:has(.suit-hearts)";
-const SPADES = ".hand-card:has(.suit-spades)";
-const PLAY = ".play-button:enabled";
+import { SUITS } from "../../game/types";
+
+const inHand = (card: string) => `.hand-card:has(${card})`;
+// The card to play until it is selected, then the button that plays it.
+const playCard = (card: string) => [
+  `${inHand(card)}:not(.is-selected)`,
+  `.hand:has(.is-selected ${card}) .play-button:enabled`,
+];
+const SPADES_BUTTON = `.suit-options button:nth-child(${SUITS.indexOf("Spades") + 1})`;
 
 export const SPOTLIGHT = {
   sheet: [".score-sheet"],
   round: [".round-counter"],
   hand: [".hand"],
-  joker: [JOKER],
+  joker: [inHand(".is-joker")],
   dealer: [".score-sheet .is-self", ".trump-badge"],
-  trump: [".table-action", SPADES],
-  bid: [".table-action", SPADES, JOKER],
+  trump: [SPADES_BUTTON],
+  bid: [".bid-stepper"],
   bids: [".trick-row"],
   trick: [".trick-row"],
-  blocked: [".hand-card.is-blocked", HEARTS, PLAY],
+  follow: playCard(".suit-hearts"),
   winner: [".trick-play.is-winning"],
-  trumpPlay: [".trick-card", SPADES, PLAY],
-  playJoker: [JOKER, PLAY],
+  trumpPlay: playCard(".suit-spades"),
+  playJoker: playCard(".is-joker"),
   recap: [".round-recap"],
 };
 
