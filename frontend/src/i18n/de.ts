@@ -417,21 +417,22 @@ export const de: Dictionary = {
   "tutorial.progressLabel": "Fortschritt im Tutorial",
   "tutorial.prev": "Vorheriger Schritt",
   "tutorial.next": "Nächster Schritt",
+  "tutorial.tryIt": "Jetzt probieren wir es selbst",
   "tutorial.restart": "Neu starten",
   "tutorial.close": "Tutorial schließen",
   "tutorial.explain": "Erklärung",
   "tutorial.doneText": "Du bist bereit zum Spielen. Viel Spaß!",
   "tutorial.start": "Los geht's",
   "tutorial.text.goal":
-    "Hol genau so viele Stiche wie angesagt: 20 Punkte plus 10 pro Stich. Daneben kostet jeder Stich Abweichung 10.",
+    "Ziel des Spiels ist es, deine Stiche anzusagen und dann genau so viele zu machen.",
   "tutorial.text.round":
-    "In einer Runde sagen alle an und spielen dann alle Karten aus. Jede Runde gibt es eine Karte mehr.",
+    "Zuerst sagen alle an, dann spielen alle ihre Karten aus. Jede Runde bekommst du eine Karte mehr.",
   "tutorial.text.suits":
-    "Es gibt vier Farben mit Rängen von 1 bis 13. In derselben Farbe gewinnt die höhere Karte.",
+    "Die Karten haben vier Farben mit Rängen von 1 bis 13. In derselben Farbe gewinnt die höhere Karte.",
   "tutorial.text.wild":
-    "Ein Ass schlägt alles, ein Joker verliert gegen alles. Beide darfst du immer spielen.",
+    "Zwei Karten sind besonders: Asse schlagen alles, Joker verlieren gegen alles. Du darfst sie immer spielen.",
   "tutorial.text.dealer":
-    "Der Geber sagt als Letzter an. Wird ein Ass aufgedeckt, wählt er den Trumpf.",
+    "Der Geber sagt als Letzter an. Wird ein Ass aufgedeckt, wählt er auch den Trumpf, die stärkste Farbe.",
   "tutorial.text.trump":
     "Trumpf schlägt jede andere Farbe. Tippe auf {spades}.",
   "tutorial.nudge.trump": "Wähle {spades}: Deine Karte {s6} ist Trumpf.",
@@ -451,5 +452,5 @@ export const de: Dictionary = {
   "tutorial.text.aceWins":
     "Anas Ass gewinnt. Das erste Ass schlägt jede Karte, sogar Trumpf.",
   "tutorial.text.recap":
-    "1 angesagt, 1 geholt: +30. Nach der letzten Runde gewinnt die höchste Punktzahl.",
+    "Genau getroffen: 20 Punkte plus 10 pro Stich. Jeder Stich daneben kostet 10, und die höchste Summe gewinnt.",
 };

@@ -413,21 +413,22 @@ export const en = {
   "tutorial.progressLabel": "Tutorial progress",
   "tutorial.prev": "Previous step",
   "tutorial.next": "Next step",
+  "tutorial.tryIt": "Now let's try it ourselves",
   "tutorial.restart": "Restart",
   "tutorial.close": "Close tutorial",
   "tutorial.explain": "Explanation",
   "tutorial.doneText": "You're ready to play. Have fun!",
   "tutorial.start": "Start playing",
   "tutorial.text.goal":
-    "Win exactly the tricks you bid: 20 points plus 10 per trick. Miss, and lose 10 per trick you're off.",
+    "The goal of the game is to bid how many tricks you will win, then win exactly that many.",
   "tutorial.text.round":
-    "In a round, everyone bids and then plays all their cards. Each round deals one card more.",
+    "First everyone bids, then everyone plays their cards. Each round adds one card.",
   "tutorial.text.suits":
-    "There are four suits, ranked 1 to 13. Within a suit, the higher card wins.",
+    "The cards come in four suits, ranked 1 to 13. Within a suit, the higher card wins.",
   "tutorial.text.wild":
-    "An Ace beats everything, a Joker loses to everything. Both can always be played.",
+    "Aces beat everything and Jokers lose to everything. You can always play them.",
   "tutorial.text.dealer":
-    "The dealer bids last. When an Ace is flipped, the dealer picks trump.",
+    "The dealer bids last. If the flipped card is an Ace, they also pick trump, the strongest suit.",
   "tutorial.text.trump": "Trump beats every other suit. Tap {spades}.",
   "tutorial.nudge.trump": "Pick {spades}: your {s6} is a trump.",
   "tutorial.text.bid": "Your {s6} can win a trick, your Joker can't. Bid 1.",
@@ -445,7 +446,7 @@ export const en = {
   "tutorial.text.aceWins":
     "Ana's Ace wins. The first Ace beats every card, even trump.",
   "tutorial.text.recap":
-    "You bid 1 and won 1: +30. After the last round, the highest total wins.",
+    "You hit your bid: 20 plus 10 per trick. Each trick off costs 10, and the top score wins.",
 } satisfies Record<string, string | Plural>;
 
 export type Key = keyof typeof en;

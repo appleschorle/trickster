@@ -29,6 +29,8 @@ import "./tutorial.css";
 const BOT_MS = { normal: 1000, reduced: 400 };
 const MIN_HEIGHT = { phone: 640, desktop: 780 };
 
+const FIRST_ACTION = STEPS.findIndex((step) => step.expect);
+
 const noop = () => {};
 
 // Every page is stacked invisibly behind the shown one, so the coach never changes height.
@@ -286,7 +288,11 @@ export function Tutorial({
                   ref={next}
                   onClick={forward}
                 >
-                  {t("tutorial.next")}
+                  {t(
+                    index + 1 === FIRST_ACTION
+                      ? "tutorial.tryIt"
+                      : "tutorial.next",
+                  )}
                 </button>
               )
             )}

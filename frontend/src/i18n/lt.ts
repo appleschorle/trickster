@@ -425,21 +425,22 @@ export const lt: Dictionary = {
   "tutorial.progressLabel": "Mokymo eiga",
   "tutorial.prev": "Ankstesnis žingsnis",
   "tutorial.next": "Kitas žingsnis",
+  "tutorial.tryIt": "Dabar pabandykime patys",
   "tutorial.restart": "Pradėti iš naujo",
   "tutorial.close": "Uždaryti mokymą",
   "tutorial.explain": "Paaiškinimas",
   "tutorial.doneText": "Jau gali žaisti. Sėkmės!",
   "tutorial.start": "Pradėti žaisti",
   "tutorial.text.goal":
-    "Paimk lygiai tiek kirčių, kiek skelbei: 20 taškų ir po 10 už kirtį. Suklydus – minus 10 už kiekvieną kirtį skirtumo.",
+    "Žaidimo tikslas – paskelbti, kiek kirčių paimsi, ir paimti lygiai tiek.",
   "tutorial.text.round":
-    "Raunde visi paskelbia ir tada sužaidžia visas kortas. Kas raundą dalijama viena korta daugiau.",
+    "Pirma visi skelbia, tada sužaidžia visas kortas. Kas raundą gauni viena korta daugiau.",
   "tutorial.text.suits":
-    "Yra keturios mastės, kortos nuo 1 iki 13. Toje pačioje mastėje laimi aukštesnė.",
+    "Kortos yra keturių masčių, nuo 1 iki 13. Toje pačioje mastėje laimi aukštesnė.",
   "tutorial.text.wild":
-    "Tūzas nugali viską, džokeris pralaimi viskam. Abu galima dėti bet kada.",
+    "Dvi kortos ypatingos: tūzas nugali viską, džokeris pralaimi viskam. Jas galima dėti bet kada.",
   "tutorial.text.dealer":
-    "Dalytojas skelbia paskutinis. Atvertus tūzą, kozirį renkasi jis.",
+    "Dalytojas skelbia paskutinis. Atvertus tūzą, jis renkasi ir kozirį – stipriausią mastę.",
   "tutorial.text.trump":
     "Koziris nugali visas kitas mastes. Pasirink {spades}.",
   "tutorial.nudge.trump": "Pasirink {spades}: tavo korta {s6} bus koziris.",
@@ -459,5 +460,5 @@ export const lt: Dictionary = {
   "tutorial.text.aceWins":
     "Laimi Anos tūzas. Pirmasis tūzas nugali visas kortas, net kozirį.",
   "tutorial.text.recap":
-    "Paskelbei 1 ir paėmei 1: +30. Po paskutinio raundo laimi daugiausia taškų surinkęs.",
+    "Atspėjai: 20 taškų ir po 10 už kirtį. Kiekvienas kirtis skirtumo kainuoja 10, o laimi surinkęs daugiausia.",
 };

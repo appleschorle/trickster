@@ -1,5 +1,7 @@
 import { expect, test, type Locator } from "@playwright/test";
 
+const NEXT = /^(Next step|Now let's try it ourselves)$/;
+
 test("tutorial plays through to the closing screen and returns to the lobby", async ({
   page,
 }) => {
@@ -9,7 +11,7 @@ test("tutorial plays through to the closing screen and returns to the lobby", as
 
   const dialog = page.getByRole("dialog");
   const done = dialog.getByRole("button", { name: "Start playing" });
-  const next = dialog.getByRole("button", { name: "Next step" });
+  const next = dialog.getByRole("button", { name: NEXT });
   const spades = dialog.getByRole("button", { name: "Spades", exact: true });
   const plays: Record<number, string> = {
     8: "4 of Hearts",
@@ -33,7 +35,12 @@ test("tutorial plays through to the closing screen and returns to the lobby", as
         .getByRole("button", { name: plays[step], exact: true })
         .click();
       await dialog.getByRole("button", { name: /^Play / }).click();
-    } else await next.click();
+    } else {
+      await expect(next).toHaveText(
+        step === 5 ? "Now let's try it ourselves" : "Next step",
+      );
+      await next.click();
+    }
   }
 
   await expect(
@@ -54,7 +61,7 @@ test("tutorial follows the saved language", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Mokymas" }).click();
   await expect(page.getByText("Žingsnis 1/13")).toBeVisible();
-  await expect(page.getByText(/^Paimk lygiai/)).toBeVisible();
+  await expect(page.getByText(/^Žaidimo tikslas/)).toBeVisible();
 });
 
 test("tutorial language can be switched from inside the tutorial", async ({
@@ -65,7 +72,7 @@ test("tutorial language can be switched from inside the tutorial", async ({
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Language" }).click();
   await dialog.getByRole("menuitemradio", { name: "Lietuvių" }).click();
-  await expect(dialog.getByText(/^Paimk lygiai/)).toBeVisible();
+  await expect(dialog.getByText(/^Žaidimo tikslas/)).toBeVisible();
 });
 
 test("tutorial spotlight holes sit on what the step talks about", async ({
@@ -74,7 +81,7 @@ test("tutorial spotlight holes sit on what the step talks about", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Tutorial" }).click();
   const dialog = page.getByRole("dialog");
-  const next = dialog.getByRole("button", { name: "Next step" });
+  const next = dialog.getByRole("button", { name: NEXT });
   const rings = dialog.locator(
     ".tutorial-spotlight > rect[stroke]:not(.is-out)",
   );
@@ -132,7 +139,7 @@ test("tutorial coach keeps one height and lights only the next move", async ({
   await page.getByRole("button", { name: "Tutorial" }).click();
   const dialog = page.getByRole("dialog");
   const coach = dialog.locator(".tutorial-coach");
-  const next = dialog.getByRole("button", { name: "Next step" });
+  const next = dialog.getByRole("button", { name: NEXT });
   const rings = dialog.locator(
     ".tutorial-spotlight > rect[stroke]:not(.is-out)",
   );
