@@ -50,27 +50,44 @@ html:has(.tutorial[open]) {
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
-.tutorial-page p {
-  margin: 2px 0 0;
-  font-size: 15px;
-  line-height: 1.35;
+.tutorial-message {
+  display: contents;
+}
+
+.tutorial-label {
+  margin-top: 4px;
+  padding: 1px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tutorial-label.is-action {
+  border-color: var(--ok-dot);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+}
+
+.tutorial-text {
+  max-width: 34em;
+  margin: 6px 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .tutorial-page .primary-button {
   flex: none;
-  align-self: center;
   width: min(320px, 100%);
+  height: 44px;
   margin-top: auto;
-}
-
-.tutorial-page.is-done {
-  text-align: center;
-}
-
-.tutorial-page.is-done p {
-  margin-bottom: 12px;
 }
 
 .tutorial-sizer {
@@ -79,10 +96,6 @@ html:has(.tutorial[open]) {
 
 .tutorial-sizer [data-text]::before {
   content: attr(data-text);
-}
-
-.tutorial-sizer .primary-button {
-  margin-top: 12px;
 }
 
 .tutorial-progress {
@@ -184,12 +197,28 @@ html:has(.tutorial[open]) {
   }
 }
 
+@media (min-width: 761px) and (min-height: 501px) {
+  .tutorial-text {
+    font-size: 24px;
+  }
+
+  .tutorial-page .primary-button {
+    height: 52px;
+  }
+}
+
 @media (max-height: 500px) and (orientation: landscape) {
   .tutorial[open] {
     grid-template: "coach stage" minmax(0, 1fr) / 38% minmax(0, 1fr);
   }
 
   .tutorial-coach {
+    grid-template:
+      "controls" auto
+      "head" auto
+      "copy" auto
+      "bar" auto / minmax(0, 1fr);
+    align-content: start;
     border-bottom: 0;
     border-right: 1px solid var(--border);
     overflow-y: auto;

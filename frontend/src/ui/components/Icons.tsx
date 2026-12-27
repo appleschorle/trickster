@@ -321,14 +321,6 @@ export function PrevStepIcon() {
   );
 }
 
-export function NextStepIcon() {
-  return (
-    <StrokeIcon size={22}>
-      <path d="M6 5l10 7-10 7zM19 5v14" />
-    </StrokeIcon>
-  );
-}
-
 export function RestartIcon() {
   return (
     <StrokeIcon size={22}>
