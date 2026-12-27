@@ -18,12 +18,7 @@ import { Scoreboard } from "../pages/GamePage/Scoreboard";
 import { TrickArea } from "../pages/GamePage/TrickArea";
 import { usePhoneLayout } from "../pages/GamePage/usePhoneLayout";
 import { YourRound } from "../pages/GamePage/YourRound";
-import {
-  CloseIcon,
-  NextStepIcon,
-  PrevStepIcon,
-  RestartIcon,
-} from "../components/Icons";
+import { CloseIcon, PrevStepIcon, RestartIcon } from "../components/Icons";
 import { t, useLocale, type Locale } from "../../i18n";
 import { Spotlight } from "./Spotlight";
 import { at, LAST, perform, shownState, tick, type Position } from "./playback";
@@ -39,19 +34,20 @@ const noop = () => {};
 // Every page is stacked invisibly behind the shown one, so the coach never changes height.
 function Sizers({ lang }: { lang: Locale }) {
   const pages = STEPS.flatMap((step) => {
-    const { title, text, nudge } = stepText(step, lang);
-    return [text, ...(nudge ? [nudge] : [])].map((body) => [title, body]);
+    const { text, nudge } = stepText(step, lang);
+    const label = step.expect ? t("table.yourTurn") : t("tutorial.explain");
+    return [text, ...(nudge ? [nudge] : [])].map((body) => [label, body]);
   });
-  return [...pages, [t("tutorial.doneTitle"), t("tutorial.doneText")]].map(
-    ([title, body], index) => (
+  return [...pages, ["", t("tutorial.doneText")]].map(
+    ([label, body], index) => (
       <div
         key={index}
         className="tutorial-page tutorial-sizer"
         aria-hidden="true"
       >
-        <span className="section-title" data-text={title} />
+        {label && <span className="tutorial-label" data-text={label} />}
         <p className="tutorial-text" data-text={body} />
-        {index === pages.length && <span className="primary-button" />}
+        <span className="primary-button" />
       </div>
     ),
   );
@@ -216,9 +212,11 @@ export function Tutorial({
 
   useEffect(() => {
     if (!sub) return;
+    // A finished trick stays up longer so its winner can be seen.
+    const complete = shownState(position).phase === "trick-complete";
     const timer = window.setTimeout(
       () => go(tick(position)),
-      BOT_MS[reduced ? "reduced" : "normal"],
+      BOT_MS[reduced ? "reduced" : "normal"] * (complete ? 2 : 1),
     );
     return () => window.clearTimeout(timer);
   }, [position, sub, reduced]);
@@ -238,7 +236,7 @@ export function Tutorial({
     <dialog
       ref={dialog}
       className="tutorial"
-      aria-labelledby="tutorial-title"
+      aria-label={t("tutorial.open")}
       onCancel={onCancel}
       onKeyDown={onKeyDown}
     >
@@ -255,19 +253,23 @@ export function Tutorial({
         </header>
         <div className="tutorial-copy">
           <Sizers lang={lang} />
-          <div
-            className={`tutorial-page${done ? " is-done" : ""}`}
-            aria-live="polite"
-          >
-            <h2 id="tutorial-title" className="section-title">
-              {done ? t("tutorial.doneTitle") : copy.title}
-            </h2>
-            <p className="tutorial-text">
-              {done
-                ? t("tutorial.doneText")
-                : (nudged && copy.nudge) || copy.text}
-            </p>
-            {done && (
+          <div className={`tutorial-page${done ? " is-done" : ""}`}>
+            <div className="tutorial-message" aria-live="polite">
+              {!done && (
+                <span
+                  className={`tutorial-label${step.expect ? " is-action" : ""}`}
+                  style={{ visibility: sub ? "hidden" : "visible" }}
+                >
+                  {step.expect ? t("table.yourTurn") : t("tutorial.explain")}
+                </span>
+              )}
+              <p className="tutorial-text">
+                {done
+                  ? t("tutorial.doneText")
+                  : (nudged && copy.nudge) || copy.text}
+              </p>
+            </div>
+            {done ? (
               <button
                 type="button"
                 className="primary-button"
@@ -276,6 +278,17 @@ export function Tutorial({
               >
                 {t("tutorial.start")}
               </button>
+            ) : (
+              !step.expect && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  ref={next}
+                  onClick={forward}
+                >
+                  {t("tutorial.next")}
+                </button>
+              )
             )}
           </div>
         </div>
@@ -301,17 +314,6 @@ export function Tutorial({
             onClick={back}
           >
             <PrevStepIcon />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            ref={next}
-            aria-label={t("tutorial.next")}
-            title={t("tutorial.next")}
-            style={{ visibility: step.expect || done ? "hidden" : "visible" }}
-            onClick={forward}
-          >
-            <NextStepIcon />
           </button>
           <button
             type="button"

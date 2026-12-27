@@ -16,7 +16,6 @@ export const SPOTLIGHT = {
   dealer: [".score-sheet .is-self", ".trump-badge"],
   trump: [SPADES_BUTTON],
   bid: [".bid-stepper"],
-  bids: [".trick-row"],
   trick: [".trick-row"],
   follow: playCard(".suit-hearts"),
   winner: [".trick-play.is-winning"],
