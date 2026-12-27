@@ -3,18 +3,7 @@ import { translate, type Locale } from "../../i18n";
 import type { Key } from "../../i18n/en";
 import { suited } from "../../testing/fixtures";
 import { frame, ROUND } from "./rounds";
-
-export type Focus =
-  | "hand"
-  | "blocked"
-  | "action"
-  | "trick"
-  | "winner"
-  | "bids"
-  | "round"
-  | "dealer"
-  | "sheet"
-  | "recap";
+import type { Focus } from "./spotlightTargets";
 
 export type Action =
   | { kind: "trump"; value: Suit }
@@ -56,19 +45,19 @@ export const STEPS: Step[] = [
     focus: "hand",
   }),
   step("tutorial.title.terms", choosing, "tutorial.text.wild", {
-    focus: "hand",
+    focus: "joker",
   }),
   step("tutorial.title.terms", choosing, "tutorial.text.dealer", {
     focus: "dealer",
   }),
   step("tutorial.title.trump", choosing, "tutorial.text.trump", {
-    focus: "action",
+    focus: "trump",
     expect: { kind: "trump", value: "Spades" },
     nudge: "tutorial.nudge.trump",
     after: [bidding(0), bidding(1)],
   }),
   step("tutorial.title.bidding", bidding(2), "tutorial.text.bid", {
-    focus: "action",
+    focus: "bid",
     expect: { kind: "bid", value: 1 },
     nudge: "tutorial.nudge.bid",
   }),
@@ -79,7 +68,7 @@ export const STEPS: Step[] = [
     focus: "trick",
   }),
   step("tutorial.title.trick", playing(0, 2), "tutorial.text.follow", {
-    focus: "blocked",
+    focus: "follow",
     expect: { kind: "play", value: "Hearts-4" },
     nudge: "tutorial.nudge.follow",
   }),
@@ -87,7 +76,7 @@ export const STEPS: Step[] = [
     focus: "winner",
   }),
   step("tutorial.title.trick", playing(1, 2), "tutorial.text.trumpPlay", {
-    focus: "hand",
+    focus: "trumpPlay",
     expect: { kind: "play", value: "Spades-6" },
     nudge: "tutorial.nudge.trumpPlay",
   }),
@@ -95,7 +84,7 @@ export const STEPS: Step[] = [
     focus: "winner",
   }),
   step("tutorial.title.trick", playing(2, 0), "tutorial.text.joker", {
-    focus: "hand",
+    focus: "playJoker",
     expect: { kind: "play", value: "Joker-0" },
     after: [playing(2, 1), playing(2, 2)],
   }),

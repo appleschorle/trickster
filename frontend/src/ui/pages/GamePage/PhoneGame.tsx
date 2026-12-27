@@ -78,6 +78,8 @@ interface PhoneGameProps {
   onCancel: (() => void) | null;
   cancelLabel: string;
   initialPanel?: number;
+  handKey?: number;
+  dealAnimation?: boolean;
 }
 
 export function PhoneGame(props: PhoneGameProps) {
@@ -91,6 +93,8 @@ export function PhoneGame(props: PhoneGameProps) {
     onCancel,
     cancelLabel,
     initialPanel = 0,
+    handKey,
+    dealAnimation = true,
   } = props;
   const strip = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -100,7 +104,7 @@ export function PhoneGame(props: PhoneGameProps) {
   useLayoutEffect(() => {
     const el = strip.current;
     if (el) el.scrollLeft = initialPanel * el.clientWidth;
-  }, [initialPanel]);
+  }, [initialPanel, handKey]);
   const finished = state.phase === "finished";
   const myAction = needsMyAction(state);
   const hadAction = useRef(myAction);
@@ -253,13 +257,13 @@ export function PhoneGame(props: PhoneGameProps) {
 
       {!finished && (
         <Hand
-          key={state.roundNumber}
+          key={handKey ?? state.roundNumber}
           state={state}
           onPlayCard={onPlayCard}
           forcedLayout={handLayout}
         />
       )}
-      {!finished && <DealAnimation state={state} />}
+      {!finished && dealAnimation && <DealAnimation state={state} />}
       <ReactionLayer state={state} />
     </div>
   );
