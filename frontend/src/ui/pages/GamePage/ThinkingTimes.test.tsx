@@ -13,18 +13,18 @@ function render(...totals: number[]) {
       moves: 10,
     })),
   });
-  return renderToStaticMarkup(
-    <ThinkingTimes state={state} order={players.map((player) => player.id)} />,
-  );
+  return renderToStaticMarkup(<ThinkingTimes state={state} />);
 }
 
 const rows = (html: string) => html.split("<tbody>")[1].split("</tr>");
 
-it("marks only the slowest player, told apart by id rather than name", () => {
+it("lists the slowest player first and marks only them", () => {
   const [first, second, third] = rows(render(60_000, 90_000, 30_000));
-  expect(second).toContain("slowest");
-  expect(first + third).not.toContain("slowest");
-  expect(second).toContain("<td>1:30</td><td>9 s</td>");
+  expect(first).toContain("<td>1:30</td><td>9 s</td>");
+  expect(second).toContain("<td>1:00</td>");
+  expect(third).toContain("<td>0:30</td>");
+  expect(first).toContain("slowest");
+  expect(second + third).not.toContain("slowest");
 });
 
 it("marks nobody on a tie", () => {

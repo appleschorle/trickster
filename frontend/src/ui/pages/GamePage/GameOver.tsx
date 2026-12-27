@@ -119,7 +119,7 @@ export function GameOver({ state }: { state: GameState }) {
 
       <ScoreRace state={state} />
 
-      <ThinkingTimes state={state} order={ranked.map((player) => player.id)} />
+      <ThinkingTimes state={state} />
 
       <div className="round-summary">
         <h2 id="round-summary-title" className="card-title">

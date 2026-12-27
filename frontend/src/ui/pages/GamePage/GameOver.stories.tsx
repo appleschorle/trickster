@@ -88,6 +88,7 @@ export const SixPlayersLongNames = () => (
         "Esperanza",
       ],
       playedRounds,
+      6,
     )}
   />
 );

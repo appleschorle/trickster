@@ -3,22 +3,12 @@ import type { GameState } from "../../../game/types";
 import { nameFor } from "./roundStats";
 import { t } from "../../../i18n";
 
-export function ThinkingTimes({
-  state,
-  order,
-}: {
-  state: GameState;
-  order: string[];
-}) {
-  const rows = [...state.thinkingTimes].sort(
-    (a, b) => order.indexOf(a.playerId) - order.indexOf(b.playerId),
-  );
+export function ThinkingTimes({ state }: { state: GameState }) {
+  const rows = [...state.thinkingTimes].sort((a, b) => b.totalMs - a.totalMs);
   if (rows.length === 0) return null;
   // Compared as displayed, so equal-looking totals are never told apart.
   const seconds = rows.map((row) => Math.round(row.totalMs / 1000));
-  const most = Math.max(...seconds);
-  const marked =
-    rows.length > 1 && seconds.filter((value) => value === most).length === 1;
+  const marked = rows.length > 1 && seconds[0] > seconds[1];
 
   return (
     <div className="round-summary">
@@ -41,7 +31,7 @@ export function ThinkingTimes({
             <tr key={row.playerId}>
               <th scope="row">
                 {nameFor(state, row.playerId)}
-                {marked && seconds[i] === most && (
+                {marked && i === 0 && (
                   <span className="thinking-slowest">{t("over.slowest")}</span>
                 )}
               </th>
