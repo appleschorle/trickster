@@ -17,6 +17,7 @@ type Command =
   | { type: "startGame" }
   | { type: "addBot" }
   | { type: "removeBot"; playerId: string }
+  | { type: "removePlayer"; playerId: string }
   | { type: "moveSeat"; playerId: string; toIndex: number }
   | { type: "shuffleSeats" }
   | { type: "placeBid"; bid: number }
@@ -27,8 +28,10 @@ type Command =
 type ServerMessage =
   | { type: "state"; state: GameState }
   | ({ type: "reaction" } & ReactionEvent)
-  | { type: "unseated"; reason?: "cancelled" }
+  | { type: "unseated"; reason?: UnseatedReason }
   | { type: "error"; code?: string; message: string };
+
+export type UnseatedReason = "cancelled" | "removed";
 
 export type ConnectionStatus =
   "connecting" | "connected" | "reconnecting" | "replaced";
@@ -37,7 +40,7 @@ interface GameSnapshot {
   status: ConnectionStatus;
   state: GameState | null;
   error: string | null;
-  notice: "cancelled" | null;
+  notice: UnseatedReason | null;
 }
 
 export type TableMode = "create" | "join";
@@ -98,7 +101,7 @@ function handleMessage(message: ServerMessage): void {
         status: "connected",
         state: null,
         error: null,
-        notice: message.reason === "cancelled" ? "cancelled" : null,
+        notice: message.reason ?? null,
       });
       break;
     case "reaction":
@@ -207,6 +210,8 @@ export const startGame = () => send({ type: "startGame" });
 export const addBot = () => send({ type: "addBot" });
 export const removeBot = (playerId: string) =>
   send({ type: "removeBot", playerId });
+export const removePlayer = (playerId: string) =>
+  send({ type: "removePlayer", playerId });
 export const moveSeat = (playerId: string, toIndex: number) =>
   send({ type: "moveSeat", playerId, toIndex });
 export const shuffleSeats = () => send({ type: "shuffleSeats" });
