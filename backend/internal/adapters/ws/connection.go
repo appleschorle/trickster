@@ -23,22 +23,22 @@ const (
 )
 
 type connection struct {
-	socket *websocket.Conn
-	ip     string
-	limit  bucket // read-loop goroutine only
+	socket   *websocket.Conn
+	limitKey string
+	limit    bucket // read-loop goroutine only
 
 	out       chan []byte
 	done      chan struct{}
 	closeOnce sync.Once
 }
 
-func newConnection(socket *websocket.Conn, ip string) *connection {
+func newConnection(socket *websocket.Conn, limitKey string) *connection {
 	return &connection{
-		socket: socket,
-		ip:     ip,
-		limit:  newBucket(messagesBurst),
-		out:    make(chan []byte, sendBuffer),
-		done:   make(chan struct{}),
+		socket:   socket,
+		limitKey: limitKey,
+		limit:    newBucket(messagesBurst),
+		out:      make(chan []byte, sendBuffer),
+		done:     make(chan struct{}),
 	}
 }
 
