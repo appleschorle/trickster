@@ -1,5 +1,10 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { SPOTLIGHT, visibleBox, type Box, type Focus } from "./spotlight";
+import {
+  SPOTLIGHT,
+  visibleBox,
+  type Box,
+  type Focus,
+} from "./spotlightTargets";
 
 const PAD = 4;
 const REMEASURE_ON = ["scroll", "transitionend", "animationend"];

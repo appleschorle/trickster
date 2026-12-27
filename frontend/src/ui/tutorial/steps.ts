@@ -3,7 +3,7 @@ import { translate, type Locale } from "../../i18n";
 import type { Key } from "../../i18n/en";
 import { suited } from "../../testing/fixtures";
 import { frame, ROUND } from "./rounds";
-import type { Focus } from "./spotlight";
+import type { Focus } from "./spotlightTargets";
 
 export type Action =
   | { kind: "trump"; value: Suit }

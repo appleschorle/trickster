@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPOTLIGHT, visibleBox } from "./spotlight";
+import { SPOTLIGHT, visibleBox } from "./spotlightTargets";
 import { STEPS } from "./steps";
 
 const box = (left: number, top: number, right: number, bottom: number) => ({
