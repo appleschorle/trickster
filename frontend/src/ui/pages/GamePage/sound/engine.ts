@@ -34,16 +34,16 @@ function audio(): AudioContext | null {
   return context;
 }
 
-// Browsers keep an AudioContext suspended until a user gesture, so resume on the first one.
+// Touch only unlocks audio on touchend, not pointerdown. The listeners stay,
+// because phones suspend the context again after a call or in the background.
 function resumeOnGesture() {
   const resume = () => {
-    void audio()?.resume();
+    const ctx = audio();
+    if (ctx && ctx.state !== "running") void ctx.resume().catch(() => {});
     playMusic();
-    window.removeEventListener("pointerdown", resume);
-    window.removeEventListener("keydown", resume);
   };
-  window.addEventListener("pointerdown", resume);
-  window.addEventListener("keydown", resume);
+  for (const gesture of ["pointerdown", "touchend", "keydown"])
+    window.addEventListener(gesture, resume);
 }
 resumeOnGesture();
 
