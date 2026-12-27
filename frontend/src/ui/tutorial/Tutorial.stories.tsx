@@ -30,10 +30,10 @@ const story =
   );
 
 export const Goal = story(0);
-export const ChooseTrump = story(6);
-export const Bid = story(7);
-export const BlockedCard = story(10);
-export const Scoring = story(16);
-export const Completion = story(17, "en", true);
-export const GermanBlockedCard = story(10, "de");
-export const LithuanianCompletion = story(17, "lt", true);
+export const ChooseTrump = story(5);
+export const Bid = story(6);
+export const FollowSuit = story(7);
+export const Scoring = story(12);
+export const Completion = story(12, "en", true);
+export const GermanFollowSuit = story(7, "de");
+export const LithuanianCompletion = story(12, "lt", true);

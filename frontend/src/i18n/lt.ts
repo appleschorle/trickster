@@ -32,6 +32,7 @@ export const lt: Dictionary = {
   "app.backToGame": "Atgal į žaidimą",
   "app.rules": "Taisyklės",
   "app.cancelled": "Žaidimas buvo atšauktas.",
+  "app.removed": "Šeimininkas pašalino tave iš žaidimo.",
 
   "language.label": "Kalba",
   "theme.toLight": "Perjungti į šviesią temą",
@@ -291,6 +292,9 @@ export const lt: Dictionary = {
   "waiting.player": "Žaidėjas",
   "waiting.you": " (tu)",
   "waiting.remove": "Pašalinti",
+  "waiting.removePlayer": "Pašalinti {name}",
+  "waiting.removeConfirm": "Pašalinti {name} iš žaidimo?",
+  "waiting.removeCancel": "Atšaukti",
   "waiting.offline": "Atsijungęs",
   "waiting.ready": "Pasiruošęs",
   "waiting.notReady": "Nepasiruošęs",
@@ -394,6 +398,8 @@ export const lt: Dictionary = {
   "error.tableCollision": "Žaidimo kodas jau užimtas — bandyk dar kartą",
   "error.serverFull": "Serveris pilnas — bandyk vėliau",
   "error.noSuchBot": "Tokio roboto šiame žaidime nėra",
+  "error.noSuchPlayer": "Tokio žaidėjo šiame žaidime nėra",
+  "error.cantRemoveSelf": "Savęs pašalinti negali — verčiau išeik",
   "error.hostAlwaysReady": "Šeimininkas pasiruošia pradėdamas žaidimą",
   "error.hostOnly": "Tai gali daryti tik šeimininkas",
   "error.needPlayers": "Per mažai žaidėjų pradėti",
@@ -422,57 +428,40 @@ export const lt: Dictionary = {
   "tutorial.progressLabel": "Mokymo eiga",
   "tutorial.prev": "Ankstesnis žingsnis",
   "tutorial.next": "Kitas žingsnis",
+  "tutorial.tryIt": "Dabar pabandykime patys",
   "tutorial.restart": "Pradėti iš naujo",
   "tutorial.close": "Uždaryti mokymą",
-  "tutorial.doneTitle": "Jau gali žaisti!",
-  "tutorial.doneText":
-    "Tai visos taisyklės. Skelbk apgalvotai, dėk tos pačios mastės kortą ir smagiai praleisk laiką prie stalo.",
+  "tutorial.explain": "Paaiškinimas",
+  "tutorial.doneText": "Jau gali žaisti. Sėkmės!",
   "tutorial.start": "Pradėti žaisti",
-  "tutorial.title.goal": "Tikslas",
-  "tutorial.title.terms": "Sąvokos",
-  "tutorial.title.trump": "Koziris",
-  "tutorial.title.bidding": "Skelbimas",
-  "tutorial.title.trick": "Kirčio žaidimas",
-  "tutorial.title.scoring": "Taškai",
   "tutorial.text.goal":
-    "Trickster yra kirčių žaidimas. Kiekvieną raundą nuspėji, kiek kirčių paimsi, ir stengiesi paimti lygiai tiek.",
-  "tutorial.text.scoreSheet":
-    "Tikslus skelbimas atsiperka: įvykdęs skelbimą gauni 20 taškų plius 10 už kiekvieną kirtį. Suklydęs prarandi 10 taškų už kiekvieną kirtį skirtumo. Taškų lentelėje matai visų žaidėjų skelbimus, paimtus kirčius ir taškus.",
+    "Žaidimo tikslas – paskelbti, kiek kirčių paimsi, ir paimti lygiai tiek.",
   "tutorial.text.round":
-    "Raundas yra vienas išdalijimas: visi paskelbia, tada sudeda visas rankoje turimas kortas. Pirmą raundą kiekvienas gauna po vieną kortą, o kiekvienas kitas prideda dar po vieną. Šis pavyzdys šoka į 3 raundą.",
+    "Pirma visi skelbia, tada sužaidžia visas kortas. Kas raundą gauni viena korta daugiau.",
   "tutorial.text.suits":
-    "60 kortų yra keturių mastių: {hearts}, {diamonds}, {clubs} ir {spades}, nuo 1 iki 13. Aukštesnė tos pačios mastės korta nugali žemesnę. Rankoje turi tris kortas.",
+    "Kortos yra keturių masčių, nuo 1 iki 13. Toje pačioje mastėje laimi aukštesnė.",
   "tutorial.text.wild":
-    "Tūzai ir džokeriai neturi mastės. Tūzas nugali viską, džokeris pralaimi viską, o abu galima dėti bet kada. Tu turi džokerį.",
+    "Dvi kortos ypatingos: tūzas nugali viską, džokeris pralaimi viskam. Jas galima dėti bet kada.",
   "tutorial.text.dealer":
-    "Dalytojas dalija, skelbia paskutinis ir pasirenka kozirį, kai atverčiamas tūzas. Šį raundą dalijai tu, o atversta korta yra tūzas.",
+    "Dalytojas skelbia paskutinis. Atvertus tūzą, jis renkasi ir kozirį – stipriausią mastę.",
   "tutorial.text.trump":
-    "Koziris yra mastė, nugalinti visas kitas. Jį renkiesi tu: pasirink {spades} — tokios mastės kortą ({s6}) turi rankoje.",
+    "Koziris nugali visas kitas mastes. Pasirink {spades}.",
   "tutorial.nudge.trump": "Pasirink {spades}: tavo korta {s6} bus koziris.",
   "tutorial.text.bid":
-    "Skelbimas yra spėjimas, kiek kirčių paimsi. Ana paskelbė 2, Ben — 1. Tavo kozirinė korta {s6} gali paimti kirtį, džokeris — ne: skelbk 1.",
+    "Tavo korta {s6} gali paimti kirtį, džokeris – ne. Skelbk 1.",
   "tutorial.nudge.bid":
     "Pabandyk skelbti 1: tavo kozirinė korta {s6} paima vieną kirtį.",
-  "tutorial.text.bidTotal":
-    "Skelbimų suma yra 4, o kirčių — 3. Šiame stale sutapimas leidžiamas; įjungus stalo parinktį „{option}“, dalytojui jis draudžiamas.",
-  "tutorial.text.led":
-    "Kirtį sudaro po vieną kortą iš kiekvieno žaidėjo. Žaidimą pradeda po dalytojo einantis žaidėjas: Ana pradėjo: {h10}, todėl pradėta mastė — {hearts}.",
-  "tutorial.text.follow":
-    "Jei gali, privalai dėti pradėtos mastės kortą, todėl tavo korta {s6} užblokuota. Tūzą ar džokerį galima dėti visada. Padėk: {h4}.",
+  "tutorial.text.follow": "Privalai dėti pradėtos mastės kortą. Padėk: {h4}.",
   "tutorial.nudge.follow": "Dėk pradėtos mastės kortą: {h4}.",
   "tutorial.text.trickWon":
-    "Kirtį ima aukščiausia pradėtos mastės korta: {h10} (Ana). Kirtį paėmęs žaidėjas pradeda kitą.",
+    "Ana ima kirtį: {h10} yra aukščiausia pradėtos mastės korta. Laimėtojas pradeda kitą.",
   "tutorial.text.trumpPlay":
-    "Ana pradėjo: {c9}, Ben sekė. Pradėtos mastės neturi, todėl leidžiama bet kuri korta. Koziris nugali visas kitas mastes. Padėk: {s6}.",
+    "Mastės „{clubs}“ neturi, tad koziris gali laimėti. Padėk: {s6}.",
   "tutorial.nudge.trumpPlay": "Padėk: {s6} — koziris laimi.",
-  "tutorial.text.trumpWon":
-    "Tavo koziris nugalėjo pradėtą mastę, todėl paimi kirtį ir pradedi kitą.",
   "tutorial.text.joker":
-    "Paskutinė tavo korta — džokeris. Jis neturi mastės, todėl kita mastės korta nustatys pradėtą mastę. Padėk jį.",
+    "Koziris laimėjo, tad pradedi tu. Džokeris nelaimi niekada: padėk jį.",
   "tutorial.text.aceWins":
-    "Laimi Anos tūzas: pirmasis tūzas nugali visas kortas, net kozirį, o džokeris visada pralaimi.",
+    "Laimi Anos tūzas. Pirmasis tūzas nugali visas kortas, net kozirį.",
   "tutorial.text.recap":
-    "Ana paskelbė 2 ir paėmė 2: +40. Tu paskelbei 1 ir paėmei 1: +30. Ben paskelbė 1, bet paėmė 0, skirtumas 1: −10.",
-  "tutorial.text.final":
-    "Taškų lentelėje kaupiasi sumos, o po paskutinio raundo laimi daugiausia taškų turintis žaidėjas. Skelbk tiek, kiek gali paimti, ir dėk tos pačios mastės kortą, nebent dedi tūzą ar džokerį.",
+    "Atspėjai: 20 taškų ir po 10 už kirtį. Kiekvienas kirtis skirtumo kainuoja 10, o laimi surinkęs daugiausia.",
 };

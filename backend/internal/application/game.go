@@ -129,6 +129,23 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 	return nil
 }
 
+func (g *Game) RemovePlayer(requesterID, playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "remove players"); err != nil {
+		return err
+	}
+	if playerID == requesterID {
+		return newError("cantRemoveSelf", "you can't remove yourself - leave instead")
+	}
+	if player, ok := g.playerLocked(playerID); !ok || player.Bot {
+		return newError("noSuchPlayer", "no such player at this table")
+	}
+	g.removeLocked(playerID)
+	return nil
+}
+
 func (g *Game) MoveSeat(requesterID, playerID string, toIndex int) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()
@@ -246,14 +263,22 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	return at, g.phase == PhaseLobby
 }
 
-func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool) {
+// The grace period depends on who is host now, not at disconnect; wait is what is left of it.
+func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool, wait time.Duration) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	if g.closed || g.phase != PhaseLobby || g.connected[playerID] || !g.disconnectedAt[playerID].Equal(at) {
-		return false, false
+		return false, false, 0
 	}
-	return true, g.removeLocked(playerID)
+	grace := lobbyGrace
+	if playerID == g.hostID {
+		grace = hostLobbyGrace
+	}
+	if left := grace - g.clock.Now().Sub(at); left > 0 {
+		return false, false, left
+	}
+	return true, g.removeLocked(playerID), 0
 }
 
 func (g *Game) HumanIDs() []string {

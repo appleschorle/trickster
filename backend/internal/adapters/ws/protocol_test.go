@@ -158,3 +158,49 @@ func TestSecondTabReplacesTheFirst(t *testing.T) {
 		t.Fatalf("first tab got %v, want close %d", err, closeReplaced)
 	}
 }
+
+func TestHostRemovingAGuestTellsThemAndSurvivesTheirReload(t *testing.T) {
+	server := newTestServer(t)
+	host := dial(t, server, newSession(t, server))
+	host.expect("unseated")
+	host.send(map[string]any{"type": "createTable", "playerName": "Host", "seats": 3})
+	code := host.expect("state")["state"].(map[string]any)["gameId"]
+
+	cookie := newSession(t, server)
+	guest := dial(t, server, cookie)
+	guest.expect("unseated")
+	guest.send(map[string]any{"type": "joinTable", "gameId": code, "playerName": "Guest"})
+	guestID := guest.expect("state")["state"].(map[string]any)["selfPlayerId"]
+
+	host.send(map[string]any{"type": "removePlayer", "playerId": guestID})
+	if got := guest.expect("unseated"); got["reason"] != "removed" {
+		t.Fatalf("removed guest told %v", got)
+	}
+	host.expectState(func(state map[string]any) bool { return len(state["players"].([]any)) == 1 })
+
+	reloaded := dial(t, server, cookie)
+	if got := reloaded.expect("unseated"); got["reason"] != nil {
+		t.Fatalf("reload after removal: %v", got)
+	}
+}
+
+func TestOfflineRemovedPlayerIsToldOnceOnReturn(t *testing.T) {
+	s := NewServer(slog.New(slog.NewTextHandler(io.Discard, nil)), clock.Real{})
+	mux := http.NewServeMux()
+	s.Register(mux)
+	server := httptest.NewServer(mux)
+	t.Cleanup(server.Close)
+
+	cookie := newSession(t, server)
+	away := &session{id: cookie.Value, gameID: "T", playerID: "p1"}
+	s.sessions[cookie.Value] = away
+	s.seats["p1"] = away
+	s.removeSeat("p1")
+
+	if got := dial(t, server, cookie).expect("unseated"); got["reason"] != "removed" {
+		t.Fatalf("first return: %v", got)
+	}
+	if got := dial(t, server, cookie).expect("unseated"); got["reason"] != nil {
+		t.Fatalf("second return: %v", got)
+	}
+}
