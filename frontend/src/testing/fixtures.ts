@@ -130,6 +130,7 @@ export function baseState(overrides: Partial<GameState> = {}): GameState {
     unseen: { aces: 4, jokers: 4 },
     noMatchingBids: false,
     forbiddenBid: null,
+    thinkingTimes: [],
     ...overrides,
   };
 }

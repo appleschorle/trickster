@@ -61,4 +61,5 @@ type View struct {
 	Unseen            domain.UnseenSpecials
 	NoMatchingBids    bool
 	ForbiddenBid      *int
+	ThinkingTimes     []ThinkingTime
 }
