@@ -25,6 +25,7 @@ import {
   RestartIcon,
 } from "../components/Icons";
 import { t, useLocale } from "../../i18n";
+import { Spotlight } from "./Spotlight";
 import { at, LAST, perform, shownState, tick, type Position } from "./playback";
 import { STEPS, stepText, type Action, type Step } from "./steps";
 import "./tutorial.css";
@@ -67,6 +68,7 @@ function useFit(phone: boolean) {
 function Table({
   state,
   focus,
+  spotlight,
   interactive,
   onChooseTrump,
   onSubmitBid,
@@ -74,6 +76,7 @@ function Table({
 }: {
   state: GameState;
   focus: Step["focus"];
+  spotlight: boolean;
   interactive: boolean;
   onChooseTrump: (suit: Suit) => void;
   onSubmitBid: (bid: number) => void;
@@ -87,7 +90,6 @@ function Table({
   return (
     <div
       className="tutorial-stage"
-      data-focus={focus}
       data-phase={state.phase}
       ref={stage}
       inert={phone && !interactive}
@@ -123,6 +125,7 @@ function Table({
           </div>
         </div>
       )}
+      {spotlight && <Spotlight focus={focus} />}
     </div>
   );
 }
@@ -311,6 +314,7 @@ export function Tutorial({
         key={epoch}
         state={shownState(position)}
         focus={step.focus}
+        spotlight={!sub && !done}
         interactive={!!step.expect && !sub && !done}
         onChooseTrump={(value) => act({ kind: "trump", value })}
         onSubmitBid={(value) => act({ kind: "bid", value })}

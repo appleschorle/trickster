@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 
 test("tutorial plays through to the closing screen and returns to the lobby", async ({
   page,
@@ -59,4 +59,60 @@ test("tutorial language can be switched from inside the tutorial", async ({
   await dialog.getByRole("button", { name: "Language" }).click();
   await dialog.getByRole("menuitemradio", { name: "Lietuvių" }).click();
   await expect(dialog.getByText("Tikslas")).toBeVisible();
+});
+
+test("tutorial spotlight holes sit on what the step talks about", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Tutorial" }).click();
+  const dialog = page.getByRole("dialog");
+  const next = dialog.getByRole("button", { name: "Next step" });
+  const rings = dialog.locator(".tutorial-spotlight > rect[stroke]");
+  const card = (name: string) =>
+    dialog.getByRole("button", { name, exact: true });
+  const lit = async (...targets: Locator[]) =>
+    expect(async () => {
+      await expect(rings).toHaveCount(targets.length);
+      const holes = await Promise.all(
+        (await rings.all()).map((ring) => ring.boundingBox()),
+      );
+      for (const target of targets) {
+        const box = (await target.boundingBox())!;
+        // The ring is 4px outside the target and its stroke adds up to 2px.
+        const near = holes.some(
+          (hole) =>
+            Math.abs(hole!.x + hole!.width / 2 - box.x - box.width / 2) < 2 &&
+            Math.abs(hole!.y + hole!.height / 2 - box.y - box.height / 2) < 2 &&
+            Math.abs(hole!.width - box.width - 9.5) < 3 &&
+            Math.abs(hole!.height - box.height - 9.5) < 3,
+        );
+        expect(near, `${target} has no hole`).toBe(true);
+      }
+    }).toPass();
+
+  await expect(dialog.getByText("Step 1 of 18")).toBeVisible();
+  await lit();
+  for (let step = 1; step < 4; step++) await next.click();
+  await lit(dialog.locator(".hand"));
+  await next.click();
+  await lit(card("Joker"));
+  await next.click();
+  await next.click();
+  await card("Spades").click();
+  await dialog.getByRole("spinbutton").fill("1");
+  await dialog.getByRole("button", { name: "Bid 1" }).click();
+  await next.click();
+  await next.click();
+
+  await expect(dialog.getByText("Step 11 of 18")).toBeVisible();
+  const blocked = card("6 of Spades, cannot be played now");
+  const hearts = card("4 of Hearts");
+  await lit(blocked, hearts);
+  await hearts.click();
+  const play = dialog.getByRole("button", { name: /^Play / });
+  await lit(blocked, hearts, play);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: size.height - 80 });
+  await lit(blocked, hearts, play);
 });
