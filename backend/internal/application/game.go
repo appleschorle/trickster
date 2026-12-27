@@ -241,14 +241,22 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	return at, g.phase == PhaseLobby
 }
 
-func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool) {
+// The grace period depends on who is host now, not at disconnect; wait is what is left of it.
+func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool, wait time.Duration) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	if g.closed || g.phase != PhaseLobby || g.connected[playerID] || !g.disconnectedAt[playerID].Equal(at) {
-		return false, false
+		return false, false, 0
 	}
-	return true, g.removeLocked(playerID)
+	grace := lobbyGrace
+	if playerID == g.hostID {
+		grace = hostLobbyGrace
+	}
+	if left := grace - g.clock.Now().Sub(at); left > 0 {
+		return false, false, left
+	}
+	return true, g.removeLocked(playerID), 0
 }
 
 func (g *Game) HumanIDs() []string {
