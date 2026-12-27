@@ -25,6 +25,10 @@ type removeBotMessage struct {
 	PlayerID string `json:"playerId"`
 }
 
+type removePlayerMessage struct {
+	PlayerID string `json:"playerId"`
+}
+
 type moveSeatMessage struct {
 	PlayerID string `json:"playerId"`
 	ToIndex  int    `json:"toIndex"`
