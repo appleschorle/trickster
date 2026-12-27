@@ -9,7 +9,6 @@ import {
   BlockedBadge,
   CloseIcon,
   CrownIcon,
-  NextStepIcon,
   PrevStepIcon,
   RestartIcon,
   ExitIcon,
@@ -40,7 +39,6 @@ function Tile({ label, children }: { label: string; children: ReactNode }) {
 
 const CONTROLS: [string, () => ReactNode][] = [
   ["Previous step", PrevStepIcon],
-  ["Next step", NextStepIcon],
   ["Restart", RestartIcon],
   ["Close", CloseIcon],
 ];

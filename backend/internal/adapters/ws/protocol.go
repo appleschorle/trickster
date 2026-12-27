@@ -11,6 +11,7 @@ type tableMessage struct {
 	PlayerName     string `json:"playerName"`
 	Seats          int    `json:"seats"`
 	NoMatchingBids bool   `json:"noMatchingBids"`
+	Practice       bool   `json:"practice"`
 }
 
 type setReadyMessage struct {
@@ -22,6 +23,10 @@ type placeBidMessage struct {
 }
 
 type removeBotMessage struct {
+	PlayerID string `json:"playerId"`
+}
+
+type removePlayerMessage struct {
 	PlayerID string `json:"playerId"`
 }
 

@@ -98,6 +98,7 @@ func (g *Game) Join(playerID, playerName string) error {
 	}
 
 	g.seatLocked(domain.Player{ID: playerID, Name: playerName})
+	g.emitAllLocked()
 	return nil
 }
 
@@ -112,7 +113,8 @@ func (g *Game) AddBot(requesterID string) error {
 		return errTableFull
 	}
 
-	g.seatLocked(domain.Player{ID: newBotID(), Name: g.nextBotNameLocked(), Bot: true})
+	g.seatBotLocked()
+	g.emitAllLocked()
 	return nil
 }
 
@@ -127,6 +129,23 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 		return newError("noSuchBot", "no such bot at this table")
 	}
 	g.removeLocked(botID)
+	return nil
+}
+
+func (g *Game) RemovePlayer(requesterID, playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "remove players"); err != nil {
+		return err
+	}
+	if playerID == requesterID {
+		return newError("cantRemoveSelf", "you can't remove yourself - leave instead")
+	}
+	if player, ok := g.playerLocked(playerID); !ok || player.Bot {
+		return newError("noSuchPlayer", "no such player at this table")
+	}
+	g.removeLocked(playerID)
 	return nil
 }
 
@@ -206,7 +225,10 @@ func (g *Game) seatLocked(player domain.Player) {
 	g.players = append(g.players, player)
 	g.standings[player.ID] = PlayerStanding{PlayerID: player.ID}
 	g.connected[player.ID] = true
-	g.emitAllLocked()
+}
+
+func (g *Game) seatBotLocked() {
+	g.seatLocked(domain.Player{ID: newBotID(), Name: g.nextBotNameLocked(), Bot: true})
 }
 
 func (g *Game) nextBotNameLocked() string {
@@ -244,14 +266,22 @@ func (g *Game) Disconnect(playerID string) (at time.Time, inLobby bool) {
 	return at, g.phase == PhaseLobby
 }
 
-func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool) {
+// The grace period depends on who is host now, not at disconnect; wait is what is left of it.
+func (g *Game) RemoveIfStillDisconnected(playerID string, at time.Time) (removed, empty bool, wait time.Duration) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 
 	if g.closed || g.phase != PhaseLobby || g.connected[playerID] || !g.disconnectedAt[playerID].Equal(at) {
-		return false, false
+		return false, false, 0
 	}
-	return true, g.removeLocked(playerID)
+	grace := lobbyGrace
+	if playerID == g.hostID {
+		grace = hostLobbyGrace
+	}
+	if left := grace - g.clock.Now().Sub(at); left > 0 {
+		return false, false, left
+	}
+	return true, g.removeLocked(playerID), 0
 }
 
 func (g *Game) HumanIDs() []string {
@@ -329,10 +359,26 @@ func (g *Game) Start(playerID string) error {
 		return newError("waitReady", "waiting for everyone to get ready")
 	}
 
+	g.dealFirstRoundLocked()
+	return nil
+}
+
+// StartPractice must publish nothing before the deal, so clients never see a lobby.
+func (g *Game) StartPractice(playerName string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	g.seatLocked(domain.Player{ID: g.hostID, Name: playerName})
+	for len(g.players) < g.seats {
+		g.seatBotLocked()
+	}
+	g.dealFirstRoundLocked()
+}
+
+func (g *Game) dealFirstRoundLocked() {
 	g.dealerIndex = len(g.players) - 1
 	g.roundNumber = 0
 	g.startNextRoundLocked()
-	return nil
 }
 
 func (g *Game) Cancel(requesterID string) ([]string, error) {

@@ -18,27 +18,42 @@ import { Scoreboard } from "../pages/GamePage/Scoreboard";
 import { TrickArea } from "../pages/GamePage/TrickArea";
 import { usePhoneLayout } from "../pages/GamePage/usePhoneLayout";
 import { YourRound } from "../pages/GamePage/YourRound";
-import {
-  CloseIcon,
-  NextStepIcon,
-  PrevStepIcon,
-  RestartIcon,
-} from "../components/Icons";
-import { t, useLocale } from "../../i18n";
+import { CloseIcon, PrevStepIcon, RestartIcon } from "../components/Icons";
+import { t, useLocale, type Locale } from "../../i18n";
+import { Spotlight } from "./Spotlight";
 import { at, LAST, perform, shownState, tick, type Position } from "./playback";
+import { SPOTLIGHT } from "./spotlightTargets";
 import { STEPS, stepText, type Action, type Step } from "./steps";
 import "./tutorial.css";
 
-const SHEET_FOCUS: Step["focus"][] = ["sheet", "dealer"];
 const BOT_MS = { normal: 1000, reduced: 400 };
-const FOCUS_TARGET: Record<Action["kind"], string> = {
-  trump: ".suit-options button",
-  bid: ".bid-input",
-  play: ".hand-card:not(:disabled)",
-};
 const MIN_HEIGHT = { phone: 640, desktop: 780 };
 
+const FIRST_ACTION = STEPS.findIndex((step) => step.expect);
+
 const noop = () => {};
+
+// Every page is stacked invisibly behind the shown one, so the coach never changes height.
+function Sizers({ lang }: { lang: Locale }) {
+  const pages = STEPS.flatMap((step) => {
+    const { text, nudge } = stepText(step, lang);
+    const label = step.expect ? t("table.yourTurn") : t("tutorial.explain");
+    return [text, ...(nudge ? [nudge] : [])].map((body) => [label, body]);
+  });
+  return [...pages, ["", t("tutorial.doneText")]].map(
+    ([label, body], index) => (
+      <div
+        key={index}
+        className="tutorial-page tutorial-sizer"
+        aria-hidden="true"
+      >
+        {label && <span className="tutorial-label" data-text={label} />}
+        <p className="tutorial-text" data-text={body} />
+        <span className="primary-button" />
+      </div>
+    ),
+  );
+}
 
 function useFit(phone: boolean) {
   const stage = useRef<HTMLDivElement>(null);
@@ -68,6 +83,7 @@ function Table({
   state,
   focus,
   interactive,
+  handKey,
   onChooseTrump,
   onSubmitBid,
   onPlayCard,
@@ -75,6 +91,7 @@ function Table({
   state: GameState;
   focus: Step["focus"];
   interactive: boolean;
+  handKey: number;
   onChooseTrump: (suit: Suit) => void;
   onSubmitBid: (bid: number) => void;
   onPlayCard: (cardId: string) => void;
@@ -82,12 +99,11 @@ function Table({
   const phone = usePhoneLayout();
   const stage = useFit(phone);
   const action = tableAction(state, onChooseTrump, onSubmitBid);
-  const panel = SHEET_FOCUS.includes(focus) ? 1 : 0;
+  const panel = focus === "sheet" ? 1 : 0;
 
   return (
     <div
       className="tutorial-stage"
-      data-focus={focus}
       data-phase={state.phase}
       ref={stage}
       inert={phone && !interactive}
@@ -103,6 +119,8 @@ function Table({
           onCancel={null}
           cancelLabel=""
           initialPanel={panel}
+          handKey={handKey}
+          dealAnimation={false}
         />
       ) : (
         <div className="screen">
@@ -111,6 +129,7 @@ function Table({
             <main className="game-main">
               <TrickArea state={state} action={action} />
               <Hand
+                key={handKey}
                 state={state}
                 onPlayCard={onPlayCard}
                 forcedLayout="spread"
@@ -123,6 +142,7 @@ function Table({
           </div>
         </div>
       )}
+      <Spotlight focus={focus} />
     </div>
   );
 }
@@ -181,20 +201,24 @@ export function Tutorial({
   }, []);
 
   useEffect(() => {
-    const { expect: action } = STEPS[index];
+    const { expect: action, focus } = STEPS[index];
+    const selector =
+      action?.kind === "bid" ? ".bid-input" : SPOTLIGHT[focus!]?.[0];
     const target = done
       ? finish.current
       : action
-        ? dialog.current?.querySelector<HTMLElement>(FOCUS_TARGET[action.kind])
+        ? dialog.current?.querySelector<HTMLElement>(selector)
         : next.current;
     target?.focus();
   }, [index, epoch, done]);
 
   useEffect(() => {
     if (!sub) return;
+    // A finished trick stays up longer so its winner can be seen.
+    const complete = shownState(position).phase === "trick-complete";
     const timer = window.setTimeout(
       () => go(tick(position)),
-      BOT_MS[reduced ? "reduced" : "normal"],
+      BOT_MS[reduced ? "reduced" : "normal"] * (complete ? 2 : 1),
     );
     return () => window.clearTimeout(timer);
   }, [position, sub, reduced]);
@@ -214,7 +238,7 @@ export function Tutorial({
     <dialog
       ref={dialog}
       className="tutorial"
-      aria-labelledby="tutorial-title"
+      aria-label={t("tutorial.open")}
       onCancel={onCancel}
       onKeyDown={onKeyDown}
     >
@@ -229,33 +253,57 @@ export function Tutorial({
                 })}
           </span>
         </header>
-        <div className="tutorial-copy" aria-live="polite">
-          <h2 id="tutorial-title" className="section-title">
-            {done ? t("tutorial.doneTitle") : copy.title}
-          </h2>
-          <p className="tutorial-text">
-            {done ? t("tutorial.doneText") : copy.text}
-          </p>
-          {done ? (
-            <button
-              type="button"
-              className="primary-button"
-              ref={finish}
-              onClick={onClose}
-            >
-              {t("tutorial.start")}
-            </button>
-          ) : (
-            <p className="tutorial-nudge" role="status">
-              {nudged && copy.nudge}
-            </p>
-          )}
+        <div className="tutorial-copy">
+          <Sizers lang={lang} />
+          <div className={`tutorial-page${done ? " is-done" : ""}`}>
+            <div className="tutorial-message" aria-live="polite">
+              {!done && (
+                <span
+                  className={`tutorial-label${step.expect ? " is-action" : ""}`}
+                  style={{ visibility: sub ? "hidden" : "visible" }}
+                >
+                  {step.expect ? t("table.yourTurn") : t("tutorial.explain")}
+                </span>
+              )}
+              <p className="tutorial-text">
+                {done
+                  ? t("tutorial.doneText")
+                  : (nudged && copy.nudge) || copy.text}
+              </p>
+            </div>
+            {done ? (
+              <button
+                type="button"
+                className="primary-button"
+                ref={finish}
+                onClick={onClose}
+              >
+                {t("tutorial.start")}
+              </button>
+            ) : (
+              !step.expect && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  ref={next}
+                  onClick={forward}
+                >
+                  {t(
+                    index + 1 === FIRST_ACTION
+                      ? "tutorial.tryIt"
+                      : "tutorial.next",
+                  )}
+                </button>
+              )
+            )}
+          </div>
         </div>
         <progress
           className="tutorial-progress"
           aria-label={t("tutorial.progressLabel")}
           max={LAST}
-          value={done ? LAST : index}
+          value={index}
+          style={{ visibility: done ? "hidden" : "visible" }}
         />
         <footer className="tutorial-controls">
           {phone && (
@@ -272,18 +320,6 @@ export function Tutorial({
             onClick={back}
           >
             <PrevStepIcon />
-          </button>
-          <button
-            type="button"
-            className="icon-button"
-            ref={next}
-            aria-label={t("tutorial.next")}
-            title={t("tutorial.next")}
-            style={{ visibility: step.expect ? "hidden" : "visible" }}
-            disabled={done}
-            onClick={forward}
-          >
-            <NextStepIcon />
           </button>
           <button
             type="button"
@@ -308,9 +344,9 @@ export function Tutorial({
       </section>
 
       <Table
-        key={epoch}
+        handKey={epoch}
         state={shownState(position)}
-        focus={step.focus}
+        focus={sub ? "trick" : step.focus}
         interactive={!!step.expect && !sub && !done}
         onChooseTrump={(value) => act({ kind: "trump", value })}
         onSubmitBid={(value) => act({ kind: "bid", value })}
