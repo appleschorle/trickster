@@ -50,6 +50,24 @@
   opacity: 0.3;
 }
 
+.player-row.is-removing {
+  flex-wrap: wrap;
+}
+
+.remove-confirm {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.remove-confirm span {
+  flex: 1 1 100%;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

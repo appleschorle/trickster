@@ -28,6 +28,85 @@ func TestLobbyDisconnectIsRemovedAfterGrace(t *testing.T) {
 	}
 }
 
+func TestLobbyHostGetsALongerGrace(t *testing.T) {
+	hub, publisher, clock := newTestHubWithClock(t)
+	if err := hub.Create("T", "host", "Host", 4, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Join("T", "p2", "Two"); err != nil {
+		t.Fatal(err)
+	}
+
+	hub.Disconnect("T", "host")
+	clock.Advance(hostLobbyGrace - time.Millisecond)
+	if view := publisher.last("p2"); len(view.Players) != 2 || view.HostPlayerID != "host" {
+		t.Fatalf("before grace: %d players, host %q", len(view.Players), view.HostPlayerID)
+	}
+
+	clock.Advance(time.Millisecond)
+	if view := publisher.last("p2"); len(view.Players) != 1 || view.HostPlayerID != "p2" {
+		t.Fatalf("after grace: %d players, host %q", len(view.Players), view.HostPlayerID)
+	}
+}
+
+func TestLobbyHostAloneKeepsTheTableUntilTheGraceEnds(t *testing.T) {
+	hub, _, clock := newTestHubWithClock(t)
+	if err := hub.Create("T", "host", "Host", 4, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+
+	hub.Disconnect("T", "host")
+	clock.Advance(hostLobbyGrace - time.Second)
+	if err := hub.Reconnect("T", "host"); err != nil {
+		t.Fatalf("returning within the grace period: %v", err)
+	}
+	clock.Advance(abandonedAfter)
+	if _, ok := hub.game("T"); !ok {
+		t.Fatal("the table closed although the host came back")
+	}
+
+	hub.Disconnect("T", "host")
+	clock.Advance(hostLobbyGrace)
+	if _, ok := hub.game("T"); ok {
+		t.Fatal("the table is still open after the host's grace period")
+	}
+}
+
+func TestLobbyHostCanStillLeaveAtOnce(t *testing.T) {
+	hub, _, _ := newTestHubWithClock(t)
+	if err := hub.Create("T", "host", "Host", 4, false); err != nil {
+		t.Fatal(err)
+	}
+	hub.Leave("T", "host")
+	if _, ok := hub.game("T"); ok {
+		t.Fatal("the table is still open after its only human left")
+	}
+}
+
+func TestDisconnectedGuestWhoInheritsTheTableGetsTheHostGrace(t *testing.T) {
+	hub, publisher, clock := newTestHubWithClock(t)
+	if err := hub.Create("T", "host", "Host", 4, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := hub.Join("T", "p2", "Two"); err != nil {
+		t.Fatal(err)
+	}
+
+	hub.Disconnect("T", "p2")
+	hub.Leave("T", "host")
+	clock.Advance(hostLobbyGrace - time.Millisecond)
+	if _, ok := hub.game("T"); !ok || publisher.last("p2").HostPlayerID != "p2" {
+		t.Fatal("the new host lost the table before the host grace period ended")
+	}
+	clock.Advance(time.Millisecond)
+	if _, ok := hub.game("T"); ok {
+		t.Fatal("the table is still open after the new host's grace period")
+	}
+}
+
 func TestAbandonedGameIsClosed(t *testing.T) {
 	hub, _, clock := newTestHubWithClock(t)
 	startWithBots(t, hub)

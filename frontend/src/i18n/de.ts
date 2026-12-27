@@ -24,6 +24,7 @@ export const de: Dictionary = {
   "app.backToGame": "Zurück zum Spiel",
   "app.rules": "Regeln",
   "app.cancelled": "Das Spiel wurde abgebrochen.",
+  "app.removed": "Der Gastgeber hat dich aus dem Spiel entfernt.",
 
   "language.label": "Sprache",
   "theme.toLight": "Zum hellen Design wechseln",
@@ -273,6 +274,9 @@ export const de: Dictionary = {
   "waiting.player": "Spieler",
   "waiting.you": " (du)",
   "waiting.remove": "Entfernen",
+  "waiting.removePlayer": "{name} entfernen",
+  "waiting.removeConfirm": "{name} aus dem Spiel entfernen?",
+  "waiting.removeCancel": "Abbrechen",
   "waiting.offline": "Offline",
   "waiting.ready": "Bereit",
   "waiting.notReady": "Nicht bereit",
@@ -379,6 +383,9 @@ export const de: Dictionary = {
     "Spielcode bereits vergeben — bitte versuche es erneut",
   "error.serverFull": "Der Server ist voll — versuche es später erneut",
   "error.noSuchBot": "Diesen Bot gibt es in diesem Spiel nicht",
+  "error.noSuchPlayer": "Diesen Spieler gibt es in diesem Spiel nicht",
+  "error.cantRemoveSelf":
+    "Du kannst dich nicht selbst entfernen — verlasse stattdessen das Spiel",
   "error.hostAlwaysReady":
     "Der Gastgeber ist bereit, indem er das Spiel startet",
   "error.hostOnly": "Das kann nur der Gastgeber",
