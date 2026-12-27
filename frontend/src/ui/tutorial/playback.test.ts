@@ -7,8 +7,8 @@ const indexOf = (find: (step: (typeof STEPS)[number]) => boolean) =>
 
 describe("steps", () => {
   it("are few enough to stay short", () => {
-    expect(STEPS.length).toBeGreaterThanOrEqual(15);
-    expect(STEPS.length).toBeLessThanOrEqual(20);
+    expect(STEPS.length).toBeGreaterThanOrEqual(12);
+    expect(STEPS.length).toBeLessThanOrEqual(14);
   });
 
   it("clamp navigation and show each step's state", () => {
@@ -54,6 +54,13 @@ describe("perform", () => {
     const { state } = STEPS[indexOf((step) => step.focus === "follow")];
     expect(state.hand.map((card) => card.id)).toContain("Spades-6");
     expect(state.legalCardIds).not.toContain("Spades-6");
+  });
+
+  it("shows the won trick before moving on from the trump card", () => {
+    const trump = indexOf((step) => step.expect?.value === "Spades-6");
+    const position = perform(at(trump), STEPS[trump].expect!)!;
+    expect(shownState(position).phase).toBe("trick-complete");
+    expect(tick(position)).toEqual(at(trump + 1));
   });
 
   it("shows the bots' cards one by one after the player's card", () => {

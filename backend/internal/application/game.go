@@ -55,6 +55,8 @@ type Game struct {
 	reactions   map[string]reactionBucket
 	reactionSeq int
 
+	thinking thinkingClock
+
 	newDeck  func() []domain.Card
 	strategy func() bot.Strategy
 }
@@ -73,6 +75,7 @@ func NewGame(id, hostID string, seats int, noMatchingBids bool, publisher Publis
 		hands:          map[string][]domain.Card{},
 		standings:      map[string]PlayerStanding{},
 		reactions:      map[string]reactionBucket{},
+		thinking:       newThinkingClock(),
 		phase:          PhaseLobby,
 		currentTrick:   domain.EmptyTrick(),
 		newDeck:        func() []domain.Card { return domain.Shuffle(domain.CreateDeck()) },
@@ -95,6 +98,7 @@ func (g *Game) Join(playerID, playerName string) error {
 	}
 
 	g.seatLocked(domain.Player{ID: playerID, Name: playerName})
+	g.emitAllLocked()
 	return nil
 }
 
@@ -109,7 +113,8 @@ func (g *Game) AddBot(requesterID string) error {
 		return errTableFull
 	}
 
-	g.seatLocked(domain.Player{ID: newBotID(), Name: g.nextBotNameLocked(), Bot: true})
+	g.seatBotLocked()
+	g.emitAllLocked()
 	return nil
 }
 
@@ -220,7 +225,10 @@ func (g *Game) seatLocked(player domain.Player) {
 	g.players = append(g.players, player)
 	g.standings[player.ID] = PlayerStanding{PlayerID: player.ID}
 	g.connected[player.ID] = true
-	g.emitAllLocked()
+}
+
+func (g *Game) seatBotLocked() {
+	g.seatLocked(domain.Player{ID: newBotID(), Name: g.nextBotNameLocked(), Bot: true})
 }
 
 func (g *Game) nextBotNameLocked() string {
@@ -351,10 +359,26 @@ func (g *Game) Start(playerID string) error {
 		return newError("waitReady", "waiting for everyone to get ready")
 	}
 
+	g.dealFirstRoundLocked()
+	return nil
+}
+
+// StartPractice must publish nothing before the deal, so clients never see a lobby.
+func (g *Game) StartPractice(playerName string) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	g.seatLocked(domain.Player{ID: g.hostID, Name: playerName})
+	for len(g.players) < g.seats {
+		g.seatBotLocked()
+	}
+	g.dealFirstRoundLocked()
+}
+
+func (g *Game) dealFirstRoundLocked() {
 	g.dealerIndex = len(g.players) - 1
 	g.roundNumber = 0
 	g.startNextRoundLocked()
-	return nil
 }
 
 func (g *Game) Cancel(requesterID string) ([]string, error) {
@@ -435,6 +459,7 @@ func (g *Game) chooseTrumpLocked(playerID string, suit domain.Suit) error {
 	}
 
 	g.trumpSuit = &suit
+	g.thinking.moves[playerID]++
 	g.startBiddingLocked()
 	return nil
 }
@@ -462,6 +487,7 @@ func (g *Game) placeBidLocked(playerID string, bid int) error {
 	standing := g.standings[playerID]
 	standing.Bid = &bid
 	g.standings[playerID] = standing
+	g.thinking.moves[playerID]++
 
 	g.turnPointer++
 	if g.turnPointer >= len(g.turnOrder) {
@@ -510,6 +536,7 @@ func (g *Game) playCardLocked(playerID string, cardID string) error {
 		return newError("cardIllegal", "that card is not legal to play right now")
 	}
 
+	g.thinking.moves[playerID]++
 	g.applyCardPlayLocked(playerID, card)
 	return nil
 }
@@ -776,10 +803,12 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		Unseen:            unseen,
 		NoMatchingBids:    g.noMatchingBids,
 		ForbiddenBid:      forbiddenBid,
+		ThinkingTimes:     g.thinkingTimesLocked(),
 	}
 }
 
 func (g *Game) emitAllLocked() {
+	g.syncThinkingLocked()
 	for _, id := range g.humanIDsLocked() {
 		g.publisher.PublishState(id, g.buildViewLocked(id))
 	}

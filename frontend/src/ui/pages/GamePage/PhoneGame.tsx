@@ -102,8 +102,15 @@ export function PhoneGame(props: PhoneGameProps) {
   const [active, setActive] = useState(initialPanel);
 
   useLayoutEffect(() => {
-    const el = strip.current;
-    if (el) el.scrollLeft = initialPanel * el.clientWidth;
+    setActive(initialPanel);
+    const scroll = () => {
+      const el = strip.current;
+      if (el) el.scrollLeft = initialPanel * el.clientWidth;
+    };
+    scroll();
+    // Inside a dialog that opens after this effect, the strip has no width yet.
+    const frame = requestAnimationFrame(scroll);
+    return () => cancelAnimationFrame(frame);
   }, [initialPanel, handKey]);
   const finished = state.phase === "finished";
   const myAction = needsMyAction(state);

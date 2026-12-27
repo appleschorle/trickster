@@ -11,6 +11,7 @@ type tableMessage struct {
 	PlayerName     string `json:"playerName"`
 	Seats          int    `json:"seats"`
 	NoMatchingBids bool   `json:"noMatchingBids"`
+	Practice       bool   `json:"practice"`
 }
 
 type setReadyMessage struct {
@@ -97,6 +98,12 @@ type standingDTO struct {
 	Rounds    []roundResultDTO `json:"rounds"`
 }
 
+type thinkingTimeDTO struct {
+	PlayerID string `json:"playerId"`
+	TotalMs  int64  `json:"totalMs"`
+	Moves    int    `json:"moves"`
+}
+
 type stateDTO struct {
 	GameID            string                 `json:"gameId"`
 	SelfPlayerID      string                 `json:"selfPlayerId"`
@@ -121,6 +128,7 @@ type stateDTO struct {
 	Unseen            unseenDTO              `json:"unseen"`
 	NoMatchingBids    bool                   `json:"noMatchingBids"`
 	ForbiddenBid      *int                   `json:"forbiddenBid"`
+	ThinkingTimes     []thinkingTimeDTO      `json:"thinkingTimes"`
 }
 
 type outgoingStateMessage struct {
