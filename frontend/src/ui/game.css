@@ -1956,47 +1956,6 @@ button:disabled {
   font-weight: 600;
 }
 
-.unseen {
-  padding-top: 12px;
-  border-top: 1px solid var(--divider);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  font-size: 14px;
-}
-
-.unseen-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.unseen-count {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.unseen-count .strong {
-  margin-left: 6px;
-}
-
-.unseen-chip {
-  width: 12px;
-  height: 16px;
-  border-radius: 3px;
-}
-
-.unseen-chip.is-ace {
-  background: var(--gold) var(--ace-face);
-  box-shadow: inset 0 0 0 1px var(--ace-edge);
-}
-
-.unseen-chip.is-joker {
-  background: var(--joker) var(--joker-face);
-  box-shadow: inset 0 0 0 1px var(--joker-edge);
-}
-
 .site-footer {
   display: flex;
   flex-wrap: wrap;

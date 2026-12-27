@@ -61,7 +61,6 @@
 :root[data-zen] .playing-card.is-joker::after,
 :root[data-zen] .reaction-tray,
 :root[data-zen] .reaction-layer,
-:root[data-zen] .unseen,
 :root[data-zen] .round-delta,
 :root[data-zen] .note::before,
 :root[data-zen] .note::after {

@@ -190,10 +190,6 @@ export const en = {
   "yourRound.wonAria": "Won {won}",
   "yourRound.wonOfAria": "Won {won} of {bid} bid tricks",
   "yourRound.wonBid": "Won / Bid",
-  "yourRound.stillOut": "Still out there",
-  "yourRound.aces": "Aces",
-  "yourRound.jokers": "Jokers",
-  "yourRound.unseen": "{count} unseen",
 
   "summary.aria": "Round {round} results",
   "summary.label": "{name}: bid {bid}, won {won}, {points} points",

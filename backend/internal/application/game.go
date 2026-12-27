@@ -46,7 +46,6 @@ type Game struct {
 
 	currentTrick      domain.Trick
 	lastTrickWinnerID *string
-	playedThisRound   []domain.Card
 	trickHistory      []domain.Trick
 
 	pending  Timer
@@ -589,7 +588,6 @@ func (g *Game) startNextRoundLocked() {
 
 	g.lastTrickWinnerID = nil
 	g.currentTrick = domain.EmptyTrick()
-	g.playedThisRound = nil
 	g.trickHistory = nil
 	g.turnOrder = g.bidOrderLocked()
 	g.turnPointer = 0
@@ -625,7 +623,6 @@ func (g *Game) applyCardPlayLocked(playerID string, card domain.Card) {
 	g.hands[playerID] = domain.RemoveCard(g.hands[playerID], card.ID)
 
 	g.currentTrick = g.currentTrick.With(playerID, card)
-	g.playedThisRound = append(g.playedThisRound, card)
 	g.turnPointer++
 
 	if len(g.currentTrick.Plays) == len(g.players) {
@@ -768,15 +765,6 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		}
 	}
 
-	var unseen domain.UnseenSpecials
-	if g.phase != PhaseLobby && g.phase != PhaseFinished {
-		seen := slices.Concat(hand, g.playedThisRound)
-		if g.trumpCard != nil {
-			seen = append(seen, *g.trumpCard)
-		}
-		unseen = domain.CountUnseenSpecials(seen)
-	}
-
 	return View{
 		GameID:       g.id,
 		SelfPlayerID: selfPlayerID,
@@ -800,7 +788,6 @@ func (g *Game) buildViewLocked(selfPlayerID string) View {
 		CurrentTrick:      g.currentTrick,
 		WinningCardID:     winningCardID,
 		LastTrickWinnerID: g.lastTrickWinnerID,
-		Unseen:            unseen,
 		NoMatchingBids:    g.noMatchingBids,
 		ForbiddenBid:      forbiddenBid,
 		ThinkingTimes:     g.thinkingTimesLocked(),

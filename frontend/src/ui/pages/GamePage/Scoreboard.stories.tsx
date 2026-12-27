@@ -33,7 +33,6 @@ function midGame(
     roundNumber: completedRounds + 1,
     turnPlayerId: "p1",
     dealerPlayerId: "p3",
-    unseen: { aces: 0, jokers: 0 },
     ...overrides,
   });
 }

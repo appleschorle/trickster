@@ -23,7 +23,6 @@ function round(
         ? { bid, tricksWon }
         : { bid: 1, tricksWon: seat === 1 ? tricksPlayed - tricksWon : 0 },
     ),
-    unseen: { aces: 2, jokers: 3 },
     ...overrides,
   });
 }
@@ -44,10 +43,6 @@ export const OneTrickNeeded = () => <Frame state={round(2, 1, 3)} />;
 export const BidMetAvoidMore = () => <Frame state={round(2, 2, 3)} />;
 export const OverBid = () => <Frame state={round(1, 3, 4)} />;
 export const OutOfReach = () => <Frame state={round(5, 0, 4)} />;
-export const NothingUnseen = () => (
-  <Frame state={round(2, 1, 3, { unseen: { aces: 0, jokers: 0 } })} />
-);
-
 export const Counter = () => (
   <div className="top-bar">
     <div className="top-bar-center">
