@@ -169,6 +169,10 @@ func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
 	return h.withGame(gameID, func(game *Game) error { return game.RemoveBot(playerID, botID) })
 }
 
+func (h *Hub) RemovePlayer(gameID, requesterID, playerID string) error {
+	return h.withGame(gameID, func(game *Game) error { return game.RemovePlayer(requesterID, playerID) })
+}
+
 func (h *Hub) MoveSeat(gameID, requesterID, playerID string, toIndex int) error {
 	return h.withGame(gameID, func(game *Game) error { return game.MoveSeat(requesterID, playerID, toIndex) })
 }

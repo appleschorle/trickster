@@ -5,6 +5,7 @@ import {
   type ConnectionStatus,
   type TableMode,
   type TableRequest,
+  type UnseatedReason,
 } from "../../../game/connection";
 import { RulesIcon, TutorialIcon } from "../../components/Icons";
 import { Toolbar, ToolbarButton } from "../../components/Toolbar";
@@ -55,7 +56,7 @@ export function LobbyPage({ onShowRules }: { onShowRules: () => void }) {
 
 interface LobbyViewProps {
   status: ConnectionStatus;
-  notice: "cancelled" | null;
+  notice: UnseatedReason | null;
   onEnterTable: (request: TableRequest) => Promise<void>;
   onShowRules: () => void;
 }
@@ -144,7 +145,11 @@ export function LobbyView({
         <p className="home-tagline">{t("lobby.tagline")}</p>
       </div>
 
-      {notice && <p className="notice-banner">{t("app.cancelled")}</p>}
+      {notice && (
+        <p className="notice-banner" role="status">
+          {t(notice === "removed" ? "app.removed" : "app.cancelled")}
+        </p>
+      )}
       {!online && <p className="muted">{t("app.connecting")}</p>}
 
       <div className="surface home-card lobby-card">

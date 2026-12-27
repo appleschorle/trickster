@@ -127,6 +127,23 @@ func (g *Game) RemoveBot(requesterID, botID string) error {
 	return nil
 }
 
+func (g *Game) RemovePlayer(requesterID, playerID string) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	if err := g.checkHostInLobbyLocked(requesterID, "remove players"); err != nil {
+		return err
+	}
+	if playerID == requesterID {
+		return newError("cantRemoveSelf", "you can't remove yourself - leave instead")
+	}
+	if player, ok := g.playerLocked(playerID); !ok || player.Bot {
+		return newError("noSuchPlayer", "no such player at this table")
+	}
+	g.removeLocked(playerID)
+	return nil
+}
+
 func (g *Game) MoveSeat(requesterID, playerID string, toIndex int) error {
 	g.mu.Lock()
 	defer g.mu.Unlock()

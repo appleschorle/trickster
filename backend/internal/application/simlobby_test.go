@@ -47,6 +47,7 @@ func (s *simGame) churnLobby() {
 				s.reject("guest moves a seat", func() error { return s.hub.MoveSeat(simTable, guest, host, 0) })
 				s.reject("guest shuffles", func() error { return s.hub.ShuffleSeats(simTable, guest) })
 				s.reject("guest removes a human", func() error { return s.hub.RemoveBot(simTable, guest, host) })
+				s.reject("guest removes the host", func() error { return s.hub.RemovePlayer(simTable, guest, host) })
 			}
 		case 3:
 			id, to := s.pick(snap.seatIDs()), s.rng.Intn(len(snap.players))

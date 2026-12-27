@@ -21,6 +21,9 @@ import (
 const (
 	sessionCookie = "trickster_session"
 	sessionMaxAge = 30 * 24 * 60 * 60
+
+	reasonRemoved      = "removed"
+	pendingRemovalKept = 10 * time.Minute
 )
 
 type session struct {
@@ -28,6 +31,7 @@ type session struct {
 	conn     *connection
 	gameID   string
 	playerID string
+	removed  bool // removed by the host while offline, not yet told
 }
 
 // Lock order: Hub -> Game -> Server.mu. Never call into the Hub while holding mu.
@@ -159,6 +163,10 @@ func (s *Server) attach(id string, conn *connection) {
 	previous := sess.conn
 	sess.conn = conn
 	gameID, playerID := sess.gameID, sess.playerID
+	var reason string
+	if sess.removed {
+		sess.removed, reason = false, reasonRemoved
+	}
 	s.mu.Unlock()
 
 	if previous != nil {
@@ -166,7 +174,7 @@ func (s *Server) attach(id string, conn *connection) {
 	}
 
 	if playerID == "" {
-		conn.send(outgoingUnseatedMessage{Type: "unseated"})
+		conn.send(outgoingUnseatedMessage{Type: "unseated", Reason: reason})
 		return
 	}
 	if err := s.hub.Reconnect(gameID, playerID); err != nil {
@@ -233,6 +241,36 @@ func (s *Server) unseat(playerID, reason string) {
 	}
 }
 
+// Unlike unseat, keeps an offline player's session so attach can say why the seat is gone.
+func (s *Server) removeSeat(playerID string) {
+	s.mu.Lock()
+	sess, ok := s.seats[playerID]
+	if !ok {
+		s.mu.Unlock()
+		return
+	}
+	delete(s.seats, playerID)
+	sess.gameID, sess.playerID = "", ""
+	conn := sess.conn
+	if conn == nil {
+		sess.removed = true
+		time.AfterFunc(pendingRemovalKept, func() { s.forgetIfOffline(sess) })
+	}
+	s.mu.Unlock()
+
+	if conn != nil {
+		conn.send(outgoingUnseatedMessage{Type: "unseated", Reason: reasonRemoved})
+	}
+}
+
+func (s *Server) forgetIfOffline(sess *session) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if sess.conn == nil && sess.playerID == "" {
+		delete(s.sessions, sess.id)
+	}
+}
+
 func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 	sess, gameID, playerID, ok := s.seat(id, conn)
 	if !ok {
@@ -288,6 +326,14 @@ func (s *Server) handleMessage(id string, conn *connection, raw []byte) {
 		err = s.hub.AddBot(gameID, playerID)
 	case "removeBot":
 		err = decode(raw, func(msg removeBotMessage) error { return s.hub.RemoveBot(gameID, playerID, msg.PlayerID) })
+	case "removePlayer":
+		err = decode(raw, func(msg removePlayerMessage) error {
+			if err := s.hub.RemovePlayer(gameID, playerID, msg.PlayerID); err != nil {
+				return err
+			}
+			s.removeSeat(msg.PlayerID)
+			return nil
+		})
 	case "moveSeat":
 		err = decode(raw, func(msg moveSeatMessage) error { return s.hub.MoveSeat(gameID, playerID, msg.PlayerID, msg.ToIndex) })
 	case "shuffleSeats":

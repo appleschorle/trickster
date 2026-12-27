@@ -1,6 +1,7 @@
 package application
 
 import (
+	"errors"
 	"slices"
 	"testing"
 )
@@ -70,6 +71,52 @@ func TestRemoveBotOnlyRemovesBotsForTheHost(t *testing.T) {
 	}
 	if got := len(publisher.last("host").Players); got != 2 {
 		t.Fatalf("%d players after removing the bot, want 2", got)
+	}
+}
+
+func TestRemovePlayerOnlyRemovesOtherHumansForTheHost(t *testing.T) {
+	hub, publisher := seatThree(t)
+	if err := hub.AddBot("T", "host"); err != nil {
+		t.Fatal(err)
+	}
+	botID := publisher.last("host").Players[3].ID
+
+	for _, c := range []struct{ requester, target, code string }{
+		{"p2", "p3", "hostOnly"},
+		{"host", "host", "cantRemoveSelf"},
+		{"host", botID, "noSuchPlayer"},
+		{"host", "nobody", "noSuchPlayer"},
+	} {
+		expectCode(t, hub.RemovePlayer("T", c.requester, c.target), c.code)
+	}
+
+	if err := hub.RemovePlayer("T", "host", "p2"); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(publisher.last("host").Players); got != 3 {
+		t.Fatalf("%d players after the removal, want 3", got)
+	}
+	if err := hub.Reconnect("T", "p2"); err != errNotSeated {
+		t.Fatalf("reconnect after removal: %v, want errNotSeated", err)
+	}
+	if err := hub.Join("T", "p2-again", "Two"); err != nil {
+		t.Fatalf("a removed player may join again: %v", err)
+	}
+}
+
+func TestRemovePlayerIsRejectedMidGame(t *testing.T) {
+	hub, publisher := startThree(t)
+	expectCode(t, hub.RemovePlayer("T", "host", "p2"), "gameStarted")
+	if got := len(publisher.last("host").Players); got != 3 {
+		t.Fatalf("%d players, want 3", got)
+	}
+}
+
+func expectCode(t *testing.T, err error, code string) {
+	t.Helper()
+	var coded *Error
+	if !errors.As(err, &coded) || coded.Code != code {
+		t.Fatalf("error %v, want code %s", err, code)
 	}
 }
 
