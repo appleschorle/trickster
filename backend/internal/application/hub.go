@@ -37,6 +37,14 @@ func NewHub(publisher Publisher, seats SeatReleaser, clock Clock) *Hub {
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
+	return h.create(gameID, playerID, playerName, seats, noMatchingBids, false)
+}
+
+func (h *Hub) CreatePractice(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
+	return h.create(gameID, playerID, playerName, seats, noMatchingBids, true)
+}
+
+func (h *Hub) create(gameID, playerID, playerName string, seats int, noMatchingBids, practice bool) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
@@ -60,11 +68,13 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 	if h.configure != nil {
 		h.configure(game)
 	}
-	if err := game.Join(playerID, playerName); err != nil {
+	if practice {
+		game.StartPractice(playerName)
+	} else if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
 	h.games[gameID] = game
-	h.usage.Info("table_created", "table", AnonymousID(gameID), "seats", seats, "no_matching_bids", noMatchingBids)
+	h.usage.Info("table_created", "table", AnonymousID(gameID), "seats", seats, "no_matching_bids", noMatchingBids, "practice", practice)
 	return nil
 }
 

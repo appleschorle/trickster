@@ -9,6 +9,7 @@ type Command =
       playerName: string;
       seats: number;
       noMatchingBids: boolean;
+      practice?: boolean;
     }
   | { type: "joinTable"; gameId: string; playerName: string }
   | { type: "leaveTable" }
@@ -168,6 +169,7 @@ export type TableRequest =
       playerName: string;
       seats: number;
       noMatchingBids: boolean;
+      practice?: boolean;
     }
   | { mode: "join"; playerName: string; tableCode: string };
 
@@ -186,6 +188,7 @@ export function enterTable(request: TableRequest): Promise<void> {
             playerName: request.playerName,
             seats: request.seats,
             noMatchingBids: request.noMatchingBids,
+            practice: request.practice,
           }
         : {
             type: "joinTable",

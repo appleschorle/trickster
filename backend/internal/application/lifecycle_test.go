@@ -1,6 +1,7 @@
 package application
 
 import (
+	"errors"
 	"slices"
 	"testing"
 )
@@ -131,5 +132,60 @@ func TestPlayCardRejectsOutOfTurnAndUnknownCards(t *testing.T) {
 	}
 	if got := len(publisher.last(turn).Hand); got != 0 {
 		t.Fatalf("hand has %d cards after playing its only card", got)
+	}
+}
+
+type firstViewRecorder struct {
+	*recordingPublisher
+	first *View
+}
+
+func (r *firstViewRecorder) PublishState(playerID string, view View) {
+	if r.first == nil {
+		r.first = &view
+	}
+	r.recordingPublisher.PublishState(playerID, view)
+}
+
+func TestPracticeTableStartsFullOfBotsWithoutALobby(t *testing.T) {
+	publisher := &firstViewRecorder{recordingPublisher: &recordingPublisher{views: map[string]View{}}}
+	hub := NewHub(publisher, publisher, newFakeClock())
+	if err := hub.CreatePractice("T", "host", "Host", 5, true); err != nil {
+		t.Fatal(err)
+	}
+
+	if publisher.first.Phase == PhaseLobby {
+		t.Fatal("a practice table published a lobby state")
+	}
+	view := publisher.last("host")
+	bots := 0
+	for _, player := range view.Players {
+		if player.Bot {
+			bots++
+		}
+	}
+	if view.RoundNumber != 1 || len(view.Players) != 5 || bots != 4 || !view.NoMatchingBids {
+		t.Fatalf("round %d, %d players, %d bots, noMatchingBids %v", view.RoundNumber, len(view.Players), bots, view.NoMatchingBids)
+	}
+	if err := hub.Join("T", "p2", "Two"); !errors.Is(err, errGameStarted) {
+		t.Fatalf("join = %v, want %v", err, errGameStarted)
+	}
+	if players, err := hub.Cancel("T", "host"); err != nil || len(players) != 1 {
+		t.Fatalf("cancel = %v, %v", players, err)
+	}
+}
+
+func TestPracticeTableIsValidatedLikeAnyOther(t *testing.T) {
+	hub, _ := newTestHub(t)
+	for _, c := range []struct {
+		name  string
+		seats int
+	}{{"", 4}, {"Host", 9}} {
+		if err := hub.CreatePractice("T", "host", c.name, c.seats, false); err == nil {
+			t.Fatalf("name %q with %d seats was accepted", c.name, c.seats)
+		}
+	}
+	if _, ok := hub.game("T"); ok {
+		t.Fatal("a rejected practice table was kept")
 	}
 }

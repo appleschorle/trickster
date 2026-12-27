@@ -325,7 +325,11 @@ func (s *Server) handleTable(sess *session, conn *connection, currentPlayerID st
 
 	gameID := application.NewTableCode()
 	enter := func(gameID, playerID, playerName string) error {
-		return s.hub.Create(gameID, playerID, playerName, msg.Seats, msg.NoMatchingBids)
+		open := s.hub.Create
+		if msg.Practice {
+			open = s.hub.CreatePractice
+		}
+		return open(gameID, playerID, playerName, msg.Seats, msg.NoMatchingBids)
 	}
 	if !create {
 		code, err := application.NormalizeTableCode(msg.GameID)

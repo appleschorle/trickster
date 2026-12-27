@@ -131,6 +131,18 @@ func TestCreateJoinAndPlayOverTheProtocol(t *testing.T) {
 	}
 }
 
+func TestPracticeSkipsTheLobbyOverTheProtocol(t *testing.T) {
+	server := newTestServer(t)
+	host := dial(t, server, newSession(t, server))
+	host.expect("unseated")
+
+	host.send(map[string]any{"type": "createTable", "playerName": "Player", "seats": 3, "practice": true})
+	state := host.expect("state")["state"].(map[string]any)
+	if state["phase"] == "lobby" || len(state["players"].([]any)) != 3 {
+		t.Fatalf("unexpected practice state %v", state)
+	}
+}
+
 func TestSecondTabReplacesTheFirst(t *testing.T) {
 	server := newTestServer(t)
 	cookie := newSession(t, server)
