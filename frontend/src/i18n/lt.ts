@@ -200,10 +200,6 @@ export const lt: Dictionary = {
   "yourRound.wonAria": "Paimta {won}",
   "yourRound.wonOfAria": "Paimta {won} iš {bid} paskelbtų kirčių",
   "yourRound.wonBid": "Paimta / Skelbta",
-  "yourRound.stillOut": "Dar žaidime",
-  "yourRound.aces": "Tūzai",
-  "yourRound.jokers": "Džokeriai",
-  "yourRound.unseen": "Nematyta: {count}",
 
   "summary.aria": "{round} raundo rezultatai",
   "summary.label": "{name}: skelbė {bid}, paėmė {won}, {points} tšk.",

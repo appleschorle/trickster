@@ -28,7 +28,6 @@ type simSnapshot struct {
 	turnPointer    int
 	trick          domain.Trick
 	history        []domain.Trick
-	played         []domain.Card
 	lastWinner     *string
 	standings      map[string]PlayerStanding
 }
@@ -48,7 +47,7 @@ func snapshotOf(g *Game) simSnapshot {
 		players: slices.Clone(g.players), connected: maps.Clone(g.connected), ready: maps.Clone(g.ready),
 		dealerIndex: g.dealerIndex, roundNumber: g.roundNumber, trumpCard: g.trumpCard, trumpSuit: g.trumpSuit,
 		hands: maps.Clone(g.hands), turnOrder: slices.Clone(g.turnOrder), turnPointer: g.turnPointer,
-		trick: trick, history: slices.Clone(g.trickHistory), played: slices.Clone(g.playedThisRound),
+		trick: trick, history: slices.Clone(g.trickHistory),
 		lastWinner: g.lastTrickWinnerID, standings: standings,
 	}
 }
@@ -141,7 +140,15 @@ func (s simSnapshot) cardViolation() error {
 		cards = append(cards, hand...)
 	}
 	inHands := len(cards)
-	cards = append(cards, s.played...)
+	var inTricks []domain.Card
+	playedBy := map[string]int{}
+	for _, trick := range s.roundTricks() {
+		for _, play := range trick.Plays {
+			inTricks = append(inTricks, play.Card)
+			playedBy[play.PlayerID]++
+		}
+	}
+	cards = append(cards, inTricks...)
 	if s.trumpCard != nil {
 		cards = append(cards, *s.trumpCard)
 	}
@@ -152,22 +159,11 @@ func (s simSnapshot) cardViolation() error {
 		}
 		seen[card.ID] = true
 	}
-	if inHands+len(s.played) != n*r {
-		return fmt.Errorf("%d cards in hands and %d played, %d dealt", inHands, len(s.played), n*r)
+	if inHands+len(inTricks) != n*r {
+		return fmt.Errorf("%d cards in hands and %d played, %d dealt", inHands, len(inTricks), n*r)
 	}
 	if (s.trumpCard == nil) != (n*r == domain.DeckSize) {
 		return fmt.Errorf("flipped card present=%v with %d of %d cards dealt", s.trumpCard != nil, n*r, domain.DeckSize)
-	}
-	var inTricks []domain.Card
-	playedBy := map[string]int{}
-	for _, trick := range s.roundTricks() {
-		for _, play := range trick.Plays {
-			inTricks = append(inTricks, play.Card)
-			playedBy[play.PlayerID]++
-		}
-	}
-	if !slices.Equal(inTricks, s.played) {
-		return errors.New("cards played this round differ from the cards in the tricks")
 	}
 	for _, id := range s.seatIDs() {
 		if len(s.hands[id]) != r-playedBy[id] {

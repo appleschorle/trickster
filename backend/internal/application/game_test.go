@@ -149,35 +149,6 @@ func TestStartWaitsForEveryoneReady(t *testing.T) {
 	}
 }
 
-func TestUnseenCountsOwnHandAndTrump(t *testing.T) {
-	hub, publisher := newTestHub(t)
-	if err := hub.Create("T", "host", "Host", 3, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := hub.AddBot("T", "host"); err != nil {
-		t.Fatal(err)
-	}
-	if err := hub.AddBot("T", "host"); err != nil {
-		t.Fatal(err)
-	}
-	if lobby := publisher.last("host").Unseen; lobby != (domain.UnseenSpecials{}) {
-		t.Fatalf("lobby Unseen = %+v, want zero", lobby)
-	}
-	if err := hub.Start("T", "host"); err != nil {
-		t.Fatal(err)
-	}
-
-	view := publisher.last("host")
-	seen := append([]domain.Card{}, view.Hand...)
-	if view.TrumpCard != nil {
-		seen = append(seen, *view.TrumpCard)
-	}
-	if want := domain.CountUnseenSpecials(seen); view.Unseen != want {
-		t.Fatalf("Unseen = %+v, want %+v", view.Unseen, want)
-	}
-	hub.Cancel("T", "host")
-}
-
 func biddingGame(noMatchingBids bool) *Game {
 	g := NewGame("T", "a", 3, noMatchingBids, &recordingPublisher{views: map[string]View{}}, newFakeClock())
 	g.phase = PhaseBidding

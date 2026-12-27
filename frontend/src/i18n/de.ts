@@ -190,10 +190,6 @@ export const de: Dictionary = {
   "yourRound.wonAria": "{won} gemacht",
   "yourRound.wonOfAria": "{won} von {bid} angesagten Stichen gemacht",
   "yourRound.wonBid": "Gemacht / Ansage",
-  "yourRound.stillOut": "Noch im Spiel",
-  "yourRound.aces": "Asse",
-  "yourRound.jokers": "Joker",
-  "yourRound.unseen": "{count} unbekannt",
 
   "summary.aria": "Ergebnisse von Runde {round}",
   "summary.label": "{name}: Ansage {bid}, gemacht {won}, {points} Punkte",
