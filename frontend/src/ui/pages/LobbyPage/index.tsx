@@ -14,6 +14,7 @@ import { MusicToggle } from "../GamePage/sound/SoundToggle";
 import { CardFan } from "./CardFan";
 import { LobbyTabs } from "./LobbyTabs";
 import { isLobbyTab, panelId, tabId, type LobbyTab } from "./tabs";
+import { practiceRequest } from "./practice";
 import { openTutorial } from "../../tutorial/openState";
 import "./lobby.css";
 import { t } from "../../../i18n";
@@ -76,12 +77,13 @@ export function LobbyView({
     mode: TableMode;
     message: string;
   } | null>(null);
-  const [pending, setPending] = useState<TableMode | null>(null);
+  const [pending, setPending] = useState<TableMode | "practice" | null>(null);
   const online = status === "connected";
 
   const name = playerName.trim();
   const code = tableCode.trim();
-  const canCreate = online && !pending && name !== "";
+  const canPractice = online && !pending;
+  const canCreate = canPractice && name !== "";
   const canJoin = canCreate && code !== "";
 
   function selectTab(next: LobbyTab) {
@@ -89,19 +91,14 @@ export function LobbyView({
     writeTabToUrl(next);
   }
 
-  async function submit(event: React.FormEvent, mode: TableMode) {
-    event.preventDefault();
-    if (mode === "create" ? !canCreate : !canJoin) return;
-
-    setPending(mode);
+  async function enter(action: TableMode | "practice", request: TableRequest) {
+    const mode = request.mode;
+    setPending(action);
     setError(null);
     try {
-      await onEnterTable(
-        mode === "create"
-          ? { mode, playerName: name, seats, noMatchingBids }
-          : { mode, playerName: name, tableCode: code },
-      );
+      await onEnterTable(request);
       history.replaceState(null, "", "/");
+      window.scrollTo(0, 0);
     } catch (err) {
       setError({
         mode,
@@ -110,6 +107,22 @@ export function LobbyView({
     } finally {
       setPending(null);
     }
+  }
+
+  function submit(event: React.FormEvent, mode: TableMode) {
+    event.preventDefault();
+    if (mode === "create" ? !canCreate : !canJoin) return;
+    void enter(
+      mode,
+      mode === "create"
+        ? { mode, playerName: name, seats, noMatchingBids }
+        : { mode, playerName: name, tableCode: code },
+    );
+  }
+
+  function practice() {
+    if (!canPractice) return;
+    void enter("practice", practiceRequest(name, seats, noMatchingBids));
   }
 
   const nameField = (panel: LobbyTab) => (
@@ -161,7 +174,7 @@ export function LobbyView({
             aria-labelledby={tabId("host")}
             hidden={tab !== "host"}
             className="lobby-panel"
-            onSubmit={(event) => void submit(event, "create")}
+            onSubmit={(event) => submit(event, "create")}
           >
             {nameField("host")}
             <div className="field" role="group" aria-labelledby="seats-label">
@@ -211,6 +224,17 @@ export function LobbyView({
             >
               {pending === "create" ? t("lobby.creating") : t("lobby.create")}
             </button>
+            <p className="or-divider muted small">{t("lobby.or")}</p>
+            <button
+              type="button"
+              className="ghost-button"
+              disabled={!canPractice}
+              onClick={practice}
+            >
+              {pending === "practice"
+                ? t("lobby.creating")
+                : t("lobby.practice")}
+            </button>
           </form>
 
           <form
@@ -219,7 +243,7 @@ export function LobbyView({
             aria-labelledby={tabId("join")}
             hidden={tab !== "join"}
             className="lobby-panel"
-            onSubmit={(event) => void submit(event, "join")}
+            onSubmit={(event) => submit(event, "join")}
           >
             {nameField("join")}
             <label className="field">

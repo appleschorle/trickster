@@ -65,6 +65,9 @@ export const en = {
   "lobby.rounds": "Rounds",
   "lobby.creating": "Creating…",
   "lobby.create": "Create game",
+  "lobby.or": "or",
+  "lobby.practice": "Practice with bots",
+  "lobby.defaultName": "Player",
   "lobby.code": "Game code",
   "lobby.codeHint":
     "Ask the host for the game code, or open their invite link and the code is filled in for you.",

@@ -72,6 +72,9 @@ export const lt: Dictionary = {
   "lobby.rounds": "Raundai",
   "lobby.creating": "Kuriama…",
   "lobby.create": "Sukurti žaidimą",
+  "lobby.or": "arba",
+  "lobby.practice": "Treniruotis su robotais",
+  "lobby.defaultName": "Žaidėjas",
   "lobby.code": "Žaidimo kodas",
   "lobby.codeHint":
     "Paklausk šeimininko žaidimo kodo arba atidaryk jo kvietimo nuorodą — kodas bus įrašytas pats.",

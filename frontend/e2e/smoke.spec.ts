@@ -95,3 +95,13 @@ test("lobby to the end of a round", async ({ page }, testInfo) => {
 
   expect(problems).toEqual([]);
 });
+
+test("one tap starts a practice game against bots", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Practice with bots" }).click();
+
+  await expect(page.locator(".hand-card").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Players" })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expectNoHorizontalOverflow(page);
+});

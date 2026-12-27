@@ -11,6 +11,7 @@ type tableMessage struct {
 	PlayerName     string `json:"playerName"`
 	Seats          int    `json:"seats"`
 	NoMatchingBids bool   `json:"noMatchingBids"`
+	Practice       bool   `json:"practice"`
 }
 
 type setReadyMessage struct {

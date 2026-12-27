@@ -65,6 +65,9 @@ export const de: Dictionary = {
   "lobby.rounds": "Runden",
   "lobby.creating": "Wird erstellt…",
   "lobby.create": "Spiel erstellen",
+  "lobby.or": "oder",
+  "lobby.practice": "Mit Bots üben",
+  "lobby.defaultName": "Spieler",
   "lobby.code": "Spielcode",
   "lobby.codeHint":
     "Frag den Gastgeber nach dem Spielcode oder öffne seinen Einladungslink, dann ist der Code schon eingetragen.",
