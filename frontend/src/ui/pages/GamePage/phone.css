@@ -200,11 +200,12 @@
 }
 
 .phone-game .table-area {
+  --head-h: 58px;
   --seat-gap: 6px;
   --marker-h: 22px;
   --seat-text: 11px;
   grid-template:
-    "label trump" auto
+    "label trump" var(--head-h)
     "status status" auto
     "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   gap: 8px;
@@ -225,6 +226,7 @@
 }
 
 .phone-game .trick-status > span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -325,6 +327,10 @@
 }
 
 @media (orientation: portrait) and (max-height: 700px) {
+  .phone-game .table-area {
+    --head-h: 32px;
+  }
+
   .phone-game .trump-badge {
     padding: 5px 10px;
   }
@@ -343,7 +349,7 @@
 
   .phone-game .table-area {
     grid-template:
-      "status trump" auto
+      "status trump" var(--head-h)
       "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   }
 
@@ -392,7 +398,7 @@
 
   .phone-game .table-area {
     grid-template:
-      "status trump" auto
+      "status trump" var(--head-h)
       "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   }
 

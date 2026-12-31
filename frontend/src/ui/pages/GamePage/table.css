@@ -54,7 +54,27 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   overflow-y: auto;
 }
 
+.fixed-game .your-round {
+  align-items: flex-start;
+}
+
+.fixed-game .your-round > .stack {
+  min-height: 84px;
+}
+
+.fixed-game .sheet-foot > .stack {
+  min-width: 0;
+}
+
+.fixed-game .sheet-foot .strong,
+.fixed-game .sheet-foot .small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .table-area {
+  --head-h: 82px;
   --seat-max: 92px;
   --seat-gap: 16px;
   --marker-h: 32px;
@@ -63,7 +83,7 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   padding: 12px 20px;
   display: grid;
   grid-template:
-    "label status trump" auto
+    "label status trump" var(--head-h)
     "stage stage stage" minmax(0, 1fr) / auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px 16px;
@@ -87,12 +107,24 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   max-width: 100%;
 }
 
+.table-area > .trick-status > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 .table-area > .trick-status > svg {
   flex: none;
 }
 
 .table-area > .trump-badge {
   grid-area: trump;
+}
+
+.fixed-game .trump-name,
+.fixed-game .trump-detail {
+  white-space: nowrap;
 }
 
 .table-stage {
@@ -121,6 +153,11 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   );
   display: flex;
   justify-content: center;
+}
+
+/* Holds the place of the tally line, so the results land exactly on the seats. */
+.trick-row.round-recap {
+  padding-bottom: calc(var(--seat-label-h) + 6px);
 }
 
 .trick-play {
@@ -300,6 +337,10 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
 }
 
 @media (min-width: 761px) and (max-width: 967px) and (orientation: landscape) {
+  .fixed-game .your-round > .stack {
+    min-height: 108px;
+  }
+
   .fixed-game .game-body {
     grid-template-columns: minmax(0, 1fr) 270px;
     gap: 12px;
@@ -329,9 +370,14 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   }
 
   .fixed-game .table-area {
+    --head-h: 64px;
     --marker-h: 24px;
     padding-block: 6px;
     row-gap: 4px;
+  }
+
+  .fixed-game .trick-status {
+    padding-block: 6px;
   }
 
   .fixed-game .trump-badge {

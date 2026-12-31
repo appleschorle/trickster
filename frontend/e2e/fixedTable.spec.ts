@@ -50,7 +50,10 @@ function gameState(
     roundNumber: cards,
     dealerPlayerId: "p0",
     turnPlayerId: phase === "choosing-trump" ? null : "p0",
-    trumpCard: ace(0),
+    trumpCard:
+      cards === 10 && phase !== "choosing-trump"
+        ? suited("Spades", 13)
+        : ace(0),
     trumpSuit: phase === "choosing-trump" ? null : "Spades",
     hand: deck.slice(0, cards),
     legalCardIds: deck.slice(0, cards).map((card) => card.id),
@@ -103,6 +106,11 @@ const measure = (page: Page) =>
       zones: [".table-area", ".table-stage", ".hand", ".hand-row"].map(
         (zone) => all(zone)[0],
       ),
+      seats: all(
+        document.querySelector(".round-recap")
+          ? ".round-recap .trick-seat"
+          : ".trick-seat",
+      ),
       problems: Object.entries({
         "the page scrolls": root.scrollHeight <= window.innerHeight,
         "the hand leaves the screen":
@@ -133,16 +141,18 @@ for (const [width, height] of SCREENS)
       test(`zones stay put with ${layout} cards`, async ({ page }) => {
         const { show } = await openGame(page, layout);
         const zones = new Set<string>();
-        for (const table of TABLES)
+        for (const table of TABLES) {
+          const seats = new Set<string>();
           for (const phase of [
             "choosing-trump",
             "bidding",
             "playing",
+            "round-scored",
           ] as const) {
             show(gameState(phase, table));
             await expect(page.locator(".hand-card")).toHaveCount(table.cards);
             await expect(page.locator(".trick-play")).toHaveCount(
-              table.players,
+              table.players * (phase === "round-scored" ? 2 : 1),
             );
             await expect(
               page.locator(
@@ -150,13 +160,21 @@ for (const [width, height] of SCREENS)
                   "choosing-trump": ".suit-options",
                   bidding: ".bid-stepper",
                   playing: ".play-button",
+                  "round-scored": ".round-recap",
                 }[phase],
               ),
             ).toBeVisible();
-            const { zones: found, problems } = await measure(page);
+            const {
+              zones: found,
+              seats: taken,
+              problems,
+            } = await measure(page);
             expect(problems, `${phase} ${JSON.stringify(table)}`).toEqual([]);
             zones.add(JSON.stringify(found));
+            seats.add(JSON.stringify(taken));
           }
+          expect([...seats]).toHaveLength(1);
+        }
         expect([...zones]).toHaveLength(1);
       });
 
