@@ -55,6 +55,7 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
 }
 
 .table-area {
+  --seat-max: 92px;
   --seat-gap: 16px;
   --marker-h: 32px;
   --seat-text: 14px;
@@ -109,11 +110,11 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
 
 .trick-row {
   --seat-label-h: calc(var(--seat-text) * 1.6);
-  --pitch: min(112px, (100cqw - 8px) / var(--seats));
+  --pitch: min(var(--seat-max) + 20px, (100cqw - 8px) / var(--seats));
   --seat-w: max(
     24px,
     min(
-      92px,
+      var(--seat-max),
       var(--pitch) - var(--seat-gap),
       (100cqh - var(--marker-h) - 2 * var(--seat-label-h) - 24px) * 0.7
     )
@@ -278,6 +279,24 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   --radius: min(10px, var(--card-w) * 0.13);
   --corner: max(12px, var(--card-w) * 0.21);
   --symbol: calc(var(--card-w) * 0.48);
+}
+
+@media (min-width: 1400px) and (min-height: 850px) {
+  .fixed-game {
+    --hand-h: clamp(170px, 24dvh, 260px);
+  }
+
+  .fixed-game .table-area {
+    --seat-max: clamp(92px, 13dvh, 150px);
+  }
+
+  .fixed-game .hand-fan {
+    position: relative;
+    /* The last card of a row sticks out past its step, so centre the cards, not the steps. */
+    left: calc(50% + (var(--step) - var(--card-w)) / 2);
+    transform: translateX(-50%);
+    justify-content: center;
+  }
 }
 
 @media (min-width: 761px) and (max-width: 967px) and (orientation: landscape) {

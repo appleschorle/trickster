@@ -6,6 +6,7 @@ const ZONES = [
   [336, 150],
   [624, 170],
   [1400, 170],
+  [1500, 260],
 ];
 const COUNTS = Array.from({ length: 20 }, (_, i) => i + 1);
 

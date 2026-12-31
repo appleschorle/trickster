@@ -1,5 +1,7 @@
 export const CARD_RATIO = 0.7;
-const MAX_WIDTH = { overlap: 96, spread: 96, fan: 64 };
+const MAX_WIDTH = 96;
+const MAX_FAN_WIDTH = 64;
+const MAX_WIDTH_SHARE = 0.55;
 const COMFORTABLE_WIDTH = 48;
 const MIN_STEP = 24;
 const MIN_TAP = 22;
@@ -24,11 +26,12 @@ function fitRows(
 ): HandFit {
   const perRow = Math.ceil(count / rows);
   const gaps = perRow - 1;
+  const widest =
+    arrangement === "fan"
+      ? MAX_FAN_WIDTH
+      : Math.max(MAX_WIDTH, height * MAX_WIDTH_SHARE);
   const rowHeight = (height - (rows - 1) * GAP) / rows;
-  const tallest = Math.max(
-    1,
-    Math.min(MAX_WIDTH[arrangement], rowHeight * CARD_RATIO),
-  );
+  const tallest = Math.max(1, Math.min(widest, rowHeight * CARD_RATIO));
   if (arrangement === "spread") {
     const cardWidth = Math.max(
       1,
