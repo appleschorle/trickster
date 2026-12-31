@@ -2447,6 +2447,9 @@ button:disabled {
   .game-main {
     gap: 10px;
     min-height: 0;
+    margin: -6px;
+    padding: 6px;
+    overflow-y: auto;
   }
 
   .game-aside {
@@ -2457,6 +2460,12 @@ button:disabled {
   .table-area {
     min-height: 0;
     padding-block: 12px;
+  }
+
+  /* Shrinking below the content would slide the buttons under the hand, where taps can't reach them. */
+  .table-area:has(.table-action) {
+    flex-shrink: 0;
+    min-height: min-content;
   }
 
   .table-center {
