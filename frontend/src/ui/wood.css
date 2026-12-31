@@ -45,7 +45,7 @@ body {
   box-shadow: var(--table-edge);
 }
 
-:root .table-area .table-head > .eyebrow,
+:root .table-area > .eyebrow,
 :root .table-area .trick-name,
 :root .table-area .seat-tally {
   box-sizing: border-box;
@@ -55,7 +55,7 @@ body {
   text-shadow: none;
 }
 
-:root .table-area .table-head > .eyebrow {
+:root .table-area > .eyebrow {
   padding: 4px 9px;
 }
 

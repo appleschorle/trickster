@@ -100,7 +100,7 @@ export function GameView({
 
   return (
     <fieldset className="bare-fieldset" disabled={offline}>
-      <div className="screen">
+      <div className={`screen${finished ? "" : " fixed-game"}`}>
         <TopBar
           start={<Brand />}
           center={<RoundCounter state={state} />}
@@ -132,12 +132,13 @@ export function GameView({
             {finished ? (
               <GameOver state={state} />
             ) : (
-              <TrickArea state={state} action={action} />
+              <TrickArea state={state} />
             )}
             {!finished && (
               <Hand
                 key={state.roundNumber}
                 state={state}
+                action={action}
                 onPlayCard={playCard}
               />
             )}

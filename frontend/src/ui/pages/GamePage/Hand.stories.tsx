@@ -8,6 +8,7 @@ import {
   suited,
 } from "../../../testing/fixtures";
 import { useState } from "react";
+import { StoryFrame } from "./StoryFrame";
 import { Hand } from "./Hand";
 import { setHandLayout, type HandLayout } from "./handLayout";
 
@@ -57,9 +58,9 @@ function Frame({
 }) {
   useState(() => setHandLayout(layout));
   return (
-    <main className="game-main">
+    <StoryFrame>
       <Hand state={state} onPlayCard={() => {}} />
-    </main>
+    </StoryFrame>
   );
 }
 

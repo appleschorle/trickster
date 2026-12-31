@@ -1,4 +1,11 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   SUITS,
   type Card,
@@ -9,6 +16,9 @@ import { cardLabel } from "../../components/PlayingCard/cardLabel";
 import { BlockedBadge } from "../../components/Icons";
 import { CardFace } from "../../components/PlayingCard";
 import { setHandLayout, useHandLayout, type HandLayout } from "./handLayout";
+import { CARD_RATIO, fitHand, type Arrangement, type HandFit } from "./handFit";
+import { usePhoneLayout } from "./usePhoneLayout";
+import "./table.css";
 import { t } from "../../../i18n";
 
 // If the server rejects a play the card must reappear, so the fade is undone after this long.
@@ -100,12 +110,38 @@ function LayoutIcon({ overlap }: { overlap: boolean }) {
   );
 }
 
+function useHandFit(count: number, arrangement: Arrangement) {
+  const zone = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<HandFit | null>(null);
+  useLayoutEffect(() => {
+    const element = zone.current!;
+    const measure = () =>
+      setFit(
+        fitHand(element.clientWidth, element.clientHeight, count, arrangement),
+      );
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [count, arrangement]);
+  const style = fit && {
+    "--card-w": `${fit.cardWidth}px`,
+    "--card-h": `${fit.cardWidth / CARD_RATIO}px`,
+    "--step": `${fit.step}px`,
+    // The spare pixel keeps rounding from wrapping the last card of a row.
+    width: fit.perRow * fit.step + 1,
+  };
+  return { zone, style: style as CSSProperties | undefined };
+}
+
 export function Hand({
   state,
+  action,
   onPlayCard,
   forcedLayout,
 }: {
   state: GameState;
+  action?: ReactNode;
   onPlayCard: (cardId: string) => void;
   forcedLayout?: HandLayout;
 }) {
@@ -113,6 +149,12 @@ export function Hand({
   const [leaving, setLeaving] = useState<string | null>(null);
   const storedLayout = useHandLayout();
   const layout = forcedLayout ?? storedLayout;
+  const phone = usePhoneLayout();
+  // Sized by the cards dealt, not those left, so cards keep their size all round.
+  const { zone, style } = useHandFit(
+    Math.max(state.roundNumber, state.hand.length),
+    phone ? "fan" : layout,
+  );
   const isMyTurnToPlay =
     state.phase === "playing" && state.turnPlayerId === state.selfPlayerId;
   const canSelect =
@@ -144,38 +186,32 @@ export function Hand({
   };
 
   return (
-    <div
-      className={`hand is-${layout}${isMyTurnToPlay ? " is-turn" : ""}`}
-      style={{ "--count": cards.length } as CSSProperties}
-    >
-      <div className="hand-head">
-        <div className="hand-title">
+    <div className={`hand is-${layout}${isMyTurnToPlay ? " is-turn" : ""}`}>
+      <button
+        type="button"
+        className="icon-button hand-layout-toggle"
+        aria-pressed={overlap}
+        aria-label={layoutLabel}
+        title={layoutLabel}
+        onClick={() => setHandLayout(overlap ? "spread" : "overlap")}
+      >
+        <LayoutIcon overlap={overlap} />
+      </button>
+      {action ?? (
+        <div className="hand-head">
           {isMyTurnToPlay ? (
             <span className="turn-pill">{t("hand.yourTurn")}</span>
           ) : (
             <h2 className="card-title">{t("hand.title")}</h2>
           )}
-          <button
-            type="button"
-            className="icon-button hand-layout-toggle"
-            aria-pressed={overlap}
-            aria-label={layoutLabel}
-            title={layoutLabel}
-            onClick={() => setHandLayout(overlap ? "spread" : "overlap")}
-          >
-            <LayoutIcon overlap={overlap} />
-          </button>
+          <span className="muted hand-hint">
+            {canSelect &&
+              (isMyTurnToPlay ? hint(state, allLegal) : t("hand.preselect"))}
+          </span>
         </div>
-        <span className="muted hand-hint">
-          {canSelect
-            ? isMyTurnToPlay
-              ? hint(state, allLegal)
-              : t("hand.preselect")
-            : " "}
-        </span>
-      </div>
-      <div className="hand-row">
-        <div className="hand-fan">
+      )}
+      <div className="hand-row" ref={zone}>
+        <div className="hand-fan" style={style}>
           {cards.map((card) => {
             const blocked = isBlocked(card.id);
             const isSelected = card.id === selected?.id;
@@ -201,15 +237,17 @@ export function Hand({
           })}
         </div>
       </div>
-      <button
-        type="button"
-        className={`primary-button play-button${showPlayButton ? "" : " is-placeholder"}`}
-        aria-hidden={!showPlayButton || undefined}
-        disabled={!isMyTurnToPlay || !selected}
-        onClick={() => selected && play(selected.id)}
-      >
-        {buttonText(isMyTurnToPlay, selected ? cardLabel(selected) : null)}
-      </button>
+      {!action && (
+        <button
+          type="button"
+          className={`primary-button play-button${showPlayButton ? "" : " is-placeholder"}`}
+          aria-hidden={!showPlayButton || undefined}
+          disabled={!isMyTurnToPlay || !selected}
+          onClick={() => selected && play(selected.id)}
+        >
+          {buttonText(isMyTurnToPlay, selected ? cardLabel(selected) : null)}
+        </button>
+      )}
     </div>
   );
 }

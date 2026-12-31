@@ -123,14 +123,15 @@ function Table({
           dealAnimation={false}
         />
       ) : (
-        <div className="screen">
+        <div className="screen fixed-game">
           <TopBar start={<Brand />} center={<RoundCounter state={state} />} />
           <div className="game-body" inert={!interactive}>
             <main className="game-main">
-              <TrickArea state={state} action={action} />
+              <TrickArea state={state} />
               <Hand
                 key={handKey}
                 state={state}
+                action={action}
                 onPlayCard={onPlayCard}
                 forcedLayout="spread"
               />

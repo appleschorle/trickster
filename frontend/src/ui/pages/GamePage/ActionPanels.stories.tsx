@@ -1,12 +1,19 @@
 import type { ReactNode } from "react";
+import { baseState, shuffled } from "../../../testing/fixtures";
+import { StoryFrame } from "./StoryFrame";
 import { BiddingPanel } from "./BiddingPanel";
+import { Hand } from "./Hand";
 import { TrumpChooser } from "./TrumpChooser";
 
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <section className="surface table-area" style={{ maxWidth: 640 }}>
-      <div className="table-action">{children}</div>
-    </section>
+    <StoryFrame>
+      <Hand
+        state={baseState({ phase: "bidding", hand: shuffled(7).slice(0, 5) })}
+        action={children}
+        onPlayCard={() => {}}
+      />
+    </StoryFrame>
   );
 }
 
