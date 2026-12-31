@@ -67,9 +67,7 @@
   display: none;
 }
 
-:root[data-zen] .note,
-:root[data-zen] .game-aside .note {
+:root[data-zen] .note {
   background-image: none;
-  transform: none;
   border: 1px solid var(--border);
 }

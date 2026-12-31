@@ -206,7 +206,20 @@ export function PhoneGame(props: PhoneGameProps) {
       >
         <TabPanel index={0} active={active}>
           {error && <p className="error-text">{error}</p>}
-          {finished ? <GameOver state={state} /> : <TrickArea state={state} />}
+          {finished ? (
+            <GameOver state={state} />
+          ) : (
+            <>
+              <TrickArea state={state} />
+              <Hand
+                key={handKey ?? state.roundNumber}
+                state={state}
+                action={action}
+                onPlayCard={onPlayCard}
+                forcedLayout={handLayout}
+              />
+            </>
+          )}
         </TabPanel>
         <TabPanel index={1} active={active}>
           <Scoreboard state={state} />
@@ -260,15 +273,6 @@ export function PhoneGame(props: PhoneGameProps) {
         </TabPanel>
       </div>
 
-      {!finished && (
-        <Hand
-          key={handKey ?? state.roundNumber}
-          state={state}
-          action={action}
-          onPlayCard={onPlayCard}
-          forcedLayout={handLayout}
-        />
-      )}
       {!finished && dealAnimation && <DealAnimation state={state} />}
       <ReactionLayer state={state} />
     </div>

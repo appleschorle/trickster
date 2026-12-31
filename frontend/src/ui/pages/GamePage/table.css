@@ -50,8 +50,13 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
 }
 
 .fixed-game .game-aside {
+  --sheet-rest: 324px;
   min-height: 0;
-  overflow-y: auto;
+  /* Room inside the scroll box for the tape and shadows, so they are not cut off. */
+  margin: -12px -8px;
+  padding: 12px 8px;
+  overflow: hidden auto;
+  container-type: size;
 }
 
 .fixed-game .your-round {
@@ -354,7 +359,9 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   }
 
   .fixed-game .game-aside {
+    --sheet-rest: 162px;
     flex-direction: row;
+    align-items: flex-start;
   }
 
   .fixed-game .game-aside > * {

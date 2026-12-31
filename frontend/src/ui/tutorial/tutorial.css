@@ -136,10 +136,6 @@ html:has(.tutorial[open]) {
   --hand-h: 104px;
 }
 
-.tutorial-stage .game-aside {
-  overflow-x: hidden;
-}
-
 .tutorial-stage .hand-layout-toggle,
 .tutorial-stage .reaction-tray,
 .tutorial-stage .phone-tab:last-child,

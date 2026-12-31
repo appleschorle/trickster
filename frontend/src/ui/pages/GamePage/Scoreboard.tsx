@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { GameState, PlayerStanding } from "../../../game/types";
 import { nameFor, roundStats } from "./roundStats";
 import "./scoreboard.css";
@@ -137,7 +138,10 @@ export function Scoreboard({ state }: { state: GameState }) {
   return (
     <div className="surface aside-card note">
       <h2 className="card-title">{t("score.title")}</h2>
-      <table className="score-sheet">
+      <table
+        className="score-sheet"
+        style={{ "--players": state.players.length } as CSSProperties}
+      >
         <thead>
           <tr>
             <th scope="col">{t("score.player")}</th>
