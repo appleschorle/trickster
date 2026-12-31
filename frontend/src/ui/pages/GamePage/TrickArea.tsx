@@ -269,7 +269,7 @@ export function TrickArea({ state }: { state: GameState }) {
                     >
                       <CardFace
                         card={card}
-                        size="lg"
+                        size="table"
                         label={t("table.cardAria", {
                           name: who,
                           card: cardLabel(card),
@@ -278,7 +278,7 @@ export function TrickArea({ state }: { state: GameState }) {
                     </div>
                   ) : beforeFirstTrick ? (
                     <span
-                      className="card-slot size-lg"
+                      className="card-slot size-table"
                       role="img"
                       aria-label={bidText(who, bid, isTurn)}
                     >
@@ -291,7 +291,7 @@ export function TrickArea({ state }: { state: GameState }) {
                     </span>
                   ) : (
                     <span
-                      className="card-slot size-lg"
+                      className="card-slot size-table"
                       role="img"
                       aria-label={`${t(isTurn ? "table.toPlay" : "table.waiting", { name: who })}${follow}`}
                     >

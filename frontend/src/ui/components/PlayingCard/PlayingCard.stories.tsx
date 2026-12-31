@@ -4,7 +4,7 @@ import { ace, joker, suited } from "../../../testing/fixtures";
 import { CardBack, CardFace, type CardSize } from ".";
 import { cardLabel } from "./cardLabel";
 
-const SIZES: CardSize[] = ["sm", "md", "lg"];
+const SIZES: CardSize[] = ["sm", "hand", "table"];
 const RANKS = Array.from({ length: 13 }, (_, index) => index + 1);
 
 const SAMPLE: Card[] = [
@@ -150,7 +150,7 @@ Playground.argTypes = {
     control: { type: "select" },
     defaultValue: "Hearts",
   },
-  size: { options: SIZES, control: { type: "radio" }, defaultValue: "lg" },
+  size: { options: SIZES, control: { type: "radio" }, defaultValue: "table" },
   rank: { control: { type: "range", min: 1, max: 13, step: 1 } },
   variant: { control: { type: "range", min: 0, max: 3, step: 1 } },
 };

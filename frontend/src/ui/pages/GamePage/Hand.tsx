@@ -230,7 +230,7 @@ export function Hand({
                 disabled={!canSelect || blocked || isLeaving}
                 onClick={() => setPicked(isSelected ? null : card.id)}
               >
-                <CardFace card={card} size="md" />
+                <CardFace card={card} size="hand" />
                 {blocked && <BlockedBadge />}
               </button>
             );

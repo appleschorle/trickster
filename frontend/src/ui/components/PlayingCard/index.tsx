@@ -2,7 +2,7 @@ import { SUITS, isSuit, type CardType, type Suit } from "../../../game/types";
 import { JOKER_PATH, STAR_PATH, SUIT_PATHS } from "./cardPaths";
 import "./cardBack.css";
 
-export type CardSize = "sm" | "md" | "lg";
+export type CardSize = "sm" | "hand" | "table";
 
 function labelProps(label: string | undefined) {
   return label
@@ -36,7 +36,7 @@ function tintOf(card: CardType & { id?: string }): Suit | null {
 
 export function CardFace({
   card,
-  size = "md",
+  size = "hand",
   corners = true,
   label,
 }: {

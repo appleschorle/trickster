@@ -198,7 +198,7 @@ html:has(.page-slot:not([hidden]) .fixed-game) .connection-banner {
   font-variant-numeric: tabular-nums;
 }
 
-.trick-row .size-lg {
+.trick-row .size-table {
   --w: var(--seat-w);
   --h: calc(var(--seat-w) / 0.7);
   --radius: 10px;
