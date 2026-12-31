@@ -119,6 +119,13 @@ const measure = (page: Page) =>
         "the hand covers the table":
           all(".table-area")[0][3] <= all(".hand")[0][1] ||
           all(".table-area")[0][2] <= all(".hand")[0][0],
+        "the score sheet or menu scrolls": [
+          ...document.querySelectorAll(".game-aside, .phone-panel"),
+        ].every(
+          (panel) =>
+            panel.scrollWidth <= panel.clientWidth &&
+            panel.scrollHeight <= panel.clientHeight,
+        ),
         "cards leave their zone": inside(".hand-row", ".hand-card"),
         "seats leave the table": inside(".table-area", ".trick-play"),
         "buttons leave the hand": inside(
@@ -199,3 +206,21 @@ for (const [width, height] of SCREENS)
       expect((await measure(page)).cardWidth).toBe(cardWidth);
     });
   });
+
+test("Scores and Menu take the hand's place on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  const { show } = await openGame(page, "overlap");
+  show(gameState("bidding", TABLES[2]));
+  const hand = page.locator(".hand");
+  await expect(hand).toBeInViewport();
+  for (const [tab, content] of [
+    ["Scores", ".your-round"],
+    ["Menu", ".phone-menu .danger-button, .phone-menu .ghost-button"],
+  ]) {
+    await page.getByRole("tab", { name: tab }).click();
+    await expect(page.locator(content).last()).toBeInViewport({ ratio: 1 });
+    await expect(hand).not.toBeInViewport();
+  }
+  await page.getByRole("tab", { name: "Table" }).click();
+  await expect(hand).toBeInViewport({ ratio: 1 });
+});
