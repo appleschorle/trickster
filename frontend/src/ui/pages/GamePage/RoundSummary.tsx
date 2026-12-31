@@ -43,7 +43,7 @@ export function RoundSummary({ state }: { state: GameState }) {
             </div>
             <div className="trick-seat">
               <span
-                className={`card-slot size-lg recap-tile${made ? " is-made" : " is-missed"}`}
+                className={`card-slot size-table recap-tile${made ? " is-made" : " is-missed"}`}
                 role="img"
                 aria-label={label}
               >
