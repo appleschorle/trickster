@@ -1,5 +1,5 @@
 .score-sheet thead th.pts-col {
-  width: 48px;
+  width: 52px;
 }
 
 .player-line {
@@ -53,7 +53,6 @@
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
   vertical-align: middle;
 }
 
@@ -90,6 +89,64 @@
   from {
     opacity: 0;
     transform: translateY(3px);
+  }
+}
+
+.fixed-game .note {
+  padding: 18px 20px 12px;
+  gap: 10px;
+}
+
+.fixed-game .sheet-foot {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.won-bid .eyebrow {
+  text-align: right;
+}
+
+:root .note .round-delta {
+  text-align: right;
+}
+
+@container (max-height: 600px) {
+  .fixed-game .note {
+    padding-block: 14px 8px;
+    gap: 6px;
+  }
+
+  :root .fixed-game .note .card-title {
+    font-size: 24px;
+  }
+
+  .fixed-game .game-aside .your-round > .stack {
+    min-height: 78px;
+  }
+
+  .fixed-game .headline {
+    font-size: 15px;
+    line-height: 1.2;
+  }
+
+  .fixed-game .score-sheet {
+    font-size: 13px;
+  }
+
+  .fixed-game .score-sheet .row-tag {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+
+  :root .fixed-game .score-sheet .pts-cell .strong {
+    font-size: 20px;
+    line-height: 0.9;
+  }
+
+  :root .fixed-game .note .round-delta {
+    padding: 0;
+    font-size: 14px;
+    line-height: 12px;
   }
 }
 

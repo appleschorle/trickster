@@ -229,14 +229,6 @@ body {
   pointer-events: none;
 }
 
-:root .game-aside .note:first-child {
-  transform: rotate(-0.6deg);
-}
-
-:root .game-aside .note + .note {
-  transform: rotate(0.5deg);
-}
-
 :root .note .card-title,
 :root .note .game-over-title {
   font-family: var(--hand);
@@ -299,9 +291,9 @@ body {
 :root .score-sheet tr.is-turn > * {
   background: linear-gradient(
     180deg,
-    transparent 12%,
-    var(--highlighter) 12% 88%,
-    transparent 88%
+    transparent 4%,
+    var(--highlighter) 4% 96%,
+    transparent 96%
   );
 }
 
@@ -344,10 +336,6 @@ body {
 @media (max-width: 760px) {
   :root .surface.table-area {
     border-radius: 14px;
-  }
-
-  :root .game-aside .note {
-    transform: none;
   }
 }
 

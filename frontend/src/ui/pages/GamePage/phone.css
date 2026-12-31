@@ -7,21 +7,12 @@
   --hand-h: clamp(104px, 21dvh, 180px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "top"
-    "tabs"
-    "panels"
-    "hand";
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-.phone-game.is-finished {
   grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
     "top"
     "tabs"
     "panels";
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .phone-game > .top-bar {
@@ -133,14 +124,33 @@
   scroll-snap-stop: always;
 }
 
-.phone-panel.is-scores {
-  padding-top: 18px;
-  gap: 22px;
+.phone-game:not(.is-finished) .phone-panel.is-table {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 8px 8px;
+  overflow: hidden;
 }
 
 .phone-panel.is-table > .table-area {
-  flex: 1;
-  min-height: 170px;
+  margin-inline: 4px;
+}
+
+.phone-panel.is-scores {
+  --sheet-rest: 262px;
+  padding-top: 18px;
+  gap: 18px;
+  overflow-x: hidden;
+  container-type: size;
+}
+
+.phone-panel .note {
+  flex: none;
+}
+
+.phone-game .your-round > .stack {
+  min-height: 0;
 }
 
 .phone-menu {
@@ -167,11 +177,6 @@
 .phone-menu > .ghost-button,
 .phone-menu > .danger-button {
   width: 100%;
-}
-
-.phone-game > .hand {
-  grid-area: hand;
-  margin: 0 8px 8px;
 }
 
 .phone-game .trump-badge {
@@ -321,11 +326,6 @@
   font-size: 12px;
 }
 
-.phone-game .game-aside .note,
-.phone-game .note {
-  transform: none;
-}
-
 @media (orientation: portrait) and (max-height: 700px) {
   .phone-game .table-area {
     --head-h: 32px;
@@ -361,21 +361,12 @@
 @media (orientation: landscape) and (max-height: 500px) {
   .phone-game {
     grid-template-columns: minmax(0, 1fr) minmax(280px, 44%);
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
-      "top top"
-      "tabs hand"
-      "panels hand";
+      "top tabs"
+      "panels panels";
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
-  }
-
-  .phone-game.is-finished {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "top"
-      "tabs"
-      "panels";
   }
 
   .phone-game > .top-bar {
@@ -384,16 +375,44 @@
   }
 
   .phone-tabs {
-    margin-top: 6px;
+    align-self: center;
+    margin: 0 8px;
   }
 
   .phone-tab {
     height: 28px;
   }
 
-  .phone-game > .hand {
+  .phone-game:not(.is-finished) .phone-panel.is-table {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(280px, 44%);
+  }
+
+  .phone-panel.is-scores {
+    --sheet-rest: 116px;
+    padding-block: 12px 6px;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .phone-panel .note {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .phone-game .sheet-foot > .stack {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .phone-menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 32px;
+  }
+
+  .phone-game .hand {
     grid-template-rows: 36px minmax(0, 1fr) 44px;
-    margin: 6px 8px 8px 0;
   }
 
   .phone-game .table-area {

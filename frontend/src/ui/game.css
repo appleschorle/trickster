@@ -1452,7 +1452,7 @@ button:disabled {
   table-layout: fixed;
   font-variant-numeric: tabular-nums;
   border-collapse: separate;
-  border-spacing: 0 4px;
+  border-spacing: 0;
   font-size: 14px;
   text-align: left;
 }
@@ -1471,7 +1471,9 @@ button:disabled {
 
 .score-sheet tbody th,
 .score-sheet td {
-  padding: 9px 0;
+  height: clamp(30px, (100cqh - var(--sheet-rest, 0px)) / var(--players), 58px);
+  padding: 0;
+  line-height: 1.2;
 }
 
 .score-sheet tbody th {
