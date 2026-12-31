@@ -482,3 +482,11 @@ body {
 :root:not([data-theme="dark"]) .table-area .recap-tile {
   background: var(--surface);
 }
+
+:root[data-theme="dark"] .suit-options,
+:root[data-theme="dark"] .trump-badge {
+  --hearts-icon: #e2636a;
+  --diamonds-icon: #7c9eea;
+  --clubs-icon: #5fb47c;
+  --spades-icon: #f0e8d6;
+}
