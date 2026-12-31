@@ -18,6 +18,7 @@ var (
 
 const (
 	lobbyGrace     = 30 * time.Second
+	hostLobbyGrace = 5 * time.Minute // must stay below abandonedAfter
 	abandonedAfter = 10 * time.Minute
 	maxTables      = 500
 )
@@ -37,6 +38,14 @@ func NewHub(publisher Publisher, seats SeatReleaser, clock Clock) *Hub {
 }
 
 func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
+	return h.create(gameID, playerID, playerName, seats, noMatchingBids, false)
+}
+
+func (h *Hub) CreatePractice(gameID, playerID, playerName string, seats int, noMatchingBids bool) error {
+	return h.create(gameID, playerID, playerName, seats, noMatchingBids, true)
+}
+
+func (h *Hub) create(gameID, playerID, playerName string, seats int, noMatchingBids, practice bool) error {
 	if err := validatePlayerName(playerName); err != nil {
 		return err
 	}
@@ -60,11 +69,13 @@ func (h *Hub) Create(gameID, playerID, playerName string, seats int, noMatchingB
 	if h.configure != nil {
 		h.configure(game)
 	}
-	if err := game.Join(playerID, playerName); err != nil {
+	if practice {
+		game.StartPractice(playerName)
+	} else if err := game.Join(playerID, playerName); err != nil {
 		return err
 	}
 	h.games[gameID] = game
-	h.usage.Info("table_created", "table", AnonymousID(gameID), "seats", seats, "no_matching_bids", noMatchingBids)
+	h.usage.Info("table_created", "table", AnonymousID(gameID), "seats", seats, "no_matching_bids", noMatchingBids, "practice", practice)
 	return nil
 }
 
@@ -119,23 +130,30 @@ func (h *Hub) Disconnect(gameID, playerID string) {
 	}
 	at, inLobby := game.Disconnect(playerID)
 	if inLobby {
-		h.clock.AfterFunc(lobbyGrace, func() {
-			h.mu.Lock()
-			removed := false
-			if h.games[gameID] == game {
-				var empty bool
-				removed, empty = game.RemoveIfStillDisconnected(playerID, at)
-				if empty {
-					h.closeLocked(gameID, game, "lobby_timeout")
-				}
-			}
-			h.mu.Unlock()
-			if removed {
-				h.seats.ReleaseSeats([]string{playerID})
-			}
-		})
+		h.expireLobbySeat(gameID, game, playerID, at, lobbyGrace)
 	}
 	h.scheduleAbandonCheck(gameID, game)
+}
+
+func (h *Hub) expireLobbySeat(gameID string, game *Game, playerID string, at time.Time, after time.Duration) {
+	h.clock.AfterFunc(after, func() {
+		h.mu.Lock()
+		var removed, empty bool
+		var wait time.Duration
+		if h.games[gameID] == game {
+			removed, empty, wait = game.RemoveIfStillDisconnected(playerID, at)
+			if empty {
+				h.closeLocked(gameID, game, "lobby_timeout")
+			}
+		}
+		h.mu.Unlock()
+		if removed {
+			h.seats.ReleaseSeats([]string{playerID})
+		}
+		if wait > 0 {
+			h.expireLobbySeat(gameID, game, playerID, at, wait)
+		}
+	})
 }
 
 func (h *Hub) scheduleAbandonCheck(gameID string, game *Game) {
@@ -159,6 +177,10 @@ func (h *Hub) AddBot(gameID, playerID string) error {
 
 func (h *Hub) RemoveBot(gameID, playerID, botID string) error {
 	return h.withGame(gameID, func(game *Game) error { return game.RemoveBot(playerID, botID) })
+}
+
+func (h *Hub) RemovePlayer(gameID, requesterID, playerID string) error {
+	return h.withGame(gameID, func(game *Game) error { return game.RemovePlayer(requesterID, playerID) })
 }
 
 func (h *Hub) MoveSeat(gameID, requesterID, playerID string, toIndex int) error {

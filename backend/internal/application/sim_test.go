@@ -262,7 +262,7 @@ func TestSimulationInvariantsCatchCorruption(t *testing.T) {
 
 	corruptions := map[string]func(*simSnapshot){
 		"duplicate card": func(c *simSnapshot) {
-			c.hands = map[string][]domain.Card{host: append(slices.Clone(c.hands[host]), c.played[0])}
+			c.hands = map[string][]domain.Card{host: append(slices.Clone(c.hands[host]), c.history[0].Plays[0].Card)}
 		},
 		"missing card": func(c *simSnapshot) { c.hands = map[string][]domain.Card{host: nil} },
 		"wrong dealer": func(c *simSnapshot) { c.dealerIndex = (c.dealerIndex + 1) % len(c.players) },

@@ -43,27 +43,66 @@ html:has(.tutorial[open]) {
 
 .tutorial-copy {
   grid-area: copy;
+  display: grid;
 }
 
-.tutorial-copy p {
-  margin: 2px 0 0;
-  font-size: 15px;
-  line-height: 1.35;
+.tutorial-page {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.tutorial-message {
+  display: contents;
+}
+
+.tutorial-label {
+  margin-top: 4px;
+  padding: 1px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.tutorial-label.is-action {
+  border-color: var(--ok-dot);
+  background: var(--ok-bg);
+  color: var(--ok-ink);
 }
 
 .tutorial-text {
-  min-height: 4lh;
+  max-width: 34em;
+  margin: 6px 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
-.tutorial-nudge {
-  font-weight: 700;
-  min-height: 1lh;
+.tutorial-page .primary-button {
+  flex: none;
+  width: min(320px, 100%);
+  height: 44px;
+  margin-top: auto;
+}
+
+.tutorial-sizer {
+  visibility: hidden;
+}
+
+.tutorial-sizer [data-text]::before {
+  content: attr(data-text);
 }
 
 .tutorial-progress {
   grid-area: bar;
   width: 100%;
   height: 6px;
+  margin-top: 4px;
   accent-color: var(--gold);
 }
 
@@ -82,6 +121,8 @@ html:has(.tutorial[open]) {
   grid-area: stage;
   min-height: 0;
   overflow: hidden;
+  position: relative;
+  isolation: isolate;
 }
 
 .tutorial-stage > .screen,
@@ -106,23 +147,22 @@ html:has(.tutorial[open]) {
   visibility: hidden;
 }
 
-.tutorial .tutorial-stage[data-focus="hand"] .hand,
-.tutorial .tutorial-stage[data-focus="blocked"] .hand-card.is-blocked,
-.tutorial .tutorial-stage[data-focus="trick"] .trick-row,
-.tutorial
-  .tutorial-stage[data-focus="winner"]
-  .trick-play.is-winning
-  .trick-seat,
-.tutorial .tutorial-stage[data-focus="action"] .table-action,
-.tutorial .tutorial-stage[data-focus="bids"] .seat-tally,
-.tutorial .tutorial-stage[data-focus="bids"] .slot-bid,
-.tutorial .tutorial-stage[data-focus="round"] .round-counter,
-.tutorial .tutorial-stage[data-focus="dealer"] .is-self .row-tag,
-.tutorial .tutorial-stage[data-focus="sheet"] .score-sheet,
-.tutorial .tutorial-stage[data-focus="recap"] .round-recap {
-  outline: 3px solid var(--gold);
-  outline-offset: 3px;
-  border-radius: 12px;
+.tutorial-spotlight {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  stroke-width: 3px;
+}
+
+.spotlight-shade {
+  fill: var(--spotlight-shade);
+}
+
+.spotlight-hole.is-out {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -135,11 +175,35 @@ html:has(.tutorial[open]) {
       opacity: 0;
     }
   }
+
+  .spotlight-hole {
+    animation: hole-in 180ms ease-out;
+  }
+
+  .spotlight-hole.is-out {
+    animation: hole-out 180ms ease-out;
+  }
+
+  @keyframes hole-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes hole-out {
+    from {
+      opacity: 1;
+    }
+  }
 }
 
 @media (min-width: 761px) and (min-height: 501px) {
   .tutorial-text {
-    min-height: 2lh;
+    font-size: 24px;
+  }
+
+  .tutorial-page .primary-button {
+    height: 52px;
   }
 }
 
@@ -149,6 +213,12 @@ html:has(.tutorial[open]) {
   }
 
   .tutorial-coach {
+    grid-template:
+      "controls" auto
+      "head" auto
+      "copy" auto
+      "bar" auto / minmax(0, 1fr);
+    align-content: start;
     border-bottom: 0;
     border-right: 1px solid var(--border);
     overflow-y: auto;

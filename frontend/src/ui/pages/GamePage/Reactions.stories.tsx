@@ -46,7 +46,6 @@ function table(): GameState {
       plays: PLAYED.map((card, i) => ({ playerId: players[i + 1].id, card })),
       winningCardId: "Hearts-12",
     },
-    unseen: { aces: 3, jokers: 4 },
   });
 }
 

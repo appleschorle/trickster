@@ -58,7 +58,7 @@ type View struct {
 	CurrentTrick      domain.Trick
 	WinningCardID     *string
 	LastTrickWinnerID *string
-	Unseen            domain.UnseenSpecials
 	NoMatchingBids    bool
 	ForbiddenBid      *int
+	ThinkingTimes     []ThinkingTime
 }

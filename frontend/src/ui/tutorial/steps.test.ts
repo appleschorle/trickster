@@ -5,9 +5,9 @@ import { STEPS, stepText } from "./steps";
 it("renders every step fully in every language", () => {
   for (const lang of LOCALES)
     for (const step of STEPS) {
-      const { title, text, nudge } = stepText(step, lang);
-      expect(`${title} ${text} ${nudge ?? ""}`).not.toMatch(/[{}]/);
-      expect(title).not.toBe("");
+      const { text, nudge } = stepText(step, lang);
+      expect(`${text} ${nudge ?? ""}`).not.toMatch(/[{}]/);
+      expect(text).not.toBe("");
       expect(!!nudge).toBe(!!step.nudge);
     }
 });
@@ -32,4 +32,15 @@ it("names cards the way each language writes them", () => {
   expect(stepText(follow, "en").nudge).toBe("Follow suit: play 4 of Hearts.");
   expect(stepText(follow, "de").nudge).toContain("Herz 4");
   expect(stepText(follow, "lt").nudge).toContain("Širdys 4");
+});
+
+it("keeps every step to two sentences at most", () => {
+  for (const lang of LOCALES)
+    for (const step of STEPS) {
+      const { text } = stepText(step, lang);
+      expect(
+        text.split(/[.!?](?:\s|$)/).filter(Boolean).length,
+        text,
+      ).toBeLessThanOrEqual(2);
+    }
 });

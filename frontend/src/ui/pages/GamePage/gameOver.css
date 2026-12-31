@@ -27,3 +27,19 @@
 .round-table {
   margin: 0 auto;
 }
+
+.thinking-table tbody th {
+  color: var(--text);
+  text-align: left;
+}
+
+.thinking-table td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.thinking-slowest {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+}

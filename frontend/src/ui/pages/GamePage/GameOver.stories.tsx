@@ -18,11 +18,12 @@ function playedRounds(seed: number, totalRounds: number): RoundResult[] {
 function finishedGame(
   names: string[],
   roundsFor: (seat: number, totalRounds: number) => RoundResult[],
+  humans = 1,
 ): GameState {
   const totalRounds = 60 / names.length;
   const players = makePlayers(names.length, (seat) => ({
     name: names[seat],
-    bot: seat > 0,
+    bot: seat >= humans,
   }));
   return baseState({
     phase: "finished",
@@ -32,7 +33,11 @@ function finishedGame(
     })),
     roundNumber: totalRounds,
     totalRounds,
-    unseen: { aces: 0, jokers: 0 },
+    thinkingTimes: players.slice(0, humans).map((player, seat) => ({
+      playerId: player.id,
+      totalMs: [372_000, 280_000, 665_000, 301_000][seat % 4] + seat * 1000,
+      moves: 75,
+    })),
   });
 }
 
@@ -49,6 +54,16 @@ function Screen({ state }: { state: GameState }) {
 export const FourPlayers = () => (
   <Screen
     state={finishedGame(["Eugene", "Ada", "Brook", "Cy"], playedRounds)}
+  />
+);
+
+export const SeveralHumans = () => (
+  <Screen
+    state={finishedGame(
+      ["Eugene", "Maximiliana Ruiz", "Bartholomew Finn", "Cy"],
+      playedRounds,
+      3,
+    )}
   />
 );
 
@@ -72,6 +87,7 @@ export const SixPlayersLongNames = () => (
         "Esperanza",
       ],
       playedRounds,
+      6,
     )}
   />
 );

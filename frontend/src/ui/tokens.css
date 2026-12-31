@@ -135,6 +135,7 @@
 
   --shadow-ink: #3c280f;
   --sheen: #fff5d8;
+  --spotlight-shade: color-mix(in srgb, black 62%, transparent);
   --surface-shadow:
     0 1px 2px color-mix(in srgb, var(--shadow-ink) 8%, transparent),
     0 6px 16px -10px color-mix(in srgb, var(--shadow-ink) 30%, transparent);
@@ -395,6 +396,7 @@
   --surface-shadow:
     0 1px 2px color-mix(in srgb, black 40%, transparent),
     0 8px 20px -10px color-mix(in srgb, black 70%, transparent);
+  --spotlight-shade: color-mix(in srgb, black 52%, transparent);
   --bar-bg: var(--surface);
   --bar-shadow: none;
   --status-border: color-mix(in srgb, black 50%, transparent);

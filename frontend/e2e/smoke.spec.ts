@@ -3,10 +3,18 @@ import { expect, test, type Page } from "@playwright/test";
 const PHONE = { width: 390, height: 844 };
 
 async function expectNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // The phone game clips at <body>, which hides overflow from <html>.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          Math.max(
+            document.documentElement.scrollWidth,
+            document.body.scrollWidth,
+          ) - window.innerWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
 }
 
 async function playUntilRoundEnds(page: Page) {
@@ -77,6 +85,8 @@ test("lobby to the end of a round", async ({ page }, testInfo) => {
   });
   await expectNoHorizontalOverflow(page);
   await page.setViewportSize(PHONE);
+  // Measuring before React swaps layouts would check the desktop one.
+  await expect(page.locator(".phone-fieldset")).toBeVisible();
   await expectNoHorizontalOverflow(page);
   await page.screenshot({
     path: testInfo.outputPath("game-phone.png"),
@@ -84,4 +94,14 @@ test("lobby to the end of a round", async ({ page }, testInfo) => {
   });
 
   expect(problems).toEqual([]);
+});
+
+test("one tap starts a practice game against bots", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Practice with bots" }).click();
+
+  await expect(page.locator(".hand-card").first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Players" })).toBeHidden();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expectNoHorizontalOverflow(page);
 });

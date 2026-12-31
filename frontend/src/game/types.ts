@@ -57,6 +57,12 @@ export interface PlayerStanding {
   rounds: RoundResult[];
 }
 
+export interface ThinkingTime {
+  playerId: string;
+  totalMs: number;
+  moves: number;
+}
+
 export interface GameState {
   gameId: string;
   selfPlayerId: string;
@@ -78,7 +84,7 @@ export interface GameState {
   legalCardIds: string[];
   currentTrick: Trick;
   lastTrickWinnerId: string | null;
-  unseen: { aces: number; jokers: number };
   noMatchingBids: boolean;
   forbiddenBid: number | null;
+  thinkingTimes: ThinkingTime[];
 }

@@ -5,6 +5,7 @@ import {
   leaveTable,
   moveSeat,
   removeBot,
+  removePlayer,
   setReady,
   shuffleSeats,
   startGame,
@@ -140,6 +141,13 @@ export function WaitingRoom({
   const selfReady = self?.ready ?? false;
   const { listRef, rememberFocus } = useSeatFocus(state.players);
   const [announcement, setAnnouncement] = useState("");
+  const [removing, setRemoving] = useState<string | null>(null);
+  const removeTrigger = useRef<HTMLButtonElement | null>(null);
+
+  const keep = () => {
+    setRemoving(null);
+    removeTrigger.current?.focus();
+  };
 
   const move = (player: Player, index: number, direction: Direction) => {
     const toIndex = direction === "up" ? index - 1 : index + 1;
@@ -236,7 +244,10 @@ export function WaitingRoom({
                     ? t("waiting.bot")
                     : t("waiting.player");
               return (
-                <li key={player.id} className="player-row">
+                <li
+                  key={player.id}
+                  className={`player-row${removing === player.id ? " is-removing" : ""}`}
+                >
                   {isHost && (
                     <span className="seat-mover">
                       {(["up", "down"] as const).map((direction) => (
@@ -275,11 +286,21 @@ export function WaitingRoom({
                     </span>
                     <span className="muted small">{role}</span>
                   </span>
-                  {isHost && player.bot && (
+                  {isHost && !isSelf && (
                     <button
                       type="button"
                       className="ghost-button small"
-                      onClick={() => removeBot(player.id)}
+                      aria-label={t("waiting.removePlayer", {
+                        name: player.name,
+                      })}
+                      aria-expanded={
+                        player.bot ? undefined : removing === player.id
+                      }
+                      onClick={(event) => {
+                        if (player.bot) return removeBot(player.id);
+                        removeTrigger.current = event.currentTarget;
+                        setRemoving(player.id);
+                      }}
                     >
                       {t("waiting.remove")}
                     </button>
@@ -288,6 +309,32 @@ export function WaitingRoom({
                     <span className="status-dot" />
                     <span className="status-chip-label">{chip.label}</span>
                   </span>
+                  {isHost && removing === player.id && (
+                    <div
+                      className="remove-confirm"
+                      role="group"
+                      aria-labelledby="remove-question"
+                    >
+                      <span id="remove-question">
+                        {t("waiting.removeConfirm", { name: player.name })}
+                      </span>
+                      <button
+                        type="button"
+                        className="ghost-button"
+                        onClick={keep}
+                        autoFocus
+                      >
+                        {t("waiting.removeCancel")}
+                      </button>
+                      <button
+                        type="button"
+                        className="danger-button"
+                        onClick={() => removePlayer(player.id)}
+                      >
+                        {t("waiting.remove")}
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}

@@ -11,6 +11,7 @@ type tableMessage struct {
 	PlayerName     string `json:"playerName"`
 	Seats          int    `json:"seats"`
 	NoMatchingBids bool   `json:"noMatchingBids"`
+	Practice       bool   `json:"practice"`
 }
 
 type setReadyMessage struct {
@@ -22,6 +23,10 @@ type placeBidMessage struct {
 }
 
 type removeBotMessage struct {
+	PlayerID string `json:"playerId"`
+}
+
+type removePlayerMessage struct {
 	PlayerID string `json:"playerId"`
 }
 
@@ -74,11 +79,6 @@ type playerDTO struct {
 	Ready     bool   `json:"ready"`
 }
 
-type unseenDTO struct {
-	Aces   int `json:"aces"`
-	Jokers int `json:"jokers"`
-}
-
 type roundResultDTO struct {
 	Bid       int `json:"bid"`
 	TricksWon int `json:"tricksWon"`
@@ -91,6 +91,12 @@ type standingDTO struct {
 	Bid       *int             `json:"bid"`
 	TricksWon int              `json:"tricksWon"`
 	Rounds    []roundResultDTO `json:"rounds"`
+}
+
+type thinkingTimeDTO struct {
+	PlayerID string `json:"playerId"`
+	TotalMs  int64  `json:"totalMs"`
+	Moves    int    `json:"moves"`
 }
 
 type stateDTO struct {
@@ -114,9 +120,9 @@ type stateDTO struct {
 	LegalCardIds      []string               `json:"legalCardIds"`
 	CurrentTrick      trickDTO               `json:"currentTrick"`
 	LastTrickWinnerID *string                `json:"lastTrickWinnerId"`
-	Unseen            unseenDTO              `json:"unseen"`
 	NoMatchingBids    bool                   `json:"noMatchingBids"`
 	ForbiddenBid      *int                   `json:"forbiddenBid"`
+	ThinkingTimes     []thinkingTimeDTO      `json:"thinkingTimes"`
 }
 
 type outgoingStateMessage struct {
