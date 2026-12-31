@@ -132,6 +132,10 @@ html:has(.tutorial[open]) {
   min-height: 0;
 }
 
+.tutorial-stage > .phone-game {
+  --hand-h: 104px;
+}
+
 .tutorial-stage .game-aside {
   overflow-x: hidden;
 }

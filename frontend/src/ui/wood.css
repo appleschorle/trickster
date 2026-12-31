@@ -45,7 +45,7 @@ body {
   box-shadow: var(--table-edge);
 }
 
-:root .table-area .table-head > .eyebrow,
+:root .table-area > .eyebrow,
 :root .table-area .trick-name,
 :root .table-area .seat-tally {
   box-sizing: border-box;
@@ -55,7 +55,7 @@ body {
   text-shadow: none;
 }
 
-:root .table-area .table-head > .eyebrow {
+:root .table-area > .eyebrow {
   padding: 4px 9px;
 }
 
@@ -481,4 +481,12 @@ body {
 
 :root:not([data-theme="dark"]) .table-area .recap-tile {
   background: var(--surface);
+}
+
+:root[data-theme="dark"] .suit-options,
+:root[data-theme="dark"] .trump-badge {
+  --hearts-icon: #e2636a;
+  --diamonds-icon: #7c9eea;
+  --clubs-icon: #5fb47c;
+  --spades-icon: #f0e8d6;
 }

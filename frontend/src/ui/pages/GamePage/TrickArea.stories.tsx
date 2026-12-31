@@ -14,7 +14,7 @@ import {
   result,
   suited,
 } from "../../../testing/fixtures";
-import { BiddingPanel } from "./BiddingPanel";
+import { StoryFrame } from "./StoryFrame";
 import { TrickArea } from "./TrickArea";
 
 const CARDS: Card[] = [
@@ -75,27 +75,11 @@ function tableState(
   });
 }
 
-function Screen({
-  state,
-  bidding = false,
-  bidsSoFar = [],
-}: {
-  state: GameState;
-  bidding?: boolean;
-  bidsSoFar?: { name: string; bid: number }[];
-}) {
-  const action = bidding ? (
-    <BiddingPanel
-      roundNumber={state.roundNumber}
-      forbiddenBid={1}
-      bidsSoFar={bidsSoFar}
-      onSubmitBid={() => {}}
-    />
-  ) : undefined;
+function Screen({ state }: { state: GameState }) {
   return (
-    <main className="game-main">
-      <TrickArea state={state} action={action} />
-    </main>
+    <StoryFrame>
+      <TrickArea state={state} />
+    </StoryFrame>
   );
 }
 
@@ -103,20 +87,7 @@ export const BiddingThree = () => (
   <Screen state={tableState(3, "bidding", 0, 1)} />
 );
 export const YourBidThree = () => (
-  <Screen state={tableState(3, "bidding", 0, 0)} bidding />
-);
-export const YourBidSixAfterOthers = () => (
-  <Screen
-    state={tableState(6, "bidding", 0, 0)}
-    bidding
-    bidsSoFar={[
-      { name: "Ada", bid: 1 },
-      { name: "Bartholomew", bid: 2 },
-      { name: "Cy", bid: 0 },
-      { name: "Dov", bid: 1 },
-      { name: "Esperanza", bid: 3 },
-    ]}
-  />
+  <Screen state={tableState(3, "bidding", 0, 0)} />
 );
 export const PlayingThree = () => (
   <Screen state={tableState(3, "playing", 1, 1)} />

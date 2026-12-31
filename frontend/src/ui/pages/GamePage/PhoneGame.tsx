@@ -154,7 +154,9 @@ export function PhoneGame(props: PhoneGameProps) {
   };
 
   return (
-    <div className={`screen phone-game${finished ? " is-finished" : ""}`}>
+    <div
+      className={`screen fixed-game phone-game${finished ? " is-finished" : ""}`}
+    >
       <TopBar
         start={<Brand />}
         center={<RoundCounter state={state} />}
@@ -204,11 +206,7 @@ export function PhoneGame(props: PhoneGameProps) {
       >
         <TabPanel index={0} active={active}>
           {error && <p className="error-text">{error}</p>}
-          {finished ? (
-            <GameOver state={state} />
-          ) : (
-            <TrickArea state={state} action={action} />
-          )}
+          {finished ? <GameOver state={state} /> : <TrickArea state={state} />}
         </TabPanel>
         <TabPanel index={1} active={active}>
           <Scoreboard state={state} />
@@ -266,6 +264,7 @@ export function PhoneGame(props: PhoneGameProps) {
         <Hand
           key={handKey ?? state.roundNumber}
           state={state}
+          action={action}
           onPlayCard={onPlayCard}
           forcedLayout={handLayout}
         />

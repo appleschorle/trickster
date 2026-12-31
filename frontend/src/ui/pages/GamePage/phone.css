@@ -1,34 +1,10 @@
-html:has(.phone-game),
-html:has(.phone-game) body {
-  height: 100%;
-  overflow: hidden;
-  overscroll-behavior: none;
-}
-
-/* flex: none is required: in #root's column flexbox, .app-shell's flex: 1 would override the height. */
-html:has(.phone-game) .app-shell {
-  flex: none;
-  height: 100dvh;
-  min-height: 0;
-}
-
-html:has(.phone-game) .page-slot {
-  flex: 1;
-  min-height: 0;
-}
-
-html:has(.phone-game) .site-footer {
-  display: none;
-}
-
 .phone-fieldset {
   height: 100%;
   min-height: 0;
 }
 
 .phone-game {
-  height: 100%;
-  min-height: 0;
+  --hand-h: clamp(104px, 21dvh, 180px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -163,8 +139,8 @@ html:has(.phone-game) .site-footer {
 }
 
 .phone-panel.is-table > .table-area {
-  flex: 1 0 auto;
-  min-height: 0;
+  flex: 1;
+  min-height: 170px;
 }
 
 .phone-menu {
@@ -198,17 +174,13 @@ html:has(.phone-game) .site-footer {
   margin: 0 8px 8px;
 }
 
-.phone-game .table-area {
-  padding: 10px 12px;
-}
-
-.phone-game .table-head .trump-badge {
+.phone-game .trump-badge {
   gap: 8px;
   padding: 4px 10px 4px 4px;
 }
 
-.phone-game .table-head .trump-badge .playing-card.size-sm,
-.phone-game .table-head .trump-badge .card-slot.size-sm {
+.phone-game .trump-badge .playing-card.size-sm,
+.phone-game .trump-badge .card-slot.size-sm {
   --w: 32px;
   --h: 46px;
   --corner: 10px;
@@ -227,29 +199,24 @@ html:has(.phone-game) .site-footer {
   font-size: 11px;
 }
 
-.phone-game .hand-head {
-  flex-direction: row;
-  align-items: center;
+.phone-game .table-area {
+  --head-h: 58px;
+  --seat-gap: 6px;
+  --marker-h: 22px;
+  --seat-text: 11px;
+  grid-template:
+    "label trump" var(--head-h)
+    "status status" auto
+    "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   gap: 8px;
+  padding: 8px 10px;
 }
 
-.phone-game .hand-head .hand-title {
-  flex: none;
-}
-
-.phone-game .hand-head .card-title {
-  font-size: 15px;
-}
-
-.phone-game .hand-head .hand-hint {
-  flex: 1;
-  min-width: 0;
-}
-
-.phone-game .table-center {
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 6px 0 2px;
+.phone-game .trick-status {
+  height: calc(1.35em + 14px);
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .phone-game .trick-status > svg {
@@ -258,38 +225,16 @@ html:has(.phone-game) .site-footer {
   height: 1.1em;
 }
 
-.phone-game .trick-status {
-  box-sizing: border-box;
-  min-height: calc(2 * 1.35em + 14px);
-  padding: 6px 12px;
-  font-size: 13px;
-  line-height: 1.35;
+.phone-game .trick-status > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.phone-game .size-lg,
-.phone-game .card-slot.size-lg {
-  --w: 56px;
-  --h: 80px;
-  --radius: 8px;
-  --corner: 13px;
-  --symbol: 26px;
-}
-
-.phone-game .trick-row {
-  gap: 8px 6px;
-}
-
-.phone-game .trick-row:has(> :nth-child(5)) {
-  max-width: calc(3 * 72px + 2 * 6px);
-}
-
-.phone-game .trick-play {
-  width: 72px;
-  gap: 4px;
-}
-
-.phone-game .trick-marker {
-  height: 22px;
+:root .phone-game .trick-name,
+:root .phone-game .seat-tally {
+  padding-inline: 4px;
 }
 
 .phone-game .win-marker {
@@ -303,74 +248,77 @@ html:has(.phone-game) .site-footer {
   font-size: 10px;
 }
 
-.phone-game .trick-name {
-  max-width: 72px;
-  font-size: 12px;
-}
-
-.phone-game .seat-tally {
-  font-size: 11px;
-}
-
-.phone-game .slot-text {
+.phone-game .slot-text,
+.phone-game .recap-detail {
   font-size: 10px;
+  white-space: nowrap;
 }
 
 .phone-game .slot-bid-value {
-  font-size: 24px;
+  font-size: 20px;
 }
 
 .phone-game .hand {
+  grid-template:
+    "head" 36px
+    "row" minmax(0, var(--hand-h))
+    "button" 44px / minmax(0, 1fr);
   gap: 6px;
   padding: 8px 10px 10px;
 }
 
-.phone-game .hand-title {
-  height: 24px;
-}
-
-.phone-game .hand-hint {
-  min-height: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 12px;
-  line-height: 1.35;
-}
-
-.phone-game .hand-row {
-  min-height: 0;
-  padding-top: 10px;
-}
-
-.phone-game .hand-fan,
-.phone-game .hand.is-spread .hand-fan {
-  --card-w: 52px;
-  --gap: 6px;
-  --min-step: 22px;
-  row-gap: 6px;
-}
-
-.phone-game .hand .playing-card.size-md {
-  --w: 52px;
-  --h: 74px;
-  --radius: 7px;
-  --corner: 12px;
-  --symbol: 24px;
-}
-
-.phone-game .hand-card {
-  border-radius: 7px;
-}
-
+.phone-game .hand-layout-toggle,
+.phone-game .slot-bid .eyebrow,
 .phone-game .hand-card .blocked-badge,
-.phone-game .hand-layout-toggle {
+.phone-game .action-panel:has(.bid-stepper) .card-title {
   display: none;
 }
 
-.phone-game .hand .play-button {
+.phone-game .hand-head {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-game .hand-head > :first-child {
+  flex: none;
+}
+
+.phone-game .hand-hint,
+.phone-game .action-text {
+  font-size: 12px;
+}
+
+.phone-game .card-title {
+  font-size: 15px;
+}
+
+.phone-game .play-button,
+.phone-game .bid-stepper .primary-button {
   width: 100%;
-  height: 42px;
+  height: 44px;
+}
+
+.phone-game .bid-stepper,
+.phone-game .bid-input {
+  height: 44px;
+}
+
+.phone-game .bid-stepper > :not(.primary-button) {
+  flex: none;
+}
+
+.phone-game .action-panel:has(.suit-options) .action-text {
+  display: flex;
+}
+
+.phone-game .suit-options > button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 12px;
 }
 
 .phone-game .game-aside .note,
@@ -378,114 +326,35 @@ html:has(.phone-game) .site-footer {
   transform: none;
 }
 
-@media (orientation: portrait) and (max-height: 760px) {
-  .phone-game .size-lg,
-  .phone-game .card-slot.size-lg {
-    --w: 46px;
-    --h: 64px;
-    --corner: 11px;
-    --symbol: 22px;
-  }
-
-  .phone-game .trick-play {
-    width: 64px;
-  }
-
-  .phone-game .trick-name {
-    max-width: 64px;
-  }
-
-  .phone-game .trick-row:has(> :nth-child(5)) {
-    max-width: calc(3 * 64px + 2 * 6px);
-  }
-
-  .phone-game .trick-status {
-    height: calc(1.35em + 14px);
-    min-height: 0;
-    max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .phone-game .trick-status > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
+@media (orientation: portrait) and (max-height: 700px) {
   .phone-game .table-area {
-    padding: 8px 10px;
+    --head-h: 32px;
   }
 
-  .phone-game .table-center {
-    gap: 6px;
-    padding-top: 4px;
+  .phone-game .trump-badge {
+    padding: 5px 10px;
   }
 
-  .phone-game .trick-row {
-    row-gap: 4px;
-  }
-
+  .phone-game .trump-badge > .size-sm,
+  .phone-game .trump-badge .eyebrow,
   .phone-game .trump-detail {
     display: none;
-  }
-
-  .phone-game .table-head .trump-badge .playing-card.size-sm,
-  .phone-game .table-head .trump-badge .card-slot.size-sm {
-    --w: 26px;
-    --h: 36px;
-    --corner: 8px;
-    --symbol: 13px;
-  }
-
-  .phone-game .table-action .action-panel {
-    gap: 10px;
-    padding: 12px 14px;
   }
 }
 
 @media (orientation: portrait) and (max-height: 600px) {
-  .phone-game .bid-stepper {
-    width: 100%;
-    flex-wrap: nowrap;
+  .phone-game {
+    --hand-h: 104px;
   }
 
-  .phone-game .bid-stepper .primary-button {
-    flex: 1;
-    width: auto;
-    min-width: 0;
+  .phone-game .table-area {
+    grid-template:
+      "status trump" var(--head-h)
+      "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   }
 
-  .phone-game .bid-input,
-  .phone-game .bid-stepper .step,
-  .phone-game .bid-stepper .primary-button {
-    height: 44px;
-    min-height: 0;
-  }
-
-  .phone-game .bid-input {
-    width: 52px;
-  }
-
-  .phone-game .table-action .card-title {
-    font-size: 17px;
-  }
-
-  .phone-game .table-action .action-panel {
-    gap: 6px;
-  }
-
-  .phone-game .hand {
-    gap: 2px;
-    padding: 6px 10px 8px;
-  }
-
-  .phone-game .hand-row {
-    padding-top: 4px;
-  }
-
-  .phone-game .hand .play-button {
-    height: 38px;
+  .phone-game .table-area > .eyebrow {
+    display: none;
   }
 }
 
@@ -523,68 +392,17 @@ html:has(.phone-game) .site-footer {
   }
 
   .phone-game > .hand {
-    align-self: stretch;
+    grid-template-rows: 36px minmax(0, 1fr) 44px;
     margin: 6px 8px 8px 0;
-    overflow-y: auto;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    align-items: start;
-  }
-
-  .phone-game > .hand .play-button {
-    align-self: end;
-  }
-
-  .phone-game .trick-row:has(> :nth-child(5)) {
-    max-width: none;
-  }
-
-  .phone-game .trick-row {
-    flex-wrap: nowrap;
-  }
-
-  .phone-game .size-lg,
-  .phone-game .card-slot.size-lg {
-    --w: 48px;
-    --h: 68px;
-    --corner: 11px;
-    --symbol: 22px;
-  }
-
-  .phone-game .trick-play {
-    width: 62px;
-  }
-
-  .phone-game .trick-name {
-    max-width: 62px;
   }
 
   .phone-game .table-area {
-    padding: 8px 10px;
+    grid-template:
+      "status trump" var(--head-h)
+      "stage stage" minmax(0, 1fr) / minmax(0, 1fr) auto;
   }
 
-  .phone-game .table-center {
-    gap: 6px;
-    padding: 2px 0 0;
-  }
-
-  .phone-game .trick-status {
-    height: calc(1.35em + 12px);
-    min-height: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-  }
-
-  .phone-game .table-action .action-panel {
-    gap: 8px;
-    padding: 10px 14px;
-  }
-
-  .phone-game .table-action .card-title {
-    font-size: 16px;
-  }
-
+  .phone-game .table-area > .eyebrow,
   .phone-game .trump-detail {
     display: none;
   }
